@@ -8,50 +8,63 @@ Community information about relief, youth opportunities, events, the Nqobizitha 
 
 **The ZIP supplied did not contain a separately stated, official problem statement.** This is a working problem framing inferred from existing content; compare it against the foundation's approved statement before publishing.
 
-## Navigation and page structure (October 2026 revision)
+## Navigation and page structure (December 2026 revision)
 
-The floating navbar now offers **Home, About, Our Work, Campaigns, Gallery, Awards, and Reflections**. A separate **Get involved** action and the low-data switch remain in the header. The active tab follows React Router's current pathname and works after reload and Back/Forward. On small devices, the seven routes use short text labels and icons above the bottom edge.
+The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them are the low-data switch, **Sign in** (or **Account** for a guest visit) and one button, **Get involved**, which is on every page. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
 
-The **simplified homepage** features its core engagement sections:
+On phones and tablets the same links sit behind a **Menu** button at the top. The menu closes with Escape (focus goes back to the button) and closes when you choose a page. The quieter pages (Ask for help, Support a cause, Events, Photos, Why we do this, How we are run) are listed below the main links in the menu, and in the footer.
 
-1. A short introduction to the foundation, with one participation action.
-2. A brief **About** preview linking to `/about`.
-3. The three engagement pathways: **See Our Impact** (`/activities`), **Join a Campaign** (`/campaigns`) and **Volunteer or Partner** (`/get-involved`).
-4. A brief **Awards & Reflections** preview linking to the existing full pages.
-5. A **three-image-at-a-time gallery** with a real CSS grid gap, arrows, swipe, keyboard navigation and a centred **Click to explore** button linking to `/gallery`.
+The homepage, from top to bottom:
 
-The homepage gallery intentionally shows **only photographs**. No category label, photo badge, caption, story details or dates appear on the image cards. Categories and full editorial descriptions remain on `/gallery`, where the user deliberately chooses to explore. A short note underneath identifies the images as illustrative.
+1. A wide photo of Pongolapoort Dam near Pongola, with "One Bread Can Feed a Community." on a solid green panel: a line about who we are, **Get involved**, **See what we do**, and a link for families who need help. The photo is not ours (see "Photos that are not ours"), so the line under it names the place, the photographer and the licence. Low-data mode leaves the photo out.
+2. **What we do**: families in crisis, young people, boxing and the community awards.
+3. The current campaign: the walk from Pongola to Durban for two families.
+4. **Three ways to help**: give your time, back a campaign, share what you have.
+5. The awards: "Give people their flowers while they are still here."
+6. **In pictures**: photos from the photos page, one from each album in turn (walks, boxing, awards), leaving out any photo already used higher up the page. It disappears when there is no photo the site may show (see "Maintaining the gallery and awards records").
+7. A pointer to the foundation's Facebook page for news.
 
-The implementation uses CSS Grid instead of absolute-positioned cards or OGL/WebGL. Three preview images appear on phones and desktops, without overlapping; lighter imagery and no auto-play help reduce mobile data and device load. Low-data mode still suppresses fetching optional photographs, and reduced-motion preferences remain respected.
+Every other page opens with the same `PageHeader`: breadcrumbs, title and a short intro. All pages share one set of buttons, links, lists, cards, forms and notices from `src/components/ui/`, and one flat colour palette with no gradients, blur or glow. Icons come from React Icons, one for each idea, listed in `src/components/ui/icons.js`; links to Facebook, Instagram, WhatsApp and X carry the brand's mark. See `docs/design-system.md` and `docs/component-library.md`.
 
-`src/components/PageHero.jsx` and `src/components/SectionHeading.jsx` now establish centre-aligned titles/subheadings throughout the site. The contact page was simplified: it links directly to the provided public channels rather than asking visitors to complete an unconnected demo form.
-
-The longer programme, campaign, awards, reflections, activities and help pages remain accessible without crowding the homepage. No active route was removed.
+No route was removed. Old addresses (such as `/events`, and `/awards/eligibility`, now the voting rules) still redirect to the page that replaced them.
 
 ## Included pages and boundaries
 
 - `/about`: foundation introduction, purpose, founder and values.
 - `/programmes`, `/activities`, `/campaigns`: detailed work and participation information.
-- `/gallery`: filterable stories and source links (All, Campaigns, Boxing, Awards, Activities); photos are illustrative until approved event photos are supplied.
+- `/gallery`: photos in albums, one for each kind of event (charity walks, the boxing tournament, the awards), with links at the top to jump to each. Open a photo to see it larger; **Previous** and **Next** or the arrow keys move through its album. Photos where nobody can be recognised show now. Photos of people show only once the foundation confirms everyone in them agreed (`consent: true`), and until then each album says more are coming. With no photo to show at all, the page says we are still asking for permission.
 - `/reflections`: editorial community reflections (not invented beneficiary testimonials).
-- `/awards`: awards dates, existing awards information and the partial press-sourced 2024 recipient archive.
+- `/awards`: awards dates, the 2026 categories, how nominating and voting will work, and the partial press-sourced 2024 recipient archive.
+- `/awards/rules`, `/awards/vote`, `/awards/check-vote`, `/awards/results`: the proposed voting rules, a practice vote (no money moves), a vote checker for reference codes, and example results with every vote listed and a fingerprint anyone can check. Voting is paid and open to anyone, and a vote counts only once the payment provider confirms the money. `/awards/eligibility` forwards to the rules. See `docs/voting-system.md`.
 - `/get-involved`: volunteering and partnership opportunities via public contact channels.
 - `/contact`: published Facebook and Instagram channels. No fake contact submission.
 - `/privacy`: online safety and the limits of the frontend prototype.
 - `/request-assistance`: no confidential intake form until secure infrastructure exists.
 - `/donate`: preview-only amounts with no payment processing or donor-data collection.
 
-## Frontend administration preview (new)
+## Admin preview
 
-Open **`/admin`** locally to see the separate administration interface. It includes editable local drafts for campaigns, gallery, awards, reflections and the foundation profile; an overview dashboard; search/filter; JSON export; reset; and a backend security roadmap. It uses browser localStorage only and does not publish changes. **There is no login or real access restriction yet; do not deploy the admin as a production portal.** See `ADMIN_FRONTEND_MVP.md` for the full feature description, usage and future backend integration plan.
+`/admin` is where the foundation drafts changes to the website. It uses the same components and colours as the public site, and has these sections:
+
+- **Overview:** every section in its group, how many drafts are saved, the dated events and awards dates coming up, and the latest lines of the activity log.
+- **The website:** Events, Campaigns, Our work, Photos, Why we do this, and About the foundation (name, about text, mission, vision, public email address and phone number, Facebook and Instagram pages, NPO and PBO numbers).
+- **The awards:** Award categories, Past winners, and Voting (rules and dates that lock, a change log where unlocking needs a reason, and an example live count).
+- **Keeping track:** the Activity log (opening the preview, every draft added, changed or removed, the voting rules, starting again, downloading, signing out) and Your data (download a copy of the drafts and the log, or start again from the website text).
+
+Drafts and the log stay in this browser's storage and never change the website, and every screen says so. Nothing asks for a password, because nothing could check it yet: **the preview is not protected, and the activity log is not an audit trail**, since anyone using the browser can change it.
+
+**Opening it.** `npm run dev` switches it on through `.env.development`: go to **Sign in** and choose **Open the admin preview**. A build (`npm run build`) leaves the admin's code out altogether and sends `/admin` to the homepage, unless `VITE_ENABLE_ADMIN_PREVIEW=true` is set when building. Its pages ask search engines not to list them, and `robots.txt` disallows `/admin`. **Never deploy a build with it switched on as a real admin portal.** See `docs/backend-security-plan.md` for what has to happen first.
 
 ## Accessibility and affordability
 
 - Accessible headings, labelled controls, accessible filter statuses, keyboard focus indicators and a skip-to-content link.
-- Motion reduction (`prefers-reduced-motion`) is honoured, including section hash navigation.
-- Gallery details use the native `<dialog>` (Escape to close and browser-provided keyboard focus handling); visible close button.
-- Low-data toggle in the navigation **avoids fetching optional remote images** and retains user preference locally. Browsers advertising `Save-Data` initialise the toggle automatically when no preference is stored.
-- Lazy-loaded stock images with smaller requested widths and quality, optimized local WebP/PNG approved logo and emblem; system fonts to avoid third-party font downloads.
+- Movement only explains a change: after a click the new page rises into place (the first page shows at once), the phone menu drops down, pop-ups rise in, the next photo slides in from the side it was asked for, and a row just saved in the admin glows for a moment. Nothing moves on its own. When a device asks for reduced motion (`prefers-reduced-motion`), nothing moves at all, including the scroll to a section.
+- The photo viewer uses the native `<dialog>`: Escape closes it and focus goes back to the photo you opened. It has a visible close button, and **Previous**, **Next** and the left and right arrow keys move through an album.
+- The low-data switch in the header **hides photos so they are not downloaded** and remembers the choice in this browser. Browsers advertising `Save-Data` initialise the toggle automatically when no preference is stored.
+- Photos are local WebP files, lazy-loaded below the first screen. The homepage photo comes in three sizes for wide screens (13 to 79 KB) and three crops with less sky for phones and tablets (15 to 65 KB), so a phone never downloads the wide version. Cards use smaller 4:3 crops, and the first photo on a page starts downloading together with the page itself. The emblem is drawn in the page as a small SVG, so it costs no download. System fonts only, so nothing is downloaded from another site.
+- Each page's code downloads only when it is needed: when someone opens the page, or points at or tabs to a link to it. A few seconds after the first page has loaded, the pages in the header download quietly too, except in low-data mode. If a click has to wait for a download, a thin bar along the top shows it was heard. If a download fails, the page says so and offers **Try again**, and the header and footer keep working.
+- On the nomination form, a box at the top says how many answers need fixing and links to each question.
+- Sizes have limits that are checked: `npm run check:budget` after a build (the main script under 112 KB compressed, each page's script under 15 KB, the styles under 10 KB), and `src/test/budget.test.js` for photos (90 KB on pages, 200 KB in the photo viewer). `docs/front-end-principles.md` lists the ten principles the site is built to, how each one is checked, and the measured load times.
 - No OGL/WebGL dependency, paid gallery library, API subscription, tracking scripts, advertising pixels or backend hosting required for this stage.
 
 ## Security and privacy boundaries
@@ -81,6 +94,8 @@ npm run build
 npm run preview
 ```
 
+`npm run check` runs everything to check before a release: formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit.
+
 The uploaded source archive included Windows native development packages. Those were intentionally **excluded from the deliverable** so `npm ci` will install platform-appropriate dependencies. A clean build could not be executed inside the provided Linux runtime because its local Vite/Rolldown binary was unavailable and fresh downloads were unavailable; JSX source parsing and static checks were performed instead. **Run `npm ci && npm run build` in your environment before deployment.**
 
 ## Maintaining the gallery and awards records
@@ -90,7 +105,13 @@ Content is stored in:
 - `src/data/stories.js` — editorial reflections, gallery items, partial awards-recipient entries and their references.
 - `src/data/content.js` — campaign goals, programme details, annual awards milestones and official social links.
 
-Replace stock images **only with photos you have the right and consent to publish**. For each photo, collect source/photographer, rights, the date, event description, publish permission and additional guardian authorisation where children are identifiable. Ensure meaningful `photoAlt` text. Never silently represent illustrative imagery as documentary photography.
+Add photos **only when you have the right and consent to publish them**. Record every web image in `IMAGE_SOURCE_MANIFEST.json`, including crops (for example, a crop that leaves out faces) and which photo each came from. For each photo, collect source/photographer, rights, the date, event description, publish permission and additional guardian authorisation where children are identifiable. Ensure meaningful `photoAlt` text. Never silently represent illustrative imagery as documentary photography.
+
+Each photo in `suppliedGalleryItems` (in `src/data/stories.js`) says whether anyone can be recognised in it. A photo with `showsFaces: false` (people seen from behind, or a crop that leaves faces out) can go up now. Any other photo stays hidden until the foundation has asked everyone in it, and a parent or guardian for any child, and adds `consent: true` to it. A photo with no `showsFaces` at all is treated as one with faces. A crop names the photo it came from with `cropOf`, and steps aside once that photo can go up, so an album never shows the same moment twice. Only mark a photo `showsFaces: false` after checking every face in it, at full size.
+
+### Photos that are not ours
+
+The homepage photo of Pongolapoort Dam is by Robert Cutts, shared on Wikimedia Commons under CC BY-SA 2.0. We resized it, cut a version with less sky for phones, and warmed the colours slightly; our changed copies are shared under the same licence. It shows the place, not our work, so the line under it names the place, the photographer and the licence. Keep that line for as long as the photo is used. Use photos from elsewhere only for places and things: never a photo of people that could be taken for people we help, and never in the gallery, which is for what the foundation has really done. Record each one in `IMAGE_SOURCE_MANIFEST.json` with its source, photographer, licence and what we changed.
 
 Past winners listed in this version are **press-caption references only** from the 2024 Zululand Observer article, not a full or officially verified archive. Confirm exact name spelling, category, year and consent before adding official profiles. Do not invent testimonials, donation totals, campaign outcomes, event dates or winner biographies.
 
@@ -105,7 +126,7 @@ Current news sources used for the editorials:
 2. Provide a private, accessible reporting channel with consent, data-minimisation, documented retention periods, owner accountability and safeguarding for vulnerable beneficiaries (POPIA review).
 3. Build protected server-side submissions with schema validation, rate limits, spam controls, sanitised uploads, encrypted storage in transit/at rest, fine-grained admin access, audit records and tested incident response.
 4. Use an authorised payment processor and verify the beneficiary of payments; never collect card details directly in the frontend.
-5. If running awards voting, define and implement anti-abuse measures, transparency, independent result verification and clear nomination rules.
+5. Before awards voting opens on this website, build what `docs/voting-system.md` describes: votes counted only from payments the provider confirms, approved and locked rules, a public list of every vote with its fingerprint, an independent check of the count, and a published way to question it.
 6. Test with real low-end devices, South African mobile connectivity and assistive technologies; review accessibility against WCAG 2.2 AA.
 7. Configure/verify security headers, HTTPS, hosting privacy, backups, CI tests and dependency updates on the actual hosting platform.
 
@@ -113,4 +134,8 @@ For this revision and carousel behaviour see `HOMEPAGE_ENGAGEMENT_UPDATE.md`. Fo
 
 ## Approved brand identity
 
-The approved final foundation logo now replaces the original website mark in the navbar and footer, with a matching favicon. See `LOGO_INTEGRATION.md` for source images, responsive use, and a note about the shorter foundation name appearing in the approved artwork.
+The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `public/images/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name set as live text beside it in `src/components/Logo.jsx`.
+
+The favicons use the same shapes on a green tile: `public/favicon.svg`, `public/favicon.png` (48 px, for browsers without SVG icons) and `public/apple-touch-icon.png` (180 px, for phone home screens).
+
+The shaded artwork files stay in `public/images/` for print and other uses. Their lettering says "Nqobizitha Foundation", a shorter form of the full name, Nqobizitha Thabede Foundation.

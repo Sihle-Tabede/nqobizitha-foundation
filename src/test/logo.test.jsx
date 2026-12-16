@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { render } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import Logo from '../components/Logo'
+
+describe('logo', () => {
+  it('draws the emblem in two flat colours, with nothing to download', () => {
+    const { container } = render(<Logo />)
+    const emblem = container.querySelector('svg')
+    expect(container.querySelector('img')).toBeNull()
+    expect(emblem).toHaveAttribute('aria-hidden', 'true')
+    expect(emblem.querySelectorAll('linearGradient, radialGradient, filter')).toHaveLength(0)
+    expect([...emblem.querySelectorAll('path')].map(path => path.getAttribute('class'))).toEqual([
+      'fill-logo-green',
+      'fill-logo-gold',
+    ])
+  })
+
+  it('leaves the name to say who we are', () => {
+    const { container } = render(<Logo subtitle="Foundation admin" />)
+    expect(container).toHaveTextContent('Nqobizitha Foundation admin')
+  })
+
+  it('gives the favicon the same two flat colours as the logo tokens', () => {
+    const tokens = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf8')
+    const colourOf = name =>
+      '#' +
+      tokens
+        .match(new RegExp(`--${name}: (\\d+) (\\d+) (\\d+);`))
+        .slice(1)
+        .map(channel => Number(channel).toString(16).padStart(2, '0'))
+        .join('')
+    const favicon = readFileSync(join(process.cwd(), 'public', 'favicon.svg'), 'utf8')
+    expect(favicon).not.toMatch(/Gradient|<filter/)
+    expect(favicon.match(/fill="[^"]+"/g)).toEqual([
+      `fill="${colourOf('logo-green')}"`,
+      `fill="${colourOf('logo-gold')}"`,
+    ])
+  })
+})

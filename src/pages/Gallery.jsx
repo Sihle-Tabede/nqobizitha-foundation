@@ -1,78 +1,203 @@
-import { useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Camera, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import PageHero from '../components/PageHero'
-import AdaptiveImage from '../components/AdaptiveImage'
-import { galleryItems } from '../data/stories'
+import { useState } from 'react'
+import {
+  Button,
+  ButtonLink,
+  CallToAction,
+  Dialog,
+  EmptyState,
+  Icon,
+  Image,
+  NextIcon,
+  PageHeader,
+  PreviousIcon,
+  Section,
+  SectionHeading,
+  TextLink,
+} from '../components/ui'
+import { socialLinks } from '../data/site'
+import { galleryItems, photoAlbums, photosAwaitingConsent } from '../data/stories'
 
-const filters = ['All', 'Campaigns', 'Boxing', 'Awards', 'Activities']
+// An album only shows when it has at least one photo that can go up.
+const albums = photoAlbums
+  .map(album => ({
+    ...album,
+    photos: galleryItems.filter(item => item.category === album.category),
+    waiting: photosAwaitingConsent[album.category] || 0,
+  }))
+  .filter(album => album.photos.length > 0)
+
+const photoCount = count => `${count} ${count === 1 ? 'photo' : 'photos'}`
 
 export default function Gallery() {
-  const [filter, setFilter] = useState('All')
-  const [selected, setSelected] = useState(null)
-  const dialogRef = useRef(null)
-  const filtered = galleryItems.filter((item) => filter === 'All' || item.category === filter)
+  // Which photo is open: the album it belongs to and its place in that album.
+  const [open, setOpen] = useState(null)
+  const album = open ? albums.find(item => item.id === open.album) : null
+  const photo = album?.photos[open.index]
+  const total = album?.photos.length || 0
 
-  function openItem(item) {
-    setSelected(item)
-    dialogRef.current?.showModal()
+  // `direction` lets the next photo come in from the side it was asked for.
+  const step = delta =>
+    setOpen(current => ({
+      ...current,
+      index: (current.index + delta + total) % total,
+      direction: delta,
+    }))
+  let slideIn = ''
+  if (open?.direction > 0) slideIn = 'slide-in-next'
+  else if (open?.direction < 0) slideIn = 'slide-in-previous'
+
+  const handleKeyDown = event => {
+    if (total < 2) return
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      step(1)
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      step(-1)
+    }
   }
 
   return (
     <>
-      <PageHero eyebrow="Campaigns & activities gallery" title="Explore the work, one story at a time." copy="Browse community campaigns, the Nqobizitha Boxing Tournament, the Umuntu Ubongwa Esaphila Awards and youth-centred activities in a clear, low-data-friendly gallery." />
-      <section className="container-shell section-space">
-        <p className="mx-auto max-w-2xl text-center text-sm leading-7 text-slate-600">
-          Browse photographs from the foundation collection, grouped by activity. Dates and participant identities are only included when verified.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter gallery by activity type">
-          {filters.map((name) => (
-            <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={`min-h-11 rounded-full border px-5 py-2 text-sm font-bold transition ${filter === name ? 'border-emerald-900 bg-emerald-900 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-600'}`}>{name}</button>
-          ))}
-        </div>
-        <p className="mt-4 text-center text-sm text-slate-600" aria-live="polite">Showing {filtered.length} {filtered.length === 1 ? 'story' : 'stories'} in {filter.toLowerCase()}.</p>
-        <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item) => (
-            <article key={item.id} className="card flex h-full flex-col overflow-hidden">
-              <div className="relative h-56 overflow-hidden bg-emerald-900">
-                <AdaptiveImage src={item.photo} alt={item.photoAlt} className="h-full w-full object-cover" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-emerald-950/95 px-3 py-1.5 text-xs font-bold text-white">Foundation collection</span>
-              </div>
-              <div className="flex flex-1 flex-col p-6">
-                <p className="eyebrow">{item.category} · {item.kicker}</p>
-                <h3 className="mt-2 text-xl font-extrabold leading-snug">{item.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">{item.description}</p>
-                <button type="button" onClick={() => openItem(item)} className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-extrabold text-emerald-800 underline underline-offset-4">Read this story <ArrowUpRight size={16} aria-hidden="true" /></button>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="mt-8 flex justify-center"><Link to="/activities" className="btn-secondary">See activities & dates <ArrowRight size={16} aria-hidden="true" /></Link></div>
-      </section>
-      <section className="bg-emerald-950 py-14 text-white">
-        <div className="container-shell grid gap-6 md:grid-cols-[auto_1fr_auto] md:items-center">
-          <Camera size={36} className="text-amber-300" aria-hidden="true" />
-          <div><h2 className="text-2xl font-extrabold">Share the stories behind these moments.</h2><p className="mt-2 text-sm leading-7 text-emerald-50/85">Have a date, story or photograph to share? Connect with the foundation through its official channels. Please get permission from everyone identifiable in a photograph, especially children.</p></div>
-          <Link to="/contact" className="btn-gold w-fit">Get in touch <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-      </section>
-      <dialog ref={dialogRef} onClose={() => setSelected(null)} aria-labelledby="gallery-dialog-title" aria-describedby="gallery-dialog-description" className="gallery-dialog w-[min(94vw,640px)] max-h-[90vh] overflow-y-auto rounded-3xl border-0 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/75">
-        {selected && (
-          <div>
-            <div className="relative h-48 bg-emerald-950 sm:h-64">
-              <AdaptiveImage src={selected.photo} alt={selected.photoAlt} className="h-full w-full object-cover" />
-              <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close story" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-slate-950 shadow-md"><X aria-hidden="true" /></button>
-            </div>
-            <div className="p-7 sm:p-9">
-              <p className="eyebrow">{selected.category} · Foundation collection</p>
-              <h2 id="gallery-dialog-title" className="mt-2 text-2xl font-extrabold">{selected.title}</h2>
-              <p id="gallery-dialog-description" className="mt-4 text-sm leading-7 text-slate-600">{selected.description}</p>
-              <div className="mt-6 rounded-2xl bg-amber-50 p-4 text-xs leading-6 text-amber-950">This photo comes from the collection provided to the website. The foundation should confirm publication permission, event context and any identifiable person's consent before public release.</div>
-              {selected.sourceUrl && <a className="btn-primary mt-6" target="_blank" rel="noopener noreferrer" href={selected.sourceUrl}>Read {selected.sourceName} <ArrowUpRight size={16} aria-hidden="true" /></a>}
-            </div>
-          </div>
+      <PageHeader
+        title="Photos"
+        intro="Charity walks, boxing and community awards: some of what we have done together."
+        breadcrumbs={[{ label: 'Our work', to: '/programmes' }, { label: 'Photos' }]}
+      >
+        {albums.length > 1 && (
+          <nav aria-label="Photo albums" className="flex flex-wrap gap-3">
+            {albums.map(item => (
+              <ButtonLink key={item.id} to={`#${item.id}`} variant="onDarkOutline">
+                {item.label}
+                <span className="font-normal">{photoCount(item.photos.length)}</span>
+              </ButtonLink>
+            ))}
+          </nav>
         )}
-      </dialog>
+      </PageHeader>
+
+      {albums.length === 0 ? (
+        <Section aria-label="Photo collection">
+          <EmptyState
+            title="We’re still asking for permission"
+            copy="We have plenty of photos to show you, but first we want to check with the people in them. Until then, you can see recent ones on our Facebook page."
+            action={<ButtonLink href={socialLinks.facebook}>See photos on Facebook</ButtonLink>}
+          />
+        </Section>
+      ) : (
+        albums.map((item, albumIndex) => (
+          <Section
+            key={item.id}
+            id={item.id}
+            tone={albumIndex % 2 ? 'tint' : 'plain'}
+            aria-labelledby={`${item.id}-title`}
+          >
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <SectionHeading id={`${item.id}-title`} title={item.title} copy={item.description} />
+              <TextLink to={item.link.to}>{item.link.label}</TextLink>
+            </div>
+            <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {item.photos.map((entry, index) => (
+                <li key={entry.id}>
+                  {/* The title button stretches over the whole photo, so a click anywhere opens it. */}
+                  <figure className="group relative">
+                    <div className="overflow-hidden rounded-card bg-surface-muted">
+                      <Image
+                        src={entry.thumb || entry.photo}
+                        alt={entry.photoAlt}
+                        width={entry.width}
+                        height={entry.height}
+                        style={{ objectPosition: entry.position }}
+                        {...(albumIndex === 0 &&
+                          index === 0 && { loading: 'eager', fetchPriority: 'high' })}
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-fast motion-safe:group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <figcaption className="mt-3">
+                      <button
+                        type="button"
+                        onClick={() => setOpen({ album: item.id, index })}
+                        className="min-h-11 text-left text-lg font-bold underline decoration-accent decoration-2 underline-offset-[6px] after:absolute after:-inset-1 after:rounded-card hover:text-accent-700 focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-focus"
+                      >
+                        {entry.title}
+                        <span className="sr-only">, see it larger</span>
+                      </button>
+                      <span className="mt-1 block text-ink-muted">{entry.description}</span>
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+            {item.waiting > 0 && (
+              <p className="mt-8 max-w-2xl text-ink-muted">
+                More photos will go up once everyone in them has said yes.
+              </p>
+            )}
+          </Section>
+        ))
+      )}
+
+      <CallToAction
+        id="gallery-next-title"
+        title="Have a photo from one of our events?"
+        copy="We’d like to see it. Please ask everyone in the picture first, especially if there are children."
+      >
+        <ButtonLink to="/contact">Share it with us</ButtonLink>
+        <ButtonLink to="/activities" variant="secondary">
+          See our events
+        </ButtonLink>
+      </CallToAction>
+
+      <Dialog
+        open={Boolean(photo)}
+        onClose={() => setOpen(null)}
+        title={photo?.title || 'Photo'}
+        descriptionId="gallery-dialog-description"
+        size="wide"
+        onKeyDown={handleKeyDown}
+      >
+        {photo && (
+          <>
+            <div className="bg-primary-950">
+              <Image
+                key={photo.id}
+                src={photo.photo}
+                alt={photo.photoAlt}
+                width={photo.width}
+                height={photo.height}
+                loading="eager"
+                className={`mx-auto block h-auto max-h-[46vh] w-auto max-w-full sm:max-h-[62vh] ${slideIn}`}
+              />
+            </div>
+            <div className="p-5 sm:p-6">
+              <p id="gallery-dialog-description">{photo.description}</p>
+              {photo.credit && <p className="mt-2 text-sm text-ink-muted">Photo: {photo.credit}</p>}
+              {photo.sourceUrl && (
+                <p className="mt-3">
+                  <TextLink href={photo.sourceUrl}>See {photo.sourceName}</TextLink>
+                </p>
+              )}
+              {total > 1 && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <p className="text-sm text-ink-muted" aria-live="polite" aria-atomic="true">
+                    Photo {open.index + 1} of {total}: {album.label}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button variant="secondary" size="sm" onClick={() => step(-1)}>
+                      <Icon icon={PreviousIcon} />
+                      Previous
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => step(1)}>
+                      Next
+                      <Icon icon={NextIcon} />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </Dialog>
     </>
   )
 }

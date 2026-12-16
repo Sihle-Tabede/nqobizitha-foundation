@@ -1,50 +1,91 @@
-import { ArrowUpRight, Camera, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import SectionHeading from '../components/SectionHeading'
-import { socialLinks } from '../data/content'
+import {
+  ButtonLink,
+  LinkList,
+  PageHeader,
+  Section,
+  SectionHeading,
+  StatusBanner,
+} from '../components/ui'
+import { site, socialLinks } from '../data/site'
 
 const channels = [
   {
-    title: 'Official Facebook',
-    description: 'Follow campaigns and enquire about volunteering or partnerships.',
-    icon: MessageCircle,
-    url: socialLinks.facebook,
-    action: 'Visit Facebook',
+    title: 'Facebook',
+    copy: 'The best place to reach us. Ask about volunteering, campaigns or partnerships, and see our latest news.',
+    href: socialLinks.facebook,
+    action: 'Message us on Facebook',
   },
   {
     title: 'Instagram',
-    description: 'See public updates and community-related announcements.',
-    icon: Camera,
-    url: socialLinks.instagram,
-    action: 'Visit Instagram',
+    copy: 'Updates and announcements from our work in the community.',
+    href: socialLinks.instagram,
+    action: 'See our Instagram',
   },
+  {
+    title: 'Awards page',
+    copy: 'For the Umuntu Ubongwa Esaphila Awards: nominees, voting and results.',
+    href: socialLinks.awardsFacebook,
+    action: 'See the awards page',
+  },
+]
+
+const shortcuts = [
+  { title: 'My family needs help', to: '/request-assistance' },
+  { title: 'I want to volunteer', to: '/get-involved#volunteer' },
+  { title: 'I want to sponsor or partner', to: '/get-involved#partner' },
+  { title: 'I have a question about the awards', to: '/awards' },
 ]
 
 export default function Contact() {
   return (
     <>
-      <PageHero
-        eyebrow="Contact the foundation"
-        title="Stay connected with the community."
-        copy="Find current announcements and ask about opportunities to participate using the public channels linked below."
+      <PageHeader
+        title="Talk to us"
+        intro="Send us a message on Facebook or Instagram. That is where we are easiest to reach right now."
+        breadcrumbs={[{ label: 'Contact' }]}
       />
-      <section className="container-shell section-space">
-        <SectionHeading eyebrow="Connect with us" title="Start with an official channel" copy="Contact the foundation through its official channels. Please avoid sending sensitive personal information through public social-media comments." />
-        <div className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-2">
-          {channels.map(({ title, description, icon: Icon, url, action }) => (
-            <article key={title} className="card flex flex-col items-center p-7 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Icon size={24} aria-hidden="true" /></span>
-              <h3 className="mt-5 text-xl font-extrabold">{title}</h3>
-              <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">{description}</p>
-              <a href={url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6">{action} <ArrowUpRight size={16} aria-hidden="true" /></a>
-            </article>
+
+      <Section aria-labelledby="contact-channels-title">
+        <SectionHeading id="contact-channels-title" title="Where to find us" />
+        <ul className="mt-8 divide-y divide-border border-y border-border">
+          {channels.map(({ title, copy, href, action }, index) => (
+            <li
+              key={title}
+              className="grid gap-x-10 gap-y-3 py-6 md:grid-cols-[12rem_1fr_auto] md:items-center"
+            >
+              <h3 className="font-display text-2xl">{title}</h3>
+              <p className="max-w-xl text-ink-muted">{copy}</p>
+              <div>
+                <ButtonLink href={href} variant={index === 0 ? 'primary' : 'secondary'}>
+                  {action}
+                </ButtonLink>
+              </div>
+            </li>
           ))}
+        </ul>
+        <StatusBanner tone="info" title="Keep private things private" className="mt-8">
+          Please don’t put ID numbers, bank details or family matters in a public comment. Send a
+          private message instead.
+        </StatusBanner>
+      </Section>
+
+      <Section
+        tone="tint"
+        aria-label="Quick links and location"
+        containerClassName="grid gap-10 lg:grid-cols-[2fr_1fr] lg:gap-14"
+      >
+        <div>
+          <SectionHeading title="What is it about?" />
+          <LinkList items={shortcuts} className="mt-6" />
         </div>
-        <div className="mx-auto mt-9 flex max-w-3xl flex-col items-center gap-3 rounded-2xl bg-emerald-50 p-6 text-center text-sm leading-7 text-emerald-950">
-          <MapPin aria-hidden="true" /> Pongola (uPhongolo), KwaZulu-Natal
-          <p className="flex items-start justify-center gap-2 text-slate-700"><ShieldCheck size={18} className="mt-1 shrink-0" aria-hidden="true" /> Never post identity numbers, bank details or sensitive family information in public comments.</p>
+        <div>
+          <SectionHeading title="Where we are" />
+          <p className="mt-5 text-lg font-bold">{site.locationDisplay}</p>
+          <p className="mt-3 text-ink-muted">
+            We’ll add a phone number and email address here once they are confirmed.
+          </p>
         </div>
-      </section>
+      </Section>
     </>
   )
 }

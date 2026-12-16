@@ -1,332 +1,741 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, Award, BookOpenText,
-  Check, ChevronRight, CircleAlert, Clock3, FilePenLine, FileText,
-  Globe2, HandHeart, HardDrive, Images, Info, LayoutDashboard, LockKeyhole, Vote,
-  Megaphone, Menu, Pencil, Plus, RotateCcw, Search, Settings2, ShieldAlert, LogOut,
-  Trash2, Users, X,
-} from 'lucide-react'
+  ActivityIcon,
+  AddIcon,
+  AwardsIcon,
+  BackIcon,
+  Badge,
+  Button,
+  CampaignsIcon,
+  CategoriesIcon,
+  CloseIcon,
+  DetailList,
+  Dialog,
+  DoneIcon,
+  DownloadIcon,
+  EditIcon,
+  EmptyState,
+  EventsIcon,
+  FactList,
+  Field,
+  FoundationIcon,
+  HelperText,
+  Icon,
+  InlineError,
+  Input,
+  Label,
+  LinkList,
+  MenuIcon,
+  NoPhotoIcon,
+  OverviewIcon,
+  PhotosIcon,
+  ProgrammesIcon,
+  RemoveIcon,
+  Select,
+  SignOutIcon,
+  StartAgainIcon,
+  StatusBanner,
+  StoriesIcon,
+  Textarea,
+  TextLink,
+  VotingIcon,
+  YourDataIcon,
+} from '../components/ui'
+import Logo from '../components/Logo'
 import {
-  ADMIN_DATA_VERSION, ADMIN_STORAGE_KEY, cleanLocalContent, currentWebsiteHighlights,
-  getDisplayLabel, initialContent, isSafeEvidenceUrl, isSafeMediaUrl, modules,
+  ADMIN_DATA_VERSION,
+  ADMIN_STORAGE_KEY,
+  cleanLocalContent,
+  comingUp,
+  currentWebsiteHighlights,
+  findProblems,
+  getDisplayLabel,
+  initialContent,
+  isSafeMediaUrl,
+  modules,
+  stageLabels,
 } from './adminData'
-import { awardCategories2026 } from '../data/awardCategories2026'
-import './admin.css'
 import AdminElections from './AdminElections'
+import { site } from '../data/site'
+import { uiStrings } from '../content/ui-strings'
 import { useDemoAuth } from '../context/DemoAuth'
+import { readActivity, recordActivity } from '../lib/activityLog'
+import { formatDate, formatTime } from '../lib/format'
+import { readStorage, writeStorage } from '../lib/storage'
 
-const navItems = [
-  { key: 'overview', label: 'Overview', Icon: LayoutDashboard },
-  { key: 'campaigns', label: 'Campaigns', Icon: Megaphone },
-  { key: 'gallery', label: 'Gallery', Icon: Images },
-  { key: 'awards', label: 'Awards', Icon: Award },
-  { key: 'elections', label: 'Elections & voting', Icon: Vote },
-  { key: 'reflections', label: 'Reflections', Icon: BookOpenText },
-  { key: 'foundation', label: 'Foundation', Icon: HandHeart },
-  { key: 'settings', label: 'Planning & data', Icon: Settings2 },
+const moduleIcons = {
+  events: EventsIcon,
+  campaigns: CampaignsIcon,
+  programmes: ProgrammesIcon,
+  gallery: PhotosIcon,
+  reflections: StoriesIcon,
+  foundation: FoundationIcon,
+  categories: CategoriesIcon,
+  awards: AwardsIcon,
+}
+
+// Every section of the workspace: the lists in adminData.js, and four of its own.
+const sections = {
+  overview: { label: 'Overview', icon: OverviewIcon },
+  ...Object.fromEntries(
+    Object.entries(modules).map(([key, config]) => [
+      key,
+      { label: config.label, icon: moduleIcons[key], copy: config.description },
+    ]),
+  ),
+  elections: {
+    label: 'Voting',
+    icon: VotingIcon,
+    copy: 'Set the voting rules and dates, and see how the count is checked.',
+  },
+  activity: {
+    label: 'Activity log',
+    icon: ActivityIcon,
+    copy: 'Everything done in this workspace, newest first.',
+  },
+  settings: {
+    label: 'Your data',
+    icon: YourDataIcon,
+    copy: 'Download a copy of your drafts, or start again.',
+  },
+}
+
+// The menu, in groups. The overview shows the same groups.
+const menu = [
+  { keys: ['overview'] },
+  {
+    title: 'The website',
+    keys: ['events', 'campaigns', 'programmes', 'gallery', 'reflections', 'foundation'],
+  },
+  { title: 'The awards', keys: ['categories', 'awards', 'elections'] },
+  { title: 'Keeping track', keys: ['activity', 'settings'] },
 ]
 
-const statusClass = { Reference: 'admin-status-reference', Draft: 'admin-status-draft' }
+const pathFor = key => (key === 'overview' ? '/admin' : `/admin/${key}`)
+const when = iso => `${formatDate(iso)}, ${formatTime(iso)}`
+// Sign-ins and sign-outs belong to no section.
+const sectionLabel = key => sections[key]?.label ?? 'Signing in and out'
+
+const beforeLaunch = [
+  {
+    title: 'Proper sign-in',
+    copy: 'Everyone gets their own login with a second check, and only some people can publish.',
+  },
+  {
+    title: 'A second pair of eyes',
+    copy: 'Changes are drafted, checked by someone else, then published, with a record of who did what.',
+  },
+  {
+    title: 'Safe photo uploads',
+    copy: 'Size limits, virus checks, and a record of who agreed to be in each photo.',
+  },
+  {
+    title: 'Looking after people’s information',
+    copy: 'Following POPIA: who can see what, how long we keep it, backups, and a log of changes.',
+  },
+]
 
 function loadWorkspace() {
-  try {
-    const raw = window.localStorage.getItem(ADMIN_STORAGE_KEY)
-    if (!raw) return initialContent
-    return cleanLocalContent(JSON.parse(raw)) || initialContent
-  } catch {
-    return initialContent
-  }
+  const { value } = readStorage(ADMIN_STORAGE_KEY, {
+    fallback: initialContent,
+    validate: value => Boolean(cleanLocalContent(value)),
+  })
+  return cleanLocalContent(value) || initialContent
 }
 
 function useLocalWorkspace() {
   const [content, setContent] = useState(loadWorkspace)
   const [storageWarning, setStorageWarning] = useState('')
   useEffect(() => {
-    try {
-      const serialized = JSON.stringify({ version: ADMIN_DATA_VERSION, content })
-      if (serialized.length > 150000) throw new Error('Local workspace size limit reached')
-      window.localStorage.setItem(ADMIN_STORAGE_KEY, serialized)
-      setStorageWarning('')
-    } catch {
-      setStorageWarning('Your browser could not save this workspace. Export your draft data before leaving the page.')
-    }
+    const result = writeStorage(
+      ADMIN_STORAGE_KEY,
+      { version: ADMIN_DATA_VERSION, content },
+      { maxLength: 150000 },
+    )
+    setStorageWarning(result.ok ? '' : uiStrings.storage.workspaceSaveFailed)
   }, [content])
   return { content, setContent, storageWarning }
 }
 
-function Badge({ children, tone = 'neutral' }) {
-  return <span className={`admin-badge admin-badge-${tone}`}>{children}</span>
+function useActivityLog() {
+  const [entries, setEntries] = useState(readActivity)
+  const record = useCallback(entry => setEntries(recordActivity(entry)), [])
+  return { entries, record }
 }
 
-function DashboardCard({ icon: Icon, label, value, foot, tint = 'emerald' }) {
+/** One line per thing done, newest first. */
+function ActivityList({ entries, className = '' }) {
   return (
-    <div className="admin-stat-card">
-      <div className={`admin-stat-icon admin-stat-${tint}`}><Icon size={21} aria-hidden="true" /></div>
-      <p className="admin-stat-label">{label}</p>
-      <p className="admin-stat-value">{value}</p>
-      <p className="admin-stat-foot">{foot}</p>
-    </div>
+    <ol className={`divide-y divide-border border-y border-border ${className}`}>
+      {entries.map((entry, index) => (
+        <li key={`${entry.at}-${index}`} className="py-3">
+          <p className="break-words">
+            <span className="font-bold">{entry.text}</span>
+            {entry.detail && `: ${entry.detail}`}
+          </p>
+          <p className="text-sm text-ink-muted">
+            {sectionLabel(entry.section)} · {when(entry.at)}
+          </p>
+        </li>
+      ))}
+    </ol>
   )
 }
 
-function AdminOverview({ content, goTo }) {
-  const drafts = Object.values(content).flat().filter(item => item.stage === 'Draft')
-  const recent = drafts.filter(item => item.updatedAt).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4)
-  const quick = [
-    { key: 'campaigns', Icon: Megaphone, desc: 'Prepare community updates' },
-    { key: 'gallery', Icon: Images, desc: 'Organise approved imagery' },
-    { key: 'awards', Icon: Award, desc: 'Draft awards records' },
-    { key: 'elections', Icon: Vote, desc: 'Plan the election experience' },
-    { key: 'reflections', Icon: BookOpenText, desc: 'Write editorial reflections' },
-  ]
+function Overview({ content, activity }) {
+  const drafts = Object.values(content)
+    .flat()
+    .filter(item => item.stage === 'Draft')
+  const dates = comingUp(content).slice(0, 5)
+  const lists = Object.entries(modules).filter(([key]) => key !== 'foundation')
+
   return (
-    <div className="admin-stack">
-      <section className="admin-welcome" aria-labelledby="admin-welcome-title">
-        <div className="admin-welcome-art" aria-hidden="true" />
-        <div className="relative z-10 max-w-2xl">
-          <div className="admin-overline text-amber-300">One Bread Can Feed a Community</div>
-          <h2 id="admin-welcome-title" className="admin-welcome-title">Keep the mission moving forward.</h2>
-          <p className="admin-welcome-text">Organise campaigns, recognition and community stories in one simple workspace. Prepare your content now; connect secure publishing when the backend is ready.</p>
-          <button className="admin-cta-white" type="button" onClick={() => goTo('campaigns')}>Explore content <ArrowRight size={18} aria-hidden="true" /></button>
-        </div>
-        <div className="admin-welcome-mark" aria-hidden="true"><HandHeart size={86} strokeWidth={1} /></div>
-      </section>
+    <div className="grid gap-12 xl:grid-cols-[2fr_1fr] xl:gap-14">
+      <div className="grid content-start gap-12">
+        {menu.slice(1).map(group => (
+          <section key={group.title} aria-labelledby={`admin-group-${group.keys[0]}`}>
+            <h2 id={`admin-group-${group.keys[0]}`} className="text-3xl">
+              {group.title}
+            </h2>
+            <LinkList
+              className="mt-5"
+              items={group.keys.map(key => ({
+                title: sections[key].label,
+                copy: sections[key].copy,
+                to: pathFor(key),
+              }))}
+            />
+          </section>
+        ))}
+      </div>
 
-      <section aria-label="Local workspace overview">
-        <div className="admin-grid-stats">
-          <DashboardCard icon={FilePenLine} label="Your local drafts" value={drafts.length} foot="Not published to the website" />
-          <DashboardCard icon={Megaphone} label="Campaign references" value={content.campaigns.length} foot="Reference entries and drafts" tint="gold" />
-          <DashboardCard icon={Images} label="Gallery references" value={content.gallery.length} foot="Photo records in this browser" />
-          <DashboardCard icon={Award} label="Awards records" value={content.awards.length} foot="Verify before publication" tint="gold" />
-        </div>
-      </section>
-
-      <div className="admin-two-column">
-        <section className="admin-panel" aria-labelledby="admin-tools-heading">
-          <div className="admin-panel-header">
-            <div><p className="admin-overline">Content management</p><h2 id="admin-tools-heading" className="admin-panel-title">Manage your foundation</h2></div>
-            <Badge>Local workspace</Badge>
-          </div>
-          <div className="admin-action-grid">
-            {quick.map(({ key, Icon, desc }) => (
-              <button type="button" key={key} className="admin-action" onClick={() => goTo(key)}>
-                <span className="admin-action-icon"><Icon size={22} aria-hidden="true" /></span>
-                <span className="min-w-0"><strong>{modules[key]?.label || (key === 'elections' ? 'Elections & voting' : key)}</strong><small>{desc}</small></span>
-                <ChevronRight size={18} className="admin-action-chevron" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
+      <div className="grid content-start gap-12">
+        <section aria-labelledby="admin-counts-title">
+          <h2 id="admin-counts-title" className="text-2xl">
+            In this browser
+          </h2>
+          <FactList
+            className="mt-4"
+            facts={[
+              ['Drafts you have saved', drafts.length],
+              ...lists.map(([key, config]) => [config.label, content[key].length]),
+            ]}
+          />
         </section>
-        <section className="admin-panel" aria-labelledby="admin-activity-heading">
-          <div className="admin-panel-header"><div><p className="admin-overline">Your workspace</p><h2 id="admin-activity-heading" className="admin-panel-title">Recently edited drafts</h2></div><Clock3 size={19} color="#64748b" aria-hidden="true" /></div>
-          {recent.length ? (
-            <ul className="admin-recent-list">
-              {recent.map(item => <li key={item.id}><span className="admin-recent-dot" /><span className="min-w-0"><strong>{item.title || 'Untitled draft'}</strong><small>Saved {new Date(item.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · only in this browser</small></span></li>)}
+
+        <section aria-labelledby="admin-dates-title">
+          <h2 id="admin-dates-title" className="text-2xl">
+            Coming up
+          </h2>
+          {dates.length ? (
+            <ul className="mt-4 divide-y divide-border border-y border-border">
+              {dates.map(item => (
+                <li key={`${item.where}-${item.id}`} className="py-3">
+                  <p className="font-bold">{item.title}</p>
+                  <p className="text-sm text-ink-muted">
+                    {formatDate(item.date)} · {item.where}
+                  </p>
+                </li>
+              ))}
             </ul>
           ) : (
-            <div className="admin-empty-small"><FileText size={27} aria-hidden="true" /><strong>No drafts yet</strong><p>Create or edit a reference entry to start preparing your content.</p></div>
+            <p className="mt-3 text-ink-muted">
+              Nothing with a date is coming up. When an event’s day is set, give it a date and it
+              shows here.
+            </p>
           )}
         </section>
+
+        <section aria-labelledby="admin-recent-title">
+          <h2 id="admin-recent-title" className="text-2xl">
+            Recently
+          </h2>
+          {activity.length ? (
+            <ActivityList className="mt-4" entries={activity.slice(0, 5)} />
+          ) : (
+            <p className="mt-3 text-ink-muted">
+              Nothing yet. When you save or change something, it shows up here.
+            </p>
+          )}
+          <p className="mt-3">
+            <TextLink to={pathFor('activity')}>See the whole activity log</TextLink>
+          </p>
+        </section>
       </div>
-      <section className="admin-impact-strip" aria-label="Current website reference">
-        <div className="flex items-center gap-2"><Globe2 size={19} aria-hidden="true" /><strong>Existing public website</strong></div>
-        <p>Changes here remain in this browser; the public website is not updated.</p>
-        <Link to="/" className="admin-text-link">View website <ArrowRight size={16} aria-hidden="true" /></Link>
-      </section>
     </div>
   )
 }
 
-function formatUpdatedAt(value) {
-  if (!value) return 'Website reference'
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? 'Local draft' : `Edited ${parsed.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`
-}
+function EditorField({ field, value, error, onChange }) {
+  const id = `admin-field-${field.key}`
+  const hintId = field.hint ? `${id}-hint` : undefined
+  const errorId = error ? `${id}-error` : undefined
+  const shared = {
+    id,
+    invalid: Boolean(error),
+    required: field.required || undefined,
+    'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined,
+    onChange: event => onChange(event.target.value),
+  }
 
-function urlValidation(item, moduleId) {
-  if ('image' in item && !isSafeMediaUrl(item.image)) return 'Image URLs must use HTTPS or a site-relative /images/... path.'
-  if (moduleId === 'awards' && !isSafeEvidenceUrl(item.sourceUrl)) return 'Evidence links must use HTTPS.'
-  return ''
+  let control
+  if (field.type === 'textarea') {
+    control = (
+      <Textarea {...shared} value={value || ''} maxLength={field.maxLength || 1400} rows={4} />
+    )
+  } else if (field.type === 'select') {
+    control = (
+      <Select {...shared} value={value || field.options[0]}>
+        {field.options.map(option => (
+          <option key={option}>{option}</option>
+        ))}
+      </Select>
+    )
+  } else {
+    // Addresses are typed as text, so the form can say what is wrong with them in words.
+    const inputs = {
+      year: { type: 'number', inputMode: 'numeric', min: 1900, max: 2100 },
+      date: { type: 'date' },
+      email: { type: 'email' },
+      phone: { type: 'tel' },
+      photo: { type: 'text', inputMode: 'url', maxLength: 2048 },
+      link: { type: 'text', inputMode: 'url', maxLength: 2048 },
+    }
+    control = (
+      <Input
+        {...shared}
+        value={value || ''}
+        type="text"
+        maxLength={field.maxLength || 140}
+        autoComplete="off"
+        {...inputs[field.type]}
+      />
+    )
+  }
+
+  return (
+    <Field>
+      <Label htmlFor={id}>{field.label}</Label>
+      {field.hint && <HelperText id={hintId}>{field.hint}</HelperText>}
+      {control}
+      <InlineError id={errorId}>{error}</InlineError>
+    </Field>
+  )
 }
 
 function Editor({ moduleId, existing, onClose, onSave }) {
   const config = modules[moduleId]
-  const [values, setValues] = useState(() => existing ? { ...existing } : { ...config.empty })
-  const [error, setError] = useState('')
-  const titleRef = useRef(null)
-  const dialogRef = useRef(null)
-  const openerRef = useRef(document.activeElement)
+  const [values, setValues] = useState(() => (existing ? { ...existing } : { ...config.empty }))
+  const [problems, setProblems] = useState({})
+  const descriptionId = useId()
+  const formRef = useRef(null)
 
+  // The pop-up opens first, then the first field gets focus.
   useEffect(() => {
-    titleRef.current?.focus()
-    function onKeyDown(event) {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
-      if (event.key !== 'Tab') return
-      const focusable = [...dialogRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]')]
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => { document.removeEventListener('keydown', onKeyDown); openerRef.current?.focus?.() }
-  }, [onClose])
+    formRef.current?.querySelector('input, textarea, select')?.focus()
+  }, [])
+
+  function change(key, value) {
+    setValues(previous => ({ ...previous, [key]: value }))
+    setProblems(previous => ({ ...previous, [key]: undefined }))
+  }
 
   function save(event) {
     event.preventDefault()
-    const problem = urlValidation(values, moduleId)
-    if (problem) { setError(problem); return }
-    setError('')
+    const found = findProblems(values, moduleId)
+    setProblems(found)
+    const first = config.fields.find(field => found[field.key])
+    if (first) {
+      document.getElementById(`admin-field-${first.key}`)?.focus()
+      return
+    }
     onSave(values)
   }
 
   return (
-    <div className="admin-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" aria-describedby="admin-editor-description" className="admin-editor-panel">
-        <div className="admin-editor-head">
-          <div><p className="admin-overline">Local content workspace</p><h2 id="admin-editor-title" tabIndex={-1} ref={titleRef} className="admin-panel-title">{existing ? 'Edit' : 'Create'} {config.singular}</h2></div>
-          <button type="button" onClick={onClose} className="admin-icon-button" aria-label="Close editor"><X size={20} /></button>
+    <Dialog
+      open
+      onClose={onClose}
+      title={existing ? `Edit ${config.singular}` : config.addLabel}
+      descriptionId={descriptionId}
+    >
+      <form ref={formRef} onSubmit={save} noValidate className="grid gap-6 px-5 py-6 sm:px-6">
+        <p id={descriptionId} className="text-ink-muted">
+          Your changes stay in this browser. They don’t change the website.
+        </p>
+        {config.fields.map(field => (
+          <EditorField
+            key={field.key}
+            field={field}
+            value={values[field.key]}
+            error={problems[field.key]}
+            onChange={value => change(field.key, value)}
+          />
+        ))}
+        <div className="flex flex-wrap gap-3 border-t border-border pt-5">
+          <Button type="submit">
+            <Icon icon={DoneIcon} />
+            Save draft
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
         </div>
-        <p id="admin-editor-description" className="admin-editor-description">Saved changes remain on this device only. They do not modify the public website.</p>
-        <form onSubmit={save} className="admin-editor-form">
-          {config.fields.map(field => {
-            const id = `admin-field-${field.key}`
-            return <div key={field.key} className="admin-form-group">
-              <label htmlFor={id} className="admin-label">{field.label}{field.required ? <span aria-label="required" className="text-rose-700"> *</span> : null}</label>
-              {field.type === 'textarea' ? (
-                <textarea id={id} className="admin-input admin-textarea" value={values[field.key] || ''} maxLength={field.maxLength || 1400} required={Boolean(field.required)} onChange={e => setValues(prev => ({ ...prev, [field.key]: e.target.value }))} rows="4" />
-              ) : field.type === 'select' ? (
-                <select id={id} className="admin-input" value={values[field.key] || field.options[0]} onChange={e => setValues(prev => ({ ...prev, [field.key]: e.target.value }))}>
-                  {field.options.map(option => <option key={option} value={option}>{option}</option>)}
-                </select>
-              ) : (
-                <input id={id} className="admin-input" type={field.type === 'url' ? 'text' : field.type === 'year' ? 'number' : 'text'} min={field.type === 'year' ? 1900 : undefined} max={field.type === 'year' ? 2100 : undefined} inputMode={field.type === 'year' ? 'numeric' : undefined} value={values[field.key] || ''} maxLength={field.maxLength || (field.type === 'url' ? 2048 : 140)} required={Boolean(field.required)} placeholder={field.type === 'url' ? 'https://example.org/photo.jpg' : undefined} onChange={e => setValues(prev => ({ ...prev, [field.key]: e.target.value }))} />
-              )}
-            </div>
-          })}
-          {config.note && <p className="admin-editor-tip"><Info size={17} className="shrink-0" aria-hidden="true" />{config.note}</p>}
-          {error && <p className="admin-error" role="alert">{error}</p>}
-          <div className="admin-editor-actions">
-            <button type="button" className="admin-btn-outline" onClick={onClose}>Cancel</button>
-            <button type="submit" className="admin-btn-primary"><Check size={17} aria-hidden="true" />Save local draft</button>
-          </div>
-        </form>
-      </section>
-    </div>
+      </form>
+    </Dialog>
   )
 }
 
-function RecordThumbnail({ record, moduleId }) {
-  const canShowImage = (moduleId === 'gallery' || moduleId === 'campaigns') && record.image && isSafeMediaUrl(record.image)
+function Thumbnail({ record }) {
   const [broken, setBroken] = useState(false)
-  if (canShowImage && !broken) return <img className="admin-thumb" src={record.image} alt="" loading="lazy" onError={() => setBroken(true)} />
-  const Icon = moduleId === 'awards' ? Award : moduleId === 'reflections' ? BookOpenText : moduleId === 'foundation' ? HandHeart : moduleId === 'gallery' ? Images : Megaphone
-  return <span className="admin-thumb admin-thumb-fallback"><Icon size={21} aria-hidden="true" /></span>
+  if (record.image && isSafeMediaUrl(record.image) && !broken) {
+    return (
+      <img
+        src={record.image}
+        alt=""
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="h-16 w-20 shrink-0 rounded-sm bg-surface-muted object-cover"
+      />
+    )
+  }
+  return (
+    <span className="grid h-16 w-20 shrink-0 place-items-center rounded-sm bg-surface-muted text-ink-muted">
+      <Icon icon={NoPhotoIcon} size="lg" />
+    </span>
+  )
 }
 
-function ContentManager({ moduleId, items, onSave, onDelete, onMessage }) {
+function RecordRow({ item, moduleId, highlight, onEdit, onRemove }) {
+  const config = modules[moduleId]
+  const label = getDisplayLabel(item, moduleId)
+  const details = [
+    ...config.summary(item),
+    item.updatedAt ? `Saved ${formatDate(item.updatedAt)}` : null,
+  ].filter(Boolean)
+  const hasPhotos = config.fields.some(field => field.type === 'photo')
+
+  // The glow reaches a little past the row on each side, while the lines between rows stay
+  // in line with the list.
+  return (
+    <li>
+      <div
+        className={`-mx-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-sm px-3 py-4 sm:flex-nowrap ${
+          highlight ? 'just-changed' : ''
+        }`}
+      >
+        {hasPhotos && <Thumbnail key={item.image} record={item} />}
+        <div className="min-w-0 flex-1 basis-48">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h3 className="break-words text-lg">{label}</h3>
+            <Badge tone={item.stage === 'Draft' ? 'preview' : 'neutral'}>
+              {stageLabels[item.stage]}
+            </Badge>
+          </div>
+          {details.length > 0 && (
+            <p className="mt-1 text-sm text-ink-muted">{details.join(' · ')}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <Button variant="secondary" size="sm" onClick={onEdit} aria-label={`Edit ${label}`}>
+            <Icon icon={EditIcon} />
+            Edit
+          </Button>
+          {onRemove && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onRemove}
+              aria-label={`Remove ${label}`}
+              className="border-danger text-danger hover:bg-danger hover:text-ink-inverse"
+            >
+              <Icon icon={RemoveIcon} />
+              Remove
+            </Button>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function ContentManager({ moduleId, items, onSave, onDelete, onMessage, onActivity }) {
   const config = modules[moduleId]
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
   const [editing, setEditing] = useState(undefined)
-  const filtered = useMemo(() => items.filter(item => {
-    const text = [item.title, item.category, item.description].filter(Boolean).join(' ').toLowerCase()
-    return text.includes(search.toLowerCase().trim()) && (filter === 'All' || item.stage === filter)
-  }), [items, search, filter])
+  // The row saved last glows for a moment, so it is easy to find in the list.
+  const [justSaved, setJustSaved] = useState(null)
+  const openerRef = useRef(null)
+  const listTitleRef = useRef(null)
+  const filtered = useMemo(() => {
+    const words = search.toLowerCase().trim()
+    return items.filter(item => {
+      const text = config.fields
+        .map(field => item[field.key])
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return text.includes(words) && (filter === 'All' || item.stage === filter)
+    })
+  }, [items, search, filter, config])
 
-  function saveLocal(values) {
-    const id = editing?.id || `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
+  function openEditor(record) {
+    openerRef.current = document.activeElement
+    setJustSaved(null)
+    setEditing(record)
+  }
+
+  function closeEditor() {
+    setEditing(undefined)
+    const opener = openerRef.current
+    requestAnimationFrame(() => {
+      if (opener?.isConnected) opener.focus()
+      else listTitleRef.current?.focus()
+    })
+  }
+
+  function saveDraft(values) {
+    const id =
+      editing?.id || `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
     const record = { ...values, id, stage: 'Draft', updatedAt: new Date().toISOString() }
     onSave(moduleId, record)
-    setEditing(undefined)
-    onMessage('Local draft saved. It is not published on the public website.')
+    onActivity({
+      text: `${editing ? 'Edited' : 'Added'} ${config.noun}`,
+      section: moduleId,
+      detail: getDisplayLabel(record, moduleId),
+    })
+    setJustSaved(id)
+    closeEditor()
+    onMessage('Draft saved in this browser. The website hasn’t changed.')
   }
+
   function remove(record) {
-    if (window.confirm(`Remove “${record.title}” from this browser workspace? The public website will not change.`)) {
-      onDelete(moduleId, record.id)
-      onMessage('Item removed from your local workspace only.')
-    }
+    const label = getDisplayLabel(record, moduleId)
+    if (!window.confirm(`Remove “${label}” from this browser? The website won’t change.`)) return
+    onDelete(moduleId, record.id)
+    onActivity({ text: `Removed ${config.noun}`, section: moduleId, detail: label })
+    onMessage('Removed from this browser. The website hasn’t changed.')
+    requestAnimationFrame(() => listTitleRef.current?.focus())
   }
+
   return (
-    <div className="admin-stack">
-      <div className="admin-section-head">
-        <div><p className="admin-overline">Content studio</p><h2 className="admin-section-title">{config.label}</h2><p className="admin-section-description">{config.description}</p></div>
-        {moduleId !== 'foundation' && <button type="button" className="admin-btn-primary" onClick={() => setEditing(null)}><Plus size={18} aria-hidden="true" />New {config.singular}</button>}
-      </div>
-      {config.note && <p className="admin-editor-tip"><Info size={19} className="shrink-0" aria-hidden="true" />{config.note}</p>}
-      {moduleId === 'awards' && (
-        <section className="admin-panel admin-pad" aria-labelledby="admin-categories-title">
-          <p className="admin-overline">2026 awards programme</p>
-          <h3 id="admin-categories-title" className="admin-panel-title">{awardCategories2026.length} categories · five draft criteria each</h3>
-          <p className="admin-section-description">The new public category directory and nomination preview use a separate read-only data file until secure content approval is built. The category eligibility rules require foundation approval. These award records remain local demonstration drafts—not nominations or votes.</p>
-          <Link to="/awards" className="admin-text-link">Review public category directory <ArrowRight size={16} aria-hidden="true" /></Link>
-        </section>
-      )}
-      <section className="admin-panel admin-list-panel" aria-label={`${config.label} records`}>
-        <div className="admin-list-toolbar">
-          <label className="admin-search"><Search size={19} aria-hidden="true" /><span className="sr-only">Search {config.label}</span><input type="search" placeholder={`Search ${config.label.toLowerCase()}...`} value={search} onChange={event => setSearch(event.target.value)} /></label>
-          <label className="admin-filter"><span className="sr-only">Filter by status</span><select value={filter} onChange={event => setFilter(event.target.value)}><option>All</option><option>Reference</option><option>Draft</option></select></label>
+    <div className="grid gap-10">
+      <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
+        <div className="max-w-2xl">
+          <p className="text-lg">{config.description}</p>
+          {config.note && <p className="mt-3 text-ink-muted">{config.note}</p>}
         </div>
-        <div className="admin-list-summary">Showing {filtered.length} of {items.length} local {config.label.toLowerCase()} records</div>
-        {filtered.length ? <div className="admin-record-list">
-          {filtered.map(item => <article key={item.id} className="admin-record">
-            <RecordThumbnail key={item.id + (item.image || '')} record={item} moduleId={moduleId} />
-            <div className="admin-record-info">
-              <div className="flex flex-wrap items-center gap-2"><h3 className="admin-record-title">{getDisplayLabel(item, moduleId)}</h3><span className={`admin-record-status ${statusClass[item.stage]}`}>{item.stage === 'Reference' ? 'Website reference' : 'Local draft'}</span></div>
-              <p className="admin-record-detail">{item.category || item.phase || (moduleId === 'foundation' ? 'About the foundation' : '')}{item.year ? ` · ${item.year}` : ''}</p>
-              <p className="admin-record-meta">{formatUpdatedAt(item.updatedAt)}</p>
+        {config.addLabel && (
+          <Button onClick={() => openEditor(null)}>
+            <Icon icon={AddIcon} />
+            {config.addLabel}
+          </Button>
+        )}
+      </div>
+
+      <section aria-labelledby={`${moduleId}-list-title`}>
+        <h2 id={`${moduleId}-list-title`} ref={listTitleRef} tabIndex={-1} className="text-3xl">
+          {config.listTitle}
+        </h2>
+        {items.length > 0 && (
+          <>
+            <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_15rem]">
+              <Field>
+                <Label htmlFor={`${moduleId}-search`}>Search</Label>
+                <Input
+                  id={`${moduleId}-search`}
+                  type="search"
+                  value={search}
+                  onChange={event => setSearch(event.target.value)}
+                />
+              </Field>
+              <Field>
+                <Label htmlFor={`${moduleId}-filter`}>Show</Label>
+                <Select
+                  id={`${moduleId}-filter`}
+                  value={filter}
+                  onChange={event => setFilter(event.target.value)}
+                >
+                  <option value="All">Everything</option>
+                  <option value="Reference">{stageLabels.Reference}</option>
+                  <option value="Draft">Drafts</option>
+                </Select>
+              </Field>
             </div>
-            <div className="admin-record-actions">
-              <button type="button" className="admin-icon-button" aria-label={`Edit ${item.title}`} title="Edit local draft" onClick={() => setEditing(item)}><Pencil size={17} /></button>
-              {moduleId !== 'foundation' && <button type="button" className="admin-icon-button admin-delete" aria-label={`Remove ${item.title} from demo`} title="Remove local record" onClick={() => remove(item)}><Trash2 size={17} /></button>}
-            </div>
-          </article>)}
-        </div> : <div className="admin-empty-small"><Search size={27} aria-hidden="true" /><strong>No matching records</strong><p>Try another search or clear the status filter.</p></div>}
+            <p className="mt-4 text-sm text-ink-muted" aria-live="polite">
+              Showing {filtered.length} of {items.length}
+            </p>
+          </>
+        )}
+        {filtered.length > 0 ? (
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {filtered.map(item => (
+              <RecordRow
+                key={item.id}
+                item={item}
+                moduleId={moduleId}
+                highlight={item.id === justSaved}
+                onEdit={() => openEditor(item)}
+                onRemove={moduleId === 'foundation' ? undefined : () => remove(item)}
+              />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            className="mt-5"
+            title={items.length ? 'Nothing matches' : config.none.title}
+            copy={items.length ? 'Try a different word, or show everything.' : config.none.copy}
+          />
+        )}
       </section>
-      {editing !== undefined && <Editor key={editing?.id || 'new'} moduleId={moduleId} existing={editing} onClose={() => setEditing(undefined)} onSave={saveLocal} />}
+
+      {editing !== undefined && (
+        <Editor
+          key={editing?.id || 'new'}
+          moduleId={moduleId}
+          existing={editing}
+          onClose={closeEditor}
+          onSave={saveDraft}
+        />
+      )}
     </div>
   )
 }
 
-function DataAndSecurity({ reset, content }) {
-  const [lastExport, setLastExport] = useState('')
-  const checkList = [
-    { title: 'Identity & role permissions', text: 'Backend login, MFA, secure sessions and server-side Super Admin / Editor permissions.' },
-    { title: 'Publishing workflow', text: 'Draft → review → publish with content revisions and approval history.' },
-    { title: 'Secure image handling', text: 'Validated uploads, file-size limits, malware checks, media permissions and consent records.' },
-    { title: 'Protect community information', text: 'POPIA-based access controls, retention decisions, backups and audit logs.' },
-  ]
-  function downloadJson() {
-    const data = JSON.stringify({ version: ADMIN_DATA_VERSION, description: 'Nqobizitha admin local prototype (not published)', content }, null, 2)
-    const blob = new Blob([data], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'nqobizitha-admin-local-drafts.json'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
-    setLastExport('A local JSON file has been prepared for your browser to download.')
-  }
+function ActivityLog({ entries }) {
+  const [show, setShow] = useState('all')
+  // Only the sections something has happened in, in the order they first appear.
+  const used = [...new Set(entries.map(entry => entry.section ?? 'visits'))]
+  const shown =
+    show === 'all' ? entries : entries.filter(entry => (entry.section ?? 'visits') === show)
+
   return (
-    <div className="admin-stack">
-      <div className="admin-section-head"><div><p className="admin-overline">Project preparation</p><h2 className="admin-section-title">Planning & local data</h2><p className="admin-section-description">Understand what works now and what must wait for a secure backend.</p></div></div>
-      <div className="admin-two-column">
-        <section className="admin-panel admin-pad"><div className="flex items-center gap-3"><div className="admin-action-icon"><HardDrive size={22} aria-hidden="true" /></div><h3 className="admin-panel-title">Workspace data</h3></div>
-          <p className="mt-4 text-sm leading-7 text-slate-600">Content is stored only in this browser using localStorage, which is neither private nor server-backed. Never enter passwords, contact details or real beneficiary information.</p>
-          <div className="mt-6 flex flex-wrap gap-3"><button className="admin-btn-primary" type="button" onClick={downloadJson}><ArrowDownToLine size={17} aria-hidden="true" />Export records</button><button className="admin-btn-outline" type="button" onClick={reset}><RotateCcw size={17} aria-hidden="true" />Reset examples</button></div>
-          {lastExport && <p className="mt-4 text-sm text-emerald-800" role="status">{lastExport}</p>}
-        </section>
-        <section className="admin-panel admin-pad"><div className="flex items-center gap-3"><div className="admin-action-icon"><Globe2 size={22} aria-hidden="true" /></div><h3 className="admin-panel-title">Public site status</h3></div>
-          {currentWebsiteHighlights.map(entry => <div key={entry.label} className="admin-site-row"><span>{entry.label}<small>{entry.detail}</small></span><strong>{entry.value}</strong></div>)}
-          <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-950">No administrator accounts, secure publishing, upload server or user enquiry storage exist yet.</p>
-        </section>
+    <div className="grid gap-10">
+      <div className="max-w-2xl">
+        <p className="text-lg">
+          Everything done in this workspace, newest first: drafts added, changed and removed, the
+          voting rules, and each time someone signed in or out.
+        </p>
+        <p className="mt-3 text-ink-muted">
+          It is kept in this browser, so anyone who uses it could change it. When this is live, each
+          line also says who did it, and nobody can change or delete a line.
+        </p>
       </div>
-      <section className="admin-panel admin-pad"><div className="admin-panel-header"><div><p className="admin-overline">Before going live</p><h3 className="admin-panel-title">Security and backend checklist</h3></div><Badge tone="gold">Planned, not enabled</Badge></div>
-        <div className="admin-checklist">{checkList.map(item => <article key={item.title}><span className="admin-check-icon"><LockKeyhole size={19} aria-hidden="true" /></span><div><h4>{item.title}</h4><p>{item.text}</p></div><Badge>Pending</Badge></article>)}</div>
+
+      <section aria-labelledby="activity-list-title">
+        <h2 id="activity-list-title" className="text-3xl">
+          What has happened
+        </h2>
+        {entries.length > 0 ? (
+          <>
+            <Field className="mt-5 max-w-sm">
+              <Label htmlFor="activity-filter">Show</Label>
+              <Select
+                id="activity-filter"
+                value={show}
+                onChange={event => setShow(event.target.value)}
+              >
+                <option value="all">Everything</option>
+                {used.map(key => (
+                  <option key={key} value={key}>
+                    {sectionLabel(key === 'visits' ? undefined : key)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <p className="mt-4 text-sm text-ink-muted" aria-live="polite">
+              Showing {shown.length} of {entries.length}
+            </p>
+            <ActivityList className="mt-3" entries={shown} />
+          </>
+        ) : (
+          <EmptyState
+            className="mt-5"
+            title="Nothing yet"
+            copy="When you save, remove or lock something, it shows up here."
+          />
+        )}
+      </section>
+    </div>
+  )
+}
+
+function YourData({ content, activity, onDownload, onReset }) {
+  const [status, setStatus] = useState('')
+
+  function download() {
+    const data = JSON.stringify(
+      {
+        version: ADMIN_DATA_VERSION,
+        description:
+          'Drafts and the activity log from the Nqobizitha admin preview. Not published.',
+        content,
+        activity,
+      },
+      null,
+      2,
+    )
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'nqobizitha-admin-local-drafts.json'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    setStatus('Your browser is downloading the file.')
+    onDownload()
+  }
+
+  return (
+    <div className="grid gap-14">
+      <section aria-labelledby="data-saved-title" className="max-w-3xl">
+        <h2 id="data-saved-title" className="text-3xl">
+          Where your work is saved
+        </h2>
+        <p className="mt-3 text-lg">
+          Your drafts and the activity log are saved in this browser, on this computer, and nowhere
+          else.
+        </p>
+        <p className="mt-3 text-ink-muted">
+          Anyone who uses this browser can see them, and clearing the browser’s data deletes them.
+          Download a copy if you want to keep them.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button onClick={download}>
+            <Icon icon={DownloadIcon} />
+            Download a copy
+          </Button>
+          <Button variant="secondary" onClick={onReset}>
+            <Icon icon={StartAgainIcon} />
+            Start again from the website text
+          </Button>
+        </div>
+        <p role="status" className="mt-4 font-bold text-success">
+          {status}
+        </p>
+      </section>
+
+      <section aria-labelledby="data-site-title" className="max-w-3xl">
+        <h2 id="data-site-title" className="text-3xl">
+          The website
+        </h2>
+        <FactList
+          className="mt-5"
+          facts={currentWebsiteHighlights.map(({ label, value }) => [label, value])}
+        />
+      </section>
+
+      <section aria-labelledby="data-launch-title">
+        <h2 id="data-launch-title" className="text-3xl">
+          Before this can go live
+        </h2>
+        <p className="mt-3 max-w-2xl text-ink-muted">
+          None of this exists yet. Until it does, this workspace can’t publish anything.
+        </p>
+        <DetailList className="mt-6" items={beforeLaunch} />
       </section>
     </div>
   )
@@ -336,60 +745,268 @@ export default function AdminWorkspace() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, signOut } = useDemoAuth()
-  const section = location.pathname.split('/')[2] || 'overview'
-  const current = navItems.find(item => item.key === section) || navItems[0]
+  const requested = location.pathname.split('/')[2] || 'overview'
+  const section = sections[requested] ? requested : 'overview'
+  const current = sections[section]
   const { content, setContent, storageWarning } = useLocalWorkspace()
-  const [mobileMenu, setMobileMenu] = useState(false)
-  const menuButtonRef = useRef(null)
+  const activity = useActivityLog()
+  const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  // The first section opened shows at once; after that each one rises into place.
+  const [firstSection] = useState(section)
+  const [moved, setMoved] = useState(false)
+  if (!moved && section !== firstSection) setMoved(true)
+  const menuButtonRef = useRef(null)
+  const menuRef = useRef(null)
+  const mainRef = useRef(null)
+  const previousSection = useRef(section)
 
   useEffect(() => {
-    setMobileMenu(false)
+    setMenuOpen(false)
     setNotice('')
-    document.title = `${current.label} | Nqobizitha Administration`
+    document.title = `${current.label} | Admin | ${site.name}`
     window.scrollTo(0, 0)
-  }, [section])
-  useEffect(() => {
-    if (!mobileMenu) return
-    const onKey = event => {
-      if (event.key === 'Escape') { setMobileMenu(false); menuButtonRef.current?.focus() }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [mobileMenu])
-  function goTo(key) { navigate(key === 'overview' ? '/admin' : `/admin/${key}`) }
-  function saveRecord(moduleId, record) {
-    setContent(prev => ({ ...prev, [moduleId]: prev[moduleId].some(item => item.id === record.id) ? prev[moduleId].map(item => item.id === record.id ? record : item) : [record, ...prev[moduleId]] }))
+    // After choosing a section, start reading from the top of it.
+    if (previousSection.current !== section) mainRef.current?.focus({ preventScroll: true })
+    previousSection.current = section
+  }, [section, current.label])
+
+  function closeMenu() {
+    setMenuOpen(false)
+    // The rest of the page is inert while the menu is open, so wait a frame before focusing.
+    requestAnimationFrame(() => menuButtonRef.current?.focus())
   }
-  function deleteRecord(moduleId, id) { setContent(prev => ({ ...prev, [moduleId]: prev[moduleId].filter(item => item.id !== id) })) }
-  function reset() { if (window.confirm('Reset all local edits to the original website reference examples? This cannot be undone and does not change the live website.')) { setContent(initialContent); setNotice('Workspace reset to its original reference examples.') } }
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    // The menu turns visible at once when it opens (see its classes), so focus can move into it.
+    const frame = requestAnimationFrame(() => menuRef.current?.querySelector('nav a')?.focus())
+    const onKeyDown = event => {
+      if (event.key === 'Escape') closeMenu()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  function saveRecord(moduleId, record) {
+    setContent(previous => ({
+      ...previous,
+      [moduleId]: previous[moduleId].some(item => item.id === record.id)
+        ? previous[moduleId].map(item => (item.id === record.id ? record : item))
+        : [record, ...previous[moduleId]],
+    }))
+  }
+
+  function deleteRecord(moduleId, id) {
+    setContent(previous => ({
+      ...previous,
+      [moduleId]: previous[moduleId].filter(item => item.id !== id),
+    }))
+  }
+
+  function reset() {
+    const sure = window.confirm(
+      'Start again from the website text? Your drafts will be deleted from this browser. This can’t be undone, and the website won’t change.',
+    )
+    if (!sure) return
+    setContent(initialContent)
+    activity.record({ text: 'Started again from the website text', section: 'settings' })
+    setNotice('Back to the website text. Your drafts have been deleted from this browser.')
+  }
+
+  function signOutNow() {
+    signOut()
+    navigate('/sign-in', { replace: true })
+  }
+
+  let page
+  if (section === 'overview') page = <Overview content={content} activity={activity.entries} />
+  else if (section === 'elections') page = <AdminElections onActivity={activity.record} />
+  else if (section === 'activity') page = <ActivityLog entries={activity.entries} />
+  else if (section === 'settings') {
+    page = (
+      <YourData
+        content={content}
+        activity={activity.entries}
+        onDownload={() =>
+          activity.record({ text: 'Downloaded a copy of the drafts', section: 'settings' })
+        }
+        onReset={reset}
+      />
+    )
+  } else {
+    page = (
+      <ContentManager
+        key={section}
+        moduleId={section}
+        items={content[section]}
+        onSave={saveRecord}
+        onDelete={deleteRecord}
+        onMessage={setNotice}
+        onActivity={activity.record}
+      />
+    )
+  }
 
   return (
-    <div className="admin-shell min-h-screen">
-      <a className="admin-skip" href="#admin-main">Skip to dashboard content</a>
-      {mobileMenu && <button type="button" className="admin-mobile-shade" aria-label="Close navigation" onClick={() => setMobileMenu(false)} />}
-      <aside id="admin-sidebar" className={`admin-sidebar ${mobileMenu ? 'admin-sidebar-open' : ''}`} aria-label="Admin sidebar">
-        <div className="admin-sidebar-brand"><Link to="/admin" aria-label="Nqobizitha Admin home" onClick={() => setMobileMenu(false)}><span className="admin-brand-icon"><picture><source srcSet="/images/nqobizitha-brandmark.webp" type="image/webp" /><img src="/images/nqobizitha-brandmark.png" width="42" height="34" alt="" /></picture></span><span><strong>NQOBIZITHA</strong><small>Foundation Admin</small></span></Link><button className="admin-mobile-close" type="button" aria-label="Close sidebar" onClick={() => setMobileMenu(false)}><X size={22} /></button></div>
-        <div className="admin-sidebar-label">WORKSPACE</div>
-        <nav aria-label="Admin sections" className="admin-sidebar-links">
-          {navItems.map(({ key, label, Icon }) => <Link key={key} to={key === 'overview' ? '/admin' : `/admin/${key}`} onClick={() => setMobileMenu(false)} aria-current={key === current.key ? 'page' : undefined} className={`admin-sidebar-link ${key === current.key ? 'admin-sidebar-active' : ''}`}><Icon size={20} aria-hidden="true" /><span>{label}</span>{key === current.key && <span className="admin-nav-active-dot" aria-hidden="true" />}</Link>)}
+    <div className="min-h-screen bg-background text-ink lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <a className="skip-link" href="#admin-main">
+        Skip to the workspace
+      </a>
+
+      {menuOpen && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="fade-in fixed inset-0 z-40 bg-primary-950/80 lg:hidden"
+          onClick={closeMenu}
+        />
+      )}
+
+      <aside
+        id="admin-menu"
+        ref={menuRef}
+        aria-label="Workspace"
+        className={`on-dark fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-primary-950 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 ${
+          menuOpen
+            ? 'visible translate-x-0 [transition:transform_250ms_ease,visibility_0s]'
+            : 'invisible -translate-x-full [transition:transform_250ms_ease,visibility_0s_linear_250ms]'
+        }`}
+      >
+        <div className="flex min-h-[4.5rem] shrink-0 items-center justify-between gap-3 border-b border-border-inverse px-5">
+          <Link to="/admin" className="flex items-center gap-3 rounded-sm" onClick={closeMenu}>
+            <Logo onDark subtitle="Foundation admin" />
+          </Link>
+          <button
+            type="button"
+            aria-label="Close the menu"
+            onClick={closeMenu}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-sm border border-border-inverse text-ink-inverse hover:bg-primary-900 lg:hidden"
+          >
+            <Icon icon={CloseIcon} size="lg" />
+          </button>
+        </div>
+
+        <nav aria-label="Workspace sections" className="grid gap-4 p-3">
+          {menu.map(group => (
+            <div key={group.keys[0]}>
+              {group.title && (
+                <p
+                  id={`admin-menu-${group.keys[0]}`}
+                  className="px-3 pb-1 text-sm font-bold text-ink-inverse-muted"
+                >
+                  {group.title}
+                </p>
+              )}
+              <ul
+                className="grid gap-1"
+                aria-labelledby={group.title ? `admin-menu-${group.keys[0]}` : undefined}
+              >
+                {group.keys.map(key => {
+                  const isCurrent = key === section
+                  return (
+                    <li key={key}>
+                      <Link
+                        to={pathFor(key)}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={isCurrent ? 'page' : undefined}
+                        className={`flex min-h-11 items-center gap-3 rounded-r-sm border-l-4 px-3 font-bold transition-colors duration-fast ${
+                          isCurrent
+                            ? 'border-accent bg-primary-900 text-ink-inverse'
+                            : 'border-transparent text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse'
+                        }`}
+                      >
+                        <Icon icon={sections[key].icon} size="lg" />
+                        {sections[key].label}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
-        <div className="admin-sidebar-bottom"><span className="admin-sidebar-security"><ShieldAlert size={19} aria-hidden="true" /><span><strong>Local access</strong><small>No server protection</small></span></span><Link to="/" className="admin-site-link"><ArrowLeft size={18} aria-hidden="true" />Back to public website</Link></div>
+
+        <div className="mt-auto grid gap-1 border-t border-border-inverse p-3">
+          <Link
+            to="/"
+            className="flex min-h-11 items-center gap-3 rounded-sm px-4 font-bold text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse"
+          >
+            <Icon icon={BackIcon} size="lg" />
+            Back to the website
+          </Link>
+          <button
+            type="button"
+            onClick={signOutNow}
+            className="flex min-h-11 items-center gap-3 rounded-sm px-4 text-left font-bold text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse sm:hidden"
+          >
+            <Icon icon={SignOutIcon} size="lg" />
+            Sign out
+          </button>
+        </div>
       </aside>
-      <div className="admin-body">
-        <header className="admin-topbar">
-          <div className="admin-topbar-left"><button ref={menuButtonRef} className="admin-mobile-menu" onClick={() => setMobileMenu(true)} type="button" aria-label="Open admin navigation" aria-controls="admin-sidebar" aria-expanded={mobileMenu}><Menu size={23} /></button><div><div className="admin-breadcrumb">Foundation <ChevronRight size={14} aria-hidden="true" /> Administration</div><h1>{current.label}</h1></div></div>
-          <div className="admin-topbar-right"><span className="admin-demo-badge"><Badge tone="gold">Administrator</Badge></span><span className="hidden text-xs font-bold text-emerald-950 sm:inline">{user?.name}</span><button type="button" className="admin-btn-outline" onClick={() => { signOut(); navigate('/sign-in', { replace: true }) }} aria-label="Sign out of administration"><LogOut size={17} aria-hidden="true" /><span className="hidden sm:inline">Sign out</span></button></div>
+
+      <div inert={menuOpen || undefined} className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex min-h-[4.5rem] items-center gap-4 border-b border-border bg-surface px-5 lg:px-10">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="admin-menu"
+            onClick={() => setMenuOpen(true)}
+            className="btn btn-sm btn-secondary lg:hidden"
+          >
+            <Icon icon={MenuIcon} />
+            Menu
+          </button>
+          <h1 className="min-w-0 truncate text-2xl">{current.label}</h1>
+          <div className="ml-auto hidden items-center gap-4 sm:flex">
+            {user?.name && (
+              <span className="hidden text-sm text-ink-muted md:inline">
+                Signed in as {user.name}
+              </span>
+            )}
+            <Button variant="secondary" size="sm" onClick={signOutNow}>
+              <Icon icon={SignOutIcon} />
+              Sign out
+            </Button>
+          </div>
         </header>
-        <main id="admin-main" tabIndex={-1} className="admin-main">
-          <p className="admin-prototype-banner"><CircleAlert size={19} aria-hidden="true" /><span><strong>Local workspace.</strong> Access checks run in the browser and are not secure. Changes cannot be published, and data is not protected by a server. Do not enter private or sensitive information.</span></p>
-          {storageWarning && <p className="admin-error" role="alert">{storageWarning}</p>}
-          {notice && <div role="status" className="admin-feedback"><Check size={17} aria-hidden="true" /><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss notification"><X size={17} /></button></div>}
-          {current.key === 'overview' ? <AdminOverview content={content} goTo={goTo} /> :
-            current.key === 'elections' ? <AdminElections /> :
-            modules[current.key] ? <ContentManager key={current.key} moduleId={current.key} items={content[current.key]} onSave={saveRecord} onDelete={deleteRecord} onMessage={setNotice} /> :
-            <DataAndSecurity content={content} reset={reset} />}
-          <footer className="admin-footnote"><span>© {new Date().getFullYear()} Nqobizitha Foundation · Administration</span><span>One Bread Can Feed a Community</span></footer>
+
+        <main
+          id="admin-main"
+          ref={mainRef}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:py-10 lg:px-10"
+        >
+          <StatusBanner title="Local preview only" className="mb-8">
+            Not secure. Data stays in this browser. Please don’t type anyone’s personal details
+            here.
+          </StatusBanner>
+          {storageWarning && (
+            <p role="alert" className="mb-8 font-bold text-danger">
+              {storageWarning}
+            </p>
+          )}
+          <div role="status">
+            {notice && (
+              <StatusBanner
+                key={notice}
+                tone="success"
+                className="rise-in mb-8"
+                onDismiss={() => setNotice('')}
+              >
+                {notice}
+              </StatusBanner>
+            )}
+          </div>
+          <div key={section} className={moved ? 'page-enter' : undefined}>
+            {page}
+          </div>
         </main>
       </div>
     </div>

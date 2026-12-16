@@ -11,6 +11,11 @@ dist-ssr/
 .env.development.local
 .env.test.local
 .env.production.local
+*.env
+*.env.*
+!.env.example
+# Switches for npm run dev only, with no secrets (see the file itself).
+!.env.development
 
 # Logs
 logs/

@@ -1,51 +1,430 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, LockKeyhole, Vote } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
-import PageHero from '../components/PageHero'
-import SectionHeading from '../components/SectionHeading'
-import { awardCategories2026 } from '../data/awardCategories2026'
+import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import VoteRecord from '../components/VoteRecord'
+import { votesLabel } from '../components/VoteTotals'
+import {
+  Button,
+  ButtonLink,
+  CallToAction,
+  Card,
+  Field,
+  HelperText,
+  InlineError,
+  Input,
+  Label,
+  PageHeader,
+  Radio,
+  Section,
+  Select,
+  StatusBanner,
+  TextLink,
+} from '../components/ui'
+import { awardCategories2026, getAwardCategory2026 } from '../data/awardCategories2026'
+import { getPaymentMethod, paymentMethods, votingRules } from '../data/votingRules'
+import { formatCurrency, formatDate, formatTime } from '../lib/format'
+import { practiceNominees, savePracticeVote } from '../lib/practiceVotes'
+import { makeVoteCode, voteCountProblem } from '../lib/voting'
 
-// Presentation-only ballot. There are no approved nominee records, votes, vote totals or election endpoints.
-const placeholders = ['Nominee position 1', 'Nominee position 2', 'Nominee position 3']
+// Practice vote. The nominees are made up, no money moves, and the vote stays in this tab.
+const stageNumbers = { choose: 1, votes: 2, pay: 3, done: 4, failed: 4 }
+const OTHER = 'other'
+
+const goodToKnow = [
+  'Your votes count the moment your payment goes through. Nothing is counted first and taken away later.',
+  `A vote costs ${formatCurrency(votingRules.pricePerVote)}. You can buy from ${votingRules.minimumVotes} to ${votingRules.maximumVotes} in one payment.`,
+  'Keep your reference code. You can check your vote with it, and find it in the full list when the results go up.',
+]
 
 export default function VotingPreview() {
   const [params] = useSearchParams()
-  const starting = awardCategories2026.find(x => String(x.number) === params.get('category'))?.number ?? awardCategories2026[0].number
-  const [number, setNumber] = useState(starting)
-  const [choice, setChoice] = useState(null)
-  const [review, setReview] = useState(false)
-  const [completed, setCompleted] = useState(false)
-  const selected = useMemo(() => awardCategories2026.find(category => category.number === number), [number])
+  const [category, setCategory] = useState(
+    () => getAwardCategory2026(params.get('category')) ?? awardCategories2026[0],
+  )
+  const [nominee, setNominee] = useState(null)
+  const [nomineeError, setNomineeError] = useState('')
+  const [bundle, setBundle] = useState(String(votingRules.bundles[0]))
+  const [otherVotes, setOtherVotes] = useState('')
+  const [votesError, setVotesError] = useState('')
+  const [method, setMethod] = useState(paymentMethods[0].id)
+  const [stage, setStage] = useState('choose')
+  const [vote, setVote] = useState(null)
+  const [copied, setCopied] = useState(null)
+  const headingRef = useRef(null)
 
-  function changeCategory(value) { setNumber(Number(value)); setChoice(null); setReview(false); setCompleted(false) }
-  function choose(index) { setChoice(index); setReview(false); setCompleted(false) }
-  function reset() { setChoice(null); setReview(false); setCompleted(false) }
+  const votes = bundle === OTHER ? Number(otherVotes) : Number(bundle)
+  const votesReady = bundle !== OTHER || !voteCountProblem(otherVotes, votingRules)
+  const amount = votes * votingRules.pricePerVote
 
-  return <>
-    <PageHero eyebrow="Umuntu Ubongwa Esaphila Awards · 2026" title="A voting experience the community can trust." copy="Explore how the ballot will work: choose a category, review approved nominees, and confirm a single selection." />
-    <section className="section-space bg-[#fbfaf6]" aria-labelledby="voting-experience-heading">
-      <div className="container-shell">
-        <SectionHeading id="voting-experience-heading" eyebrow="Ballot interface" title="Simple, clear and accessible" copy="The ballot below demonstrates the interaction only. Nominee positions are placeholders, not the final candidate list." />
-        <div className="mx-auto mt-8 max-w-3xl rounded-[2rem] border border-emerald-100 bg-white p-6 shadow-[0_15px_40px_rgba(6,56,42,0.06)] sm:p-10">
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="note"><CircleAlert className="mt-0.5 shrink-0" size={20} aria-hidden="true"/><p><strong>Ballot preview only.</strong> No voting is open. Your selection is not recorded, counted, stored or submitted to the foundation.</p></div>
-          <div className="mt-8"><label htmlFor="vote-category" className="block text-center text-sm font-extrabold text-emerald-950">Choose an award category</label>
-            <select id="vote-category" className="field mt-3" value={number} onChange={event => changeCategory(event.target.value)}>
-              {awardCategories2026.map(item => <option key={item.number} value={item.number}>{item.number}. {item.title}</option>)}
-            </select>
-          </div>
-          <div className="mt-8 text-center"><span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-xs font-extrabold text-emerald-900"><Vote size={17} aria-hidden="true"/> Category {selected.number}</span><h2 className="mt-4 text-2xl font-extrabold text-emerald-950">{selected.title}</h2><p className="mt-2 text-sm leading-6 text-slate-600">Choose one position to explore the ballot interaction.</p></div>
-          <fieldset className="mt-7 grid gap-3"><legend className="sr-only">Select a sample nominee position</legend>
-            {placeholders.map((label,index) => <label key={index} className={`flex min-h-20 cursor-pointer items-center gap-4 rounded-2xl border-2 p-4 transition-colors ${choice === index ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 hover:border-emerald-300'}`}>
-              <input type="radio" name="sample-nominee" className="h-5 w-5 shrink-0 accent-emerald-700" checked={choice === index} onChange={() => choose(index)}/>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 font-extrabold text-emerald-900">{index+1}</span>
-              <span><strong className="block text-sm text-emerald-950">{label}</strong><span className="mt-1 block text-xs text-slate-600">Example slot · not an official 2026 nominee</span></span>
-            </label>)}
-          </fieldset>
-          {!review ? <div className="mt-7 flex justify-center"><button className="btn-primary" disabled={choice === null} type="button" onClick={() => setReview(true)}>Review selection <ArrowRight size={17} aria-hidden="true"/></button></div> : <div className="mt-7 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-center" role="status"><CheckCircle2 className="mx-auto text-emerald-800" size={27} aria-hidden="true"/><h3 className="mt-3 text-xl font-extrabold text-emerald-950">Review your selection</h3><p className="mt-2 text-sm leading-7 text-slate-700">{selected.title} · {placeholders[choice]}</p><p className="mt-2 text-xs leading-6 text-slate-600">In the future, eligible voters will see the approved nominee’s name and confirm before submitting an actual ballot.</p>{!completed ? <div className="mt-5 flex flex-wrap justify-center gap-3"><button type="button" className="btn-secondary" onClick={() => setReview(false)}><ArrowLeft size={16} aria-hidden="true"/> Change choice</button><button type="button" className="btn-primary" onClick={() => setCompleted(true)}>Finish preview <CheckCircle2 size={17} aria-hidden="true"/></button></div> : <><p className="mt-4 text-sm font-bold text-emerald-800">Preview finished. No vote was submitted or counted.</p><button type="button" className="btn-secondary mt-4" onClick={reset}>Start again</button></>}</div>}
-          <div className="mt-8 rounded-2xl bg-[#f1f5f0] p-4 text-center text-xs leading-6 text-slate-600"><LockKeyhole className="mx-auto mb-2 text-emerald-800" size={20} aria-hidden="true"/> When enabled, casting a real ballot will require an approved community voter identity and secure, one-vote-per-category checks.</div>
+  function goTo(next) {
+    setStage(next)
+    setCopied(null)
+    requestAnimationFrame(() => headingRef.current?.focus())
+  }
+
+  function changeCategory(value) {
+    setCategory(getAwardCategory2026(value))
+    setNominee(null)
+  }
+
+  function chooseNominee(name) {
+    setNominee(name)
+    setNomineeError('')
+  }
+
+  function confirmNominee() {
+    if (nominee) return goTo('votes')
+    setNomineeError('Choose who you are voting for.')
+    document.getElementById('practice-nominee-0')?.focus()
+  }
+
+  function confirmVotes() {
+    const problem = bundle === OTHER ? voteCountProblem(otherVotes, votingRules) : ''
+    if (!problem) return goTo('pay')
+    setVotesError(problem)
+    document.getElementById('practice-vote-count')?.focus()
+  }
+
+  function pay(status) {
+    const record = {
+      code: makeVoteCode(),
+      category: category.number,
+      nominee,
+      votes,
+      amount,
+      method,
+      status,
+      at: new Date().toISOString(),
+    }
+    // If the browser won't keep it, the receipt still shows. Only the checker can't find it.
+    savePracticeVote(record)
+    setVote(record)
+    goTo(status === 'counted' ? 'done' : 'failed')
+  }
+
+  function startAgain() {
+    setNominee(null)
+    setBundle(String(votingRules.bundles[0]))
+    setOtherVotes('')
+    setVote(null)
+    goTo('choose')
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(vote.code)
+      setCopied({ ok: true, text: 'Code copied.' })
+    } catch {
+      setCopied({
+        ok: false,
+        text: 'Your browser wouldn’t copy it. Write it down or take a screenshot.',
+      })
+    }
+  }
+
+  const heading = {
+    choose: 'Who are you voting for?',
+    votes: 'How many votes?',
+    pay: `Pay ${formatCurrency(amount)}`,
+    done: `Your ${votesLabel(votes)} are counted`,
+    failed: 'Your payment didn’t go through',
+  }[stage]
+  const step = stageNumbers[stage]
+  const paidWith = getPaymentMethod(vote?.method ?? method)
+
+  return (
+    <>
+      <PageHeader
+        title="Practice vote"
+        intro="See how voting will work, from choosing a nominee to getting your receipt."
+        breadcrumbs={[{ label: 'Awards', to: '/awards' }, { label: 'Practice vote' }]}
+      />
+      <Section>
+        <StatusBanner title="This is a practice" className="mb-10">
+          The nominees are made up and no money moves. Your practice vote stays in this browser tab
+          and isn’t sent anywhere. For the real nominees and results, go to the awards page on
+          Facebook.
+        </StatusBanner>
+
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14">
+          <Card as="div">
+            <p className="text-sm font-bold text-ink-muted">Step {step} of 4</p>
+            <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4].map(number => (
+                <span
+                  key={number}
+                  className={`h-1.5 rounded-sm transition-colors duration-base ${number <= step ? 'bg-primary-700' : 'bg-surface-muted'}`}
+                />
+              ))}
+            </div>
+
+            {/* Each step rises into place, so moving on (or back) is easy to follow. */}
+            <div key={stage} className="rise-in">
+              <h2 ref={headingRef} tabIndex={-1} className="section-title mt-6">
+                {heading}
+              </h2>
+
+              {stage === 'choose' && (
+                <>
+                  <Field className="mt-6">
+                    <Label htmlFor="practice-category">Award category</Label>
+                    <Select
+                      id="practice-category"
+                      value={category.number}
+                      onChange={event => changeCategory(event.target.value)}
+                    >
+                      {awardCategories2026.map(item => (
+                        <option key={item.number} value={item.number}>
+                          {item.number}. {item.title}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <fieldset
+                    className="mt-6"
+                    aria-describedby={nomineeError ? 'nominee-error' : undefined}
+                  >
+                    <legend className="label">Nominee</legend>
+                    <div className="mt-3 grid gap-3">
+                      {practiceNominees.map((name, index) => (
+                        <Radio
+                          key={name}
+                          id={`practice-nominee-${index}`}
+                          name="practice-nominee"
+                          label={name}
+                          checked={nominee === name}
+                          onChange={() => chooseNominee(name)}
+                        />
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <InlineError id="nominee-error">{nomineeError}</InlineError>
+                    </div>
+                  </fieldset>
+                  <Button className="mt-6" onClick={confirmNominee}>
+                    Next
+                  </Button>
+                </>
+              )}
+
+              {stage === 'votes' && (
+                <>
+                  <p className="mt-2 text-ink-muted">
+                    For <strong className="text-ink">{nominee}</strong>, in {category.title}.
+                  </p>
+                  <fieldset className="mt-6">
+                    <legend className="label">
+                      Votes, at {formatCurrency(votingRules.pricePerVote)} each
+                    </legend>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {votingRules.bundles.map(count => (
+                        <Radio
+                          key={count}
+                          id={`practice-bundle-${count}`}
+                          name="practice-bundle"
+                          label={`${count} votes`}
+                          description={formatCurrency(count * votingRules.pricePerVote)}
+                          checked={bundle === String(count)}
+                          onChange={() => {
+                            setBundle(String(count))
+                            setVotesError('')
+                          }}
+                        />
+                      ))}
+                      <Radio
+                        id="practice-bundle-other"
+                        name="practice-bundle"
+                        label="Another number"
+                        description={`From ${votingRules.minimumVotes} to ${votingRules.maximumVotes}`}
+                        className="sm:col-span-2"
+                        checked={bundle === OTHER}
+                        onChange={() => setBundle(OTHER)}
+                      />
+                    </div>
+                  </fieldset>
+                  {bundle === OTHER && (
+                    <Field className="mt-5 max-w-xs">
+                      <Label htmlFor="practice-vote-count">Number of votes</Label>
+                      <Input
+                        id="practice-vote-count"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={otherVotes}
+                        invalid={Boolean(votesError)}
+                        aria-describedby={
+                          votesError ? 'vote-count-hint vote-count-error' : 'vote-count-hint'
+                        }
+                        onChange={event => {
+                          setOtherVotes(event.target.value)
+                          setVotesError('')
+                        }}
+                      />
+                      <HelperText id="vote-count-hint">
+                        {`A whole number from ${votingRules.minimumVotes} to ${votingRules.maximumVotes}.`}
+                      </HelperText>
+                      <InlineError id="vote-count-error">{votesError}</InlineError>
+                    </Field>
+                  )}
+                  <p className="mt-6 text-lg" aria-live="polite">
+                    {votesReady ? (
+                      <>
+                        Total: <strong>{formatCurrency(amount)}</strong> for {votesLabel(votes)}
+                      </>
+                    ) : (
+                      'Type a number to see the total.'
+                    )}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button onClick={confirmVotes}>Next</Button>
+                    <Button variant="secondary" onClick={() => goTo('choose')}>
+                      Back
+                    </Button>
+                  </div>
+                </>
+              )}
+
+              {stage === 'pay' && (
+                <>
+                  <p className="mt-2 text-ink-muted">
+                    {votesLabel(votes)} for <strong className="text-ink">{nominee}</strong>, in{' '}
+                    {category.title}.
+                  </p>
+                  <fieldset className="mt-6">
+                    <legend className="label">How would you like to pay?</legend>
+                    <div className="mt-3 grid gap-3">
+                      {paymentMethods.map(option => (
+                        <Radio
+                          key={option.id}
+                          id={`practice-method-${option.id}`}
+                          name="practice-method"
+                          label={option.label}
+                          description={option.description}
+                          checked={method === option.id}
+                          onChange={() => setMethod(option.id)}
+                        />
+                      ))}
+                    </div>
+                  </fieldset>
+                  <p className="mt-6 rounded-card bg-surface-muted p-4">
+                    When voting opens, you’ll finish paying on the payment provider’s secure page,
+                    then come straight back here. We never see your card or bank details, and you
+                    never send anyone a proof-of-payment slip. In this practice, no money moves.
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button onClick={() => pay('counted')}>
+                      Pay {formatCurrency(amount)} (practice)
+                    </Button>
+                    <Button variant="secondary" onClick={() => goTo('votes')}>
+                      Back
+                    </Button>
+                  </div>
+                  <button type="button" className="text-link mt-3" onClick={() => pay('failed')}>
+                    See what happens if a payment fails
+                  </button>
+                </>
+              )}
+
+              {stage === 'done' && vote && (
+                <>
+                  <p className="mt-2 max-w-xl text-lg">
+                    We counted them as soon as your payment went through, and they stay counted.
+                    Keep the code below.
+                  </p>
+                  <VoteRecord
+                    className="mt-6"
+                    code={vote.code}
+                    status="counted"
+                    facts={[
+                      ['For', vote.nominee],
+                      ['Category', category.title],
+                      ['Votes', votesLabel(vote.votes)],
+                      ['Paid', formatCurrency(vote.amount)],
+                      ['Paid with', paidWith.label],
+                      ['When', `${formatDate(vote.at)}, ${formatTime(vote.at)}`],
+                    ]}
+                  >
+                    <p className="mt-5 text-ink-muted">
+                      Use the code to check this vote at any time, and to find it in the full list
+                      when the results go up. When voting opens, we can also send it to you by SMS
+                      or email.
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <ButtonLink to={`/awards/check-vote?code=${vote.code}`}>
+                        Check this vote
+                      </ButtonLink>
+                      <Button variant="secondary" onClick={copyCode}>
+                        Copy the code
+                      </Button>
+                      <Button variant="secondary" onClick={startAgain}>
+                        Vote again
+                      </Button>
+                    </div>
+                    <p
+                      role="status"
+                      className={`mt-3 font-bold ${copied?.ok ? 'text-success' : ''}`}
+                    >
+                      {copied?.text}
+                    </p>
+                  </VoteRecord>
+                </>
+              )}
+
+              {stage === 'failed' && vote && (
+                <>
+                  <p className="mt-2 max-w-xl text-lg">
+                    No votes were added, and you haven’t been charged. Because we only count votes
+                    once the money is in, there is nothing to cancel later.
+                  </p>
+                  <VoteRecord
+                    className="mt-6"
+                    code={vote.code}
+                    status="failed"
+                    facts={[
+                      ['For', vote.nominee],
+                      ['Votes', `${votesLabel(vote.votes)}, not counted`],
+                      ['Amount', `${formatCurrency(vote.amount)}, not charged`],
+                      ['When', `${formatDate(vote.at)}, ${formatTime(vote.at)}`],
+                    ]}
+                  >
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Button onClick={() => goTo('pay')}>Try paying again</Button>
+                      <Button variant="secondary" onClick={() => goTo('votes')}>
+                        Change the number of votes
+                      </Button>
+                    </div>
+                  </VoteRecord>
+                </>
+              )}
+            </div>
+          </Card>
+
+          <aside aria-labelledby="vote-know-title">
+            <h2 id="vote-know-title" className="text-2xl">
+              Good to know
+            </h2>
+            <ul className="mt-5 divide-y divide-border border-y border-border">
+              {goodToKnow.map(item => (
+                <li key={item} className="py-4">
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3">
+              <TextLink to="/awards/rules">Read the voting rules</TextLink>
+            </p>
+          </aside>
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/awards/eligibility" className="btn-primary">Voter eligibility guide <ArrowRight size={17} aria-hidden="true"/></Link><Link to="/awards/nominate" className="btn-secondary">Nomination form</Link></div>
-      </div>
-    </section>
-  </>
+      </Section>
+
+      <CallToAction
+        id="vote-next-title"
+        title="How will anyone know the count is right?"
+        copy="After the awards, every vote goes into a public list, without names. Anyone can add it up."
+      >
+        <ButtonLink to="/awards/results">See how results will look</ButtonLink>
+        <ButtonLink to="/awards/check-vote" variant="secondary">
+          Check a vote
+        </ButtonLink>
+      </CallToAction>
+    </>
+  )
 }
