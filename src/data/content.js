@@ -1,23 +1,4 @@
-import {
-  BookOpenCheck,
-  HandHeart,
-  HouseHeart,
-  Medal,
-  Megaphone,
-  Trophy,
-  UsersRound,
-} from 'lucide-react'
-
-export const socialLinks = {
-  facebook: 'https://www.facebook.com/nqobizithabraputsi.thabede/',
-  instagram: 'https://www.instagram.com/nqoba_thabede/',
-  recognitionArticle:
-    'https://www.citizen.co.za/zululand-observer/news-headlines/local-news/2024/12/19/pongola-npo-recognises-good-deeds/',
-  awardsFacebook:
-    'https://www.facebook.com/p/Umuntu-Ubongwa-Esaphila-Awards-61563852213218/',
-  educationPetition:
-    'https://www.petitions.com/pongola_deserves_its_tvet_college',
-}
+import { socialLinks } from './site'
 
 export const awards2026 = {
   edition: '5th Annual Awards',
@@ -37,73 +18,126 @@ export const awards2026 = {
   recognition: ['Award trophy', 'Recognition certificate', 'Cash prize / cheque where applicable'],
 }
 
+/*
+ * The homepage photo is not one of ours. It shows the place, not our work, so
+ * the caption says where it is and who took it, as its licence (CC BY-SA 2.0)
+ * asks. Phones get a crop with less sky; wide screens get the whole view.
+ */
+export const heroPhoto = {
+  src: '/images/places/pongolapoort-dam-narrow-960.webp',
+  srcSet:
+    '/images/places/pongolapoort-dam-narrow-640.webp 640w, /images/places/pongolapoort-dam-narrow-960.webp 960w, /images/places/pongolapoort-dam-narrow-1440.webp 1440w',
+  wideSrcSet:
+    '/images/places/pongolapoort-dam-800.webp 800w, /images/places/pongolapoort-dam-1280.webp 1280w, /images/places/pongolapoort-dam-1920.webp 1920w',
+  alt: 'Green bushveld in front of Pongolapoort Dam, with mountains on the far side of the water',
+  place: 'Pongolapoort Dam, near Pongola',
+  author: 'Robert Cutts',
+  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg',
+  licence: 'CC BY-SA 2.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+}
+
+/*
+ * Photos used outside the gallery show nobody's face. Keep it that way until the
+ * foundation confirms consent (see IMAGE_SOURCE_MANIFEST.json).
+ *
+ * Cards show photos in landscape frames, so `src` is a landscape file: tall photos
+ * get a 4:3 crop with the same view the frame showed before, which saves data.
+ * `srcSet` lists smaller copies for small frames. `tall` is the full upright photo,
+ * for the one frame that is upright on wide screens (the campaign card).
+ */
+const photos = {
+  road: {
+    src: '/images/activities/walk-road-4x3.webp',
+    alt: 'Walkers in green Journey to Promise Land shirts, seen from behind, on the side of a highway',
+    position: '50% 70%',
+    width: 540,
+    height: 405,
+    tall: { src: '/images/activities/walk-road.webp', width: 540, height: 960 },
+  },
+  route: {
+    src: '/images/activities/walk-route-wide.webp',
+    srcSet:
+      '/images/activities/walk-route-wide-640.webp 640w, /images/activities/walk-route-wide.webp 928w',
+    alt: 'A walker seen from behind on the N2, raising a peace sign beside a Richards Bay and Empangeni road sign',
+    position: '50% 42%',
+    width: 928,
+    height: 696,
+  },
+  boxing: {
+    src: '/images/activities/boxing-gloves.webp',
+    srcSet:
+      '/images/activities/boxing-gloves-640.webp 640w, /images/activities/boxing-gloves.webp 925w',
+    alt: 'Two boxers in the ring, shown from the shoulders down, one in red gloves and one in blue',
+    credit: 'Zee_visuals',
+    width: 925,
+    height: 617,
+  },
+  awards: {
+    src: '/images/activities/awards-handover.webp',
+    srcSet:
+      '/images/activities/awards-handover-480.webp 480w, /images/activities/awards-handover.webp 760w',
+    alt: 'Close-up of two people holding an Umuntu Ubongwa Esaphila trophy and framed certificate',
+    width: 760,
+    height: 443,
+  },
+}
 
 export const programmes = [
   {
     id: 'relief',
-    title: 'Disaster & Family Relief',
-    category: 'Community care',
+    theme: 'relief',
+    title: 'Help for families in crisis',
     description:
-      'Mobilising practical help for households facing sudden hardship, including families affected by fires and other emergencies.',
-    icon: HouseHeart,
-    image:
-      'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=65',
-    detail: 'Emergency response • Family support • Community fundraising',
+      'When a fire or another emergency hits a household, we bring people together to raise money and offer practical help.',
+    photo: photos.road,
+    link: { to: '/campaigns', label: 'See the campaign' },
   },
   {
     id: 'youth',
-    title: 'Youth Skills & Opportunity',
-    category: 'Youth empowerment',
+    theme: 'youth',
+    title: 'Skills for young people',
     description:
-      'Creating conversations, connections and pathways that help young people access education, skills development and opportunity.',
-    icon: UsersRound,
-    image:
-      'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=65',
-    detail: 'Skills exposure • Mentorship • Opportunity linkages',
+      'We help young people find mentors, training and skills. If you know of an opening that could change things for someone, we want to hear about it.',
+    link: { to: '/contact', label: 'Tell us about an opportunity' },
   },
   {
     id: 'education',
-    title: 'Education Advocacy',
-    category: 'Learning & skills',
+    theme: 'education',
+    title: 'A college closer to home',
     description:
-      'Advocating for stronger local access to post-school learning, including the long-term vision of a TVET college and skills centres in uPhongolo.',
-    icon: BookOpenCheck,
-    image:
-      'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=65',
-    detail: 'TVET access • Skills centres • Youth development',
+      'We are asking for a TVET college and skills centres in uPhongolo. More training nearby would give young people a better chance of finding work.',
+    link: {
+      href: socialLinks.educationPetition,
+      label: 'See the petition for a Pongola TVET college',
+    },
   },
   {
     id: 'sport',
-    title: 'Sport, Boxing & Recreation',
-    category: 'Positive youth participation',
+    theme: 'sport',
+    title: 'Boxing and sport',
     description:
-      'Using sport as a positive gathering point for young people through community activities such as the Nqobizitha Boxing Tournament.',
-    icon: Trophy,
-    image:
-      '/images/activities/boxing-ring-action.webp',
-    detail: 'Boxing • Recreation • Community building',
+      'The Nqobizitha Boxing Tournament keeps young people active and brings the community together around the ring.',
+    photo: photos.boxing,
+    link: { to: '/activities', label: 'See our events' },
   },
   {
     id: 'recognition',
-    title: 'Community Recognition',
-    category: 'Celebrate good',
+    theme: 'community',
+    title: 'Community awards',
     description:
-      'Recognising people whose everyday actions strengthen unity, service and positive change within Pongola communities.',
-    icon: Medal,
-    image:
-      '/images/activities/awards-recognition.webp',
-    detail: 'Local awards • Good deeds • Community unity',
+      'The Umuntu Ubongwa Esaphila Awards thank people for what they do in Pongola, while they are still here to hear it.',
+    photo: photos.awards,
+    link: { to: '/awards', label: 'See the awards' },
   },
   {
     id: 'mobilisation',
-    title: 'Community Mobilisation',
-    category: 'Action together',
+    theme: 'community',
+    title: 'Many hands',
     description:
-      'Bringing residents, volunteers, donors and sponsors together around causes that need collective attention and practical support.',
-    icon: HandHeart,
-    image:
-      '/images/activities/walk-community.webp',
-    detail: 'Volunteers • Sponsors • Grassroots action',
+      'Residents, volunteers, donors and sponsors all carry part of this work. When a cause needs more people behind it, we do the asking.',
+    photo: photos.route,
+    link: { to: '/get-involved', label: 'Find your way to help' },
   },
 ]
 
@@ -111,17 +145,18 @@ export const campaigns = [
   {
     id: 'journey-to-promise-land',
     title: 'Journey to the Promise Land',
-    subtitle: 'Pongola → Durban charity walk',
+    subtitle: 'A charity walk from Pongola to Durban',
     description:
-      'A 370+ kilometre charity walk created to raise funds to help rebuild the homes of the Mamba and Malinga families after devastating fires.',
+      'A walk of more than 370 kilometres to raise money for the Mamba and Malinga families, whose homes were destroyed by fire.',
     goal: 300000,
     raised: null,
+    route: 'Pongola to Durban',
     distance: '370+ km',
-    purpose: 'Rebuild two family homes',
-    status: 'Campaign updates shared by the foundation',
+    purpose: 'Rebuilding two family homes',
+    status: 'We share news about the campaign on Facebook',
     featured: true,
-    image:
-      '/images/activities/walk-team.webp',
+    image: photos.road.src,
+    photo: photos.road,
   },
 ]
 
@@ -129,53 +164,31 @@ export const activities = [
   {
     id: 'boxing',
     title: 'Nqobizitha Boxing Tournament',
-    type: 'Annual community sport',
-    status: 'Date announced through official channels',
+    when: 'Once a year. We share the date on Facebook.',
     location: 'Pongola, KwaZulu-Natal',
     description:
-      'A community boxing event designed to keep young people active, connected and engaged in positive local activities.',
-    image:
-      '/images/activities/boxing-ring-action.webp',
+      'Boxing for the whole community, set up to keep young people active and part of something good close to home.',
+    photo: photos.boxing,
+    link: { href: socialLinks.facebook, label: 'Check Facebook for dates' },
   },
   {
     id: 'recognition-awards',
     title: 'Umuntu Ubongwa Esaphila Awards',
-    type: 'Annual community awards',
-    status: '5th Annual Awards • 2026',
+    when: 'Every year. The 2026 awards are the fifth.',
     location: 'Pongola, KwaZulu-Natal',
     description:
-      'Celebrating living people whose work, enterprise, creativity and service make a positive difference — while they are still here to receive the appreciation.',
-    to: '/awards',
-    image:
-      '/images/activities/awards-stage.webp',
+      'Artists, teachers, taxi drivers, business people and community builders are thanked for what they do, while they are still here to hear it.',
+    photo: photos.awards,
+    link: { to: '/awards', label: 'See the awards' },
   },
   {
     id: 'charity-walks',
     title: 'Extreme Charity Walks',
-    type: 'Fundraising & awareness',
-    status: 'Campaign-based activity',
+    when: 'When a family or a cause needs it.',
     location: 'KwaZulu-Natal',
     description:
-      'Long-distance walks that turn endurance into awareness and fundraising for families facing serious hardship.',
-    image:
-      '/images/activities/walk-landscape.webp',
-  },
-]
-
-export const communityPromises = [
-  {
-    icon: Megaphone,
-    title: 'Clearer updates',
-    text: 'Keep campaigns, activities and opportunities in one place instead of relying on people to find an old social-media post.',
-  },
-  {
-    icon: HandHeart,
-    title: 'Easier participation',
-    text: 'Give supporters a simple path to volunteer, sponsor, donate, nominate someone or request assistance.',
-  },
-  {
-    icon: HouseHeart,
-    title: 'People before paperwork',
-    text: 'Use simple, respectful forms that collect what the foundation needs without making community members feel like a case number.',
+      'Very long walks that raise money and attention for families going through serious hardship.',
+    photo: photos.road,
+    link: { to: '/campaigns', label: 'Read about the walk to Durban' },
   },
 ]

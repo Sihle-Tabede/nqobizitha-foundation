@@ -1,53 +1,75 @@
-import { ArrowUpRight, Footprints, ShieldCheck, Target } from 'lucide-react'
-import PageHero from '../components/PageHero'
 import CampaignCard from '../components/CampaignCard'
-import SectionHeading from '../components/SectionHeading'
-import { campaigns, socialLinks } from '../data/content'
+import {
+  Accordion,
+  ButtonLink,
+  CallToAction,
+  PageHeader,
+  Section,
+  SectionHeading,
+  ShareBar,
+} from '../components/ui'
+import { campaigns } from '../data/content'
+import { site, socialLinks } from '../data/site'
+import { formatCurrency } from '../lib/format'
+
+const [campaign] = campaigns
+
+const questions = [
+  {
+    title: `Is ${formatCurrency(campaign.goal)} the final goal?`,
+    copy: 'Not yet. It is the target we are working with, and we will confirm it here once it has been signed off.',
+  },
+  {
+    title: 'Can I donate on this website?',
+    copy: 'Not yet. We first have to confirm how payments will be handled. Until then, please don’t send money to any account or link you can’t check with us.',
+  },
+  {
+    title: 'How will I know how much has been raised?',
+    copy: 'We will post amounts here once they have been counted and checked.',
+  },
+  {
+    title: 'Can I join a walk?',
+    copy: 'The route, the dates and how to join go up on our Facebook page once they are confirmed.',
+  },
+]
 
 export default function Campaigns() {
   return (
     <>
-      <PageHero
-        eyebrow="Fundraising campaigns"
-        title="Support should come with a clear story and a clear purpose."
-        copy="See what each campaign is raising for, who the support is intended to help, and where verified progress updates will be shared."
+      <PageHeader
+        title="What we’re raising money for"
+        intro="Who it’s for, how far we walk for it, and how you can help."
+        breadcrumbs={[{ label: 'Campaigns' }]}
       />
 
-      <section className="container-shell section-space">
-        <CampaignCard campaign={campaigns[0]} featured showDetailsLink={false} />
-      </section>
-
-      <section className="bg-white section-space">
-        <div className="container-shell grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
-          <SectionHeading
-            eyebrow="Why transparency matters"
-            title="Make it easy for supporters to understand the journey"
-            copy="Fundraising information should be clear and trustworthy. Progress figures should only be displayed after they have been confirmed by the foundation."
-          />
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              [Target, 'Purpose first', 'Every campaign explains the need before asking for support.'],
-              [ShieldCheck, 'Verified progress', 'Amount-raised figures can be shown after the foundation confirms them.'],
-              [Footprints, 'Updates over time', 'Milestones, photos and outcomes can be added as the campaign develops.'],
-            ].map(([Icon, title, text]) => (
-              <div key={title} className="rounded-[1.5rem] border border-slate-200 bg-[#fbfaf6] p-5">
-                <Icon size={20} className="text-emerald-800" />
-                <h3 className="mt-4 font-extrabold">{title}</h3>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{text}</p>
-              </div>
-            ))}
-          </div>
+      <Section aria-labelledby="campaign-title">
+        <CampaignCard campaign={campaign} titleId="campaign-title" priority>
+          <ButtonLink to="/donate">Support this campaign</ButtonLink>
+          <ButtonLink href={socialLinks.facebook} variant="secondary">
+            Follow it on Facebook
+          </ButtonLink>
+        </CampaignCard>
+        <div className="mt-10 border-t border-border pt-6">
+          <ShareBar title={`${campaign.title}, ${site.name}`} />
         </div>
-      </section>
+      </Section>
 
-      <section className="container-shell py-16">
-        <div className="rounded-[2rem] border border-slate-200 bg-amber-50 p-7 sm:p-9">
-          <p className="eyebrow">Campaign updates</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight">Follow the foundation’s official channels for the latest figures.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">Verified campaign progress and new announcements can continue to be shared through the foundation’s official social channels.</p>
-          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6">View official updates <ArrowUpRight size={16} /></a>
-        </div>
-      </section>
+      <Section
+        tone="tint"
+        aria-labelledby="campaign-questions-title"
+        containerClassName="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-14"
+      >
+        <SectionHeading id="campaign-questions-title" title="Questions people ask" />
+        <Accordion items={questions} />
+      </Section>
+
+      <CallToAction
+        id="campaign-next-title"
+        title="No money to give? You can still help."
+        copy="Share the campaign, lend a hand, or ask your workplace to get behind it."
+      >
+        <ButtonLink to="/get-involved">See other ways to help</ButtonLink>
+      </CallToAction>
     </>
   )
 }

@@ -1,26 +1,33 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { uiStrings } from '../content/ui-strings'
+import { readStorage, writeStorage } from '../lib/storage'
 
 const PreferencesContext = createContext(null)
 
-function initialLowData() {
-  try {
-    const saved = window.localStorage.getItem('nqobizitha-low-data')
-    if (saved !== null) return saved === 'true'
-    return Boolean(navigator.connection?.saveData)
-  } catch {
-    return false
-  }
+/** Low-data mode as saved in this browser, or the browser's own data saver if nothing is saved. */
+export function prefersLowData() {
+  const saved = readStorage('nqobizitha-low-data', {
+    fallback: null,
+    decode: value => value,
+    validate: value => value === 'true' || value === 'false',
+  }).value
+  if (saved !== null) return saved === 'true'
+  return typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData)
 }
 
 export function PreferencesProvider({ children }) {
-  const [lowData, setLowData] = useState(initialLowData)
+  const [lowData, setLowData] = useState(prefersLowData)
+  const [storageWarning, setStorageWarning] = useState('')
 
   useEffect(() => {
-    try { window.localStorage.setItem('nqobizitha-low-data', String(lowData)) } catch { /* Storage may be blocked */ }
+    const result = writeStorage('nqobizitha-low-data', String(lowData), {
+      encode: value => value,
+    })
+    setStorageWarning(result.ok ? '' : uiStrings.storage.unavailable)
   }, [lowData])
 
   return (
-    <PreferencesContext.Provider value={{ lowData, setLowData }}>
+    <PreferencesContext.Provider value={{ lowData, setLowData, storageWarning }}>
       {children}
     </PreferencesContext.Provider>
   )

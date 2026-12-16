@@ -1,60 +1,82 @@
-import AdaptiveImage from '../components/AdaptiveImage'
-import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import PageHero from '../components/PageHero'
-import SectionHeading from '../components/SectionHeading'
-import { programmes, socialLinks } from '../data/content'
+import { useState } from 'react'
+import {
+  ButtonLink,
+  CallToAction,
+  FilterChips,
+  PageHeader,
+  Photo,
+  Section,
+  TextLink,
+} from '../components/ui'
+import { programmes } from '../data/content'
+
+const themes = [
+  { value: 'all', label: 'Everything' },
+  { value: 'relief', label: 'Families' },
+  { value: 'youth', label: 'Youth' },
+  { value: 'education', label: 'Education' },
+  { value: 'sport', label: 'Sport' },
+  { value: 'community', label: 'Community' },
+]
 
 export default function Programmes() {
+  const [theme, setTheme] = useState('all')
+  const visible = theme === 'all' ? programmes : programmes.filter(item => item.theme === theme)
+
   return (
     <>
-      <PageHero
-        eyebrow="Our programmes"
-        title="Community activities with a real local purpose."
-        copy="The foundation’s work moves between urgent needs and long-term opportunity — helping families through hardship while creating positive pathways for young people."
-      />
+      <PageHeader
+        title="What we do, and who it’s for"
+        intro="Some of our work is urgent, like helping a family after a fire. Some of it takes years, like getting a college closer to home."
+        breadcrumbs={[{ label: 'Our work' }]}
+      >
+        <ButtonLink to="/activities" variant="onDarkOutline">
+          See our events
+        </ButtonLink>
+      </PageHeader>
 
-      <section className="container-shell section-space">
-        <SectionHeading
-          eyebrow="Focus areas"
-          title="A broader picture of community support"
-          copy="These areas bring the foundation’s current public activities into one clear structure, making it easier for community members and partners to understand where they can participate."
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {programmes.map((programme) => {
-            const Icon = programme.icon
-            return (
-              <article key={programme.id} className="group card overflow-hidden">
-                <div className="relative h-52 overflow-hidden">
-                  <AdaptiveImage src={programme.image} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/70 to-transparent" />
-                  <div className="absolute bottom-4 left-4 grid h-12 w-12 place-items-center rounded-2xl bg-white text-emerald-800 shadow-xl"><Icon size={22} /></div>
+      <Section aria-label="Areas of work">
+        <FilterChips label="Show work for" options={themes} value={theme} onChange={setTheme} />
+        <p className="mt-3 text-sm text-ink-muted" role="status">
+          Showing {visible.length} of {programmes.length}
+        </p>
+        <div className="mt-6 divide-y divide-border border-y border-border">
+          {visible.map(
+            ({ id, title, description, photo, link: { label, ...destination } }, index) => (
+              <article
+                key={id}
+                id={id}
+                className="grid gap-x-10 gap-y-3 py-8 md:grid-cols-[1fr_16rem] lg:grid-cols-[4fr_5fr_4fr] lg:py-10"
+              >
+                <h2 className="text-2xl md:col-start-1">{title}</h2>
+                <div className="md:col-start-1 lg:col-start-2">
+                  <p className="max-w-xl">{description}</p>
+                  <p className="mt-2">
+                    <TextLink {...destination}>{label}</TextLink>
+                  </p>
                 </div>
-                <div className="p-6">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-700">{programme.category}</p>
-                  <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{programme.title}</h2>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">{programme.description}</p>
-                  <p className="mt-5 flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-xs font-semibold leading-5 text-slate-600"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" />{programme.detail}</p>
-                  {programme.id === 'education' && (
-                    <a href={socialLinks.educationPetition} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-extrabold text-emerald-800">Support the Pongola TVET College petition <ArrowUpRight size={15} /></a>
-                  )}
-                </div>
+                {photo && (
+                  <div className="mt-3 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 lg:col-start-3 lg:row-span-1">
+                    <Photo
+                      photo={photo}
+                      sizes="(min-width: 1024px) 380px, (min-width: 768px) 256px, 100vw"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
+                )}
               </article>
-            )
-          })}
+            ),
+          )}
         </div>
-      </section>
+      </Section>
 
-      <section className="bg-emerald-950 py-14 text-white">
-        <div className="container-shell flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">Want to take part?</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Find the role that fits how you can help.</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/70">Volunteer, sponsor an initiative, support a campaign, or connect the foundation with a community opportunity.</p>
-          </div>
-          <Link to="/get-involved" className="btn-gold w-fit">Get involved <ArrowRight size={16} /></Link>
-        </div>
-      </section>
+      <CallToAction
+        id="programmes-next-title"
+        title="Not sure where you fit in?"
+        copy="You can volunteer, sponsor an activity, back a campaign, or tell us about an opportunity for someone here."
+      >
+        <ButtonLink to="/get-involved">Get involved</ButtonLink>
+      </CallToAction>
     </>
   )
 }

@@ -1,92 +1,185 @@
-import AdaptiveImage from '../components/AdaptiveImage'
 import { useState } from 'react'
-import { CheckCircle2, Footprints, Heart, ShieldCheck, Target } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import DemoNotice from '../components/DemoNotice'
+import {
+  Button,
+  ButtonLink,
+  CallToAction,
+  Card,
+  FactList,
+  Field,
+  InlineError,
+  Input,
+  Label,
+  PageHeader,
+  Points,
+  Section,
+  SectionHeading,
+  Select,
+  StatusBanner,
+} from '../components/ui'
+import { campaigns } from '../data/content'
+import { formatCurrency } from '../lib/format'
 
+const [campaign] = campaigns
 const amounts = [100, 250, 500, 1000]
 
+const helpNow = [
+  {
+    title: 'Share the campaign',
+    copy: 'Send it to someone who might care about it as much as you do.',
+    link: { to: '/campaigns', label: 'Go to the campaign' },
+  },
+  {
+    title: 'Give your time',
+    copy: 'We need hands at events, mentors and people with useful skills.',
+    link: { to: '/get-involved#volunteer', label: 'Volunteer' },
+  },
+  {
+    title: 'Bring your workplace in',
+    copy: 'Businesses can help with transport, equipment, a venue or funding.',
+    link: { to: '/get-involved#partner', label: 'Partner with us' },
+  },
+]
+
 export default function Donate() {
-  const [amount, setAmount] = useState(250)
+  const [amount, setAmount] = useState('250')
+  const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+
+  function changeAmount(value) {
+    setAmount(String(value))
+    setError('')
+  }
+
+  function submit(event) {
+    event.preventDefault()
+    const value = Number(amount)
+    if (!Number.isInteger(value) || value < 10 || value > 1000000) {
+      setError('Enter a whole amount from R10 to R1 000 000.')
+      document.getElementById('donation-amount')?.focus()
+      return
+    }
+    setDone(true)
+    requestAnimationFrame(() => document.getElementById('donation-result')?.focus())
+  }
 
   return (
     <>
-      <PageHero
-        eyebrow="Support a cause"
-        title="Make giving feel clear, simple and connected to a purpose."
-        copy="Choose a cause and an amount in a simple giving journey. Online payments can be enabled once the foundation confirms its official payment process."
+      <PageHeader
+        title="You can’t donate online yet"
+        intro="We still have to confirm how payments will be handled. Here is what you can do now, and a look at how giving will work."
+        breadcrumbs={[{ label: 'Campaigns', to: '/campaigns' }, { label: 'Support a cause' }]}
       />
 
-      <section className="container-shell section-space grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-start">
-        <div className="overflow-hidden rounded-[2rem] bg-emerald-950 text-white">
-          <div className="relative h-56">
-            <AdaptiveImage src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=65" alt="Illustrative stock photograph of people walking together" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/35 to-transparent" />
-            <div className="absolute bottom-5 left-6 right-6">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-amber-300">Journey to the Promise Land</p>
-              <h2 className="mt-2 text-2xl font-extrabold">370+ km for two families rebuilding after fire.</h2>
-            </div>
-          </div>
-          <div className="p-7">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <div className="rounded-2xl bg-white/10 p-4"><Target size={19} className="text-amber-300" /><p className="mt-3 text-xs text-emerald-50/65">Fundraising target</p><p className="mt-1 text-xl font-extrabold">R300,000</p></div>
-              <div className="rounded-2xl bg-white/10 p-4"><Footprints size={19} className="text-amber-300" /><p className="mt-3 text-xs text-emerald-50/65">Route</p><p className="mt-1 text-xl font-extrabold">Pongola → Durban</p></div>
-            </div>
-            <div className="mt-5 flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-              <ShieldCheck size={19} className="mt-0.5 shrink-0 text-amber-300" />
-              <p className="text-xs leading-5 text-emerald-50/70">Online giving should only use the foundation’s confirmed payment provider, banking process and receipt requirements.</p>
-            </div>
-          </div>
+      <Section aria-labelledby="help-now-title">
+        <SectionHeading id="help-now-title" title="What you can do today" />
+        <Points items={helpNow} className="mt-8" />
+        <StatusBanner tone="warning" title="Be careful with your money" className="mt-10">
+          Never send money to a bank account or link that you can’t check with us first. This
+          website does not take payments.
+        </StatusBanner>
+      </Section>
+
+      <Section
+        tone="tint"
+        aria-labelledby="giving-title"
+        containerClassName="grid gap-8 lg:grid-cols-2 lg:gap-14"
+      >
+        <div>
+          <SectionHeading
+            id="giving-title"
+            title="How giving will work"
+            copy="Try it out. It’s only an example, so no money is taken and nothing is saved."
+          />
+          <FactList
+            className="mt-6"
+            facts={[
+              ['Campaign', campaign.title],
+              ['Raised for', campaign.purpose],
+              ['Goal', formatCurrency(campaign.goal)],
+            ]}
+          />
         </div>
 
-        <div className="card p-7 sm:p-9">
+        <Card as="div">
           {done ? (
-            <div className="py-14 text-center">
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={30} /></div>
-              <h2 className="mt-5 text-2xl font-extrabold">Thanks for testing the giving flow</h2>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600">No payment was charged. This preview does not ask for or store donor information.</p>
-              <button onClick={() => setDone(false)} className="btn-secondary mt-6">Try another amount</button>
+            <div id="donation-result" tabIndex={-1}>
+              <h3 className="font-display text-2xl">Thanks for trying it out</h3>
+              <p className="mt-3 text-ink-muted">
+                You chose {formatCurrency(Number(amount))}. No money was taken, and we didn’t ask
+                for or keep any details about you.
+              </p>
+              <Button variant="secondary" className="mt-6" onClick={() => setDone(false)}>
+                Try another amount
+              </Button>
             </div>
           ) : (
-            <form onSubmit={(e) => { e.preventDefault(); Number(amount) >= 10 && Number.isFinite(Number(amount)) && setDone(true) }}>
-              <div className="flex items-center gap-3">
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-rose-50 text-rose-600"><Heart size={20} fill="currentColor" /></div>
-                <div><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Choose a cause</p><h2 className="text-2xl font-extrabold">Choose your support</h2></div>
-              </div>
+            <form onSubmit={submit} noValidate className="grid gap-6">
+              <Field>
+                <Label htmlFor="donation-cause">What would you like to support?</Label>
+                <Select id="donation-cause">
+                  <option>{campaign.title}</option>
+                  <option>The foundation’s general work</option>
+                </Select>
+              </Field>
 
-              <label className="label mt-7 block">Support destination
-                <select className="field">
-                  <option>Journey to the Promise Land campaign</option>
-                  <option>General foundation community work</option>
-                </select>
-              </label>
-
-              <div className="mt-6">
-                <p className="label">Choose an amount</p>
+              <fieldset>
+                <legend className="label">Choose an amount</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {amounts.map((value) => (
+                  {amounts.map(value => (
                     <button
                       type="button"
                       key={value}
-                      onClick={() => setAmount(value)}
+                      onClick={() => changeAmount(value)}
                       aria-pressed={Number(amount) === value}
-                      className={`rounded-2xl border px-3 py-3 text-sm font-extrabold transition ${Number(amount) === value ? 'border-emerald-700 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
+                      className={`min-h-12 rounded-sm border px-3 font-bold tabular-nums transition-colors duration-fast ${
+                        Number(amount) === value
+                          ? 'border-primary-700 bg-primary-700 text-ink-inverse'
+                          : 'border-border-strong bg-surface hover:border-primary-700 hover:bg-primary-50'
+                      }`}
                     >
-                      R{value}
+                      {formatCurrency(value)}
                     </button>
                   ))}
                 </div>
+              </fieldset>
+
+              <Field>
+                <Label htmlFor="donation-amount">Or type your own, in rand</Label>
+                <Input
+                  id="donation-amount"
+                  type="number"
+                  min="10"
+                  max="1000000"
+                  step="1"
+                  inputMode="numeric"
+                  value={amount}
+                  invalid={Boolean(error)}
+                  aria-describedby={error ? 'donation-amount-error' : undefined}
+                  onChange={event => changeAmount(event.target.value)}
+                />
+                <InlineError id="donation-amount-error">{error}</InlineError>
+              </Field>
+
+              <div>
+                <Button type="submit" fullWidth>
+                  See what happens next
+                </Button>
+                <p className="mt-3 text-center text-sm text-ink-muted">
+                  Example only. No money will be taken.
+                </p>
               </div>
-
-              <label className="label mt-5 block">Custom amount<input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="10" max="1000000" step="1" inputMode="numeric" className="field" /></label>
-
-              <button className="btn-primary mt-6 w-full">Preview R{amount || 0} support (no payment)</button>
-              <div className="mt-4"><DemoNotice>Preview only — this page will not process a payment. Never send money to an unverified bank account or link.</DemoNotice></div>
             </form>
           )}
-        </div>
-      </section>
+        </Card>
+      </Section>
+
+      <CallToAction
+        id="donate-next-title"
+        title="Want to know when giving opens?"
+        copy="We’ll say so on our own pages. If you hear it anywhere else, check with us first."
+      >
+        <ButtonLink to="/contact">See our pages</ButtonLink>
+      </CallToAction>
     </>
   )
 }

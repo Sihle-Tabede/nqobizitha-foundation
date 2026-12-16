@@ -1,33 +1,97 @@
-import { ArrowUpRight, HeartHandshake, LockKeyhole, Phone, ShieldAlert } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import { socialLinks } from '../data/content'
+import { ButtonLink, PageHeader, Section, SectionHeading, StatusBanner } from '../components/ui'
+import { socialLinks } from '../data/site'
+
+// National numbers, checked against the Western Cape Government's emergency page.
+const emergencyNumbers = [
+  { number: '10111', label: 'Police' },
+  { number: '10177', label: 'Ambulance' },
+  { number: '112', label: 'Any emergency, from a cellphone' },
+]
+
+const haveReady = [
+  'A few words about what you need',
+  'The area you live in, but not your street address',
+  'A safe way for us to get back to you',
+]
+
+const keepPrivate = [
+  'ID numbers and copies of documents',
+  'Bank details',
+  'Your exact address',
+  'Private details about your family, especially children',
+]
+
+function PlainList({ items }) {
+  return (
+    <ul className="mt-4 list-disc space-y-2 pl-5 text-lg marker:text-accent-600">
+      {items.map(item => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  )
+}
 
 export default function RequestAssistance() {
   return (
     <>
-      <PageHero
-        eyebrow="Request assistance"
-        title="Asking for help should be simple — and safe."
-        copy="The foundation's community support is centred on practical needs and respect for families. For assistance enquiries, contact the foundation directly through its official channels."
-      />
-      <section className="container-shell section-space grid gap-8 lg:grid-cols-[.86fr_1.14fr] lg:items-start">
-        <div className="rounded-[2rem] bg-emerald-950 p-8 text-white sm:p-10">
-          <HeartHandshake size={32} className="text-amber-300" aria-hidden="true" />
-          <p className="mt-6 text-xs font-extrabold uppercase tracking-[.18em] text-amber-300">Your dignity comes first</p>
-          <h2 className="mt-3 text-3xl font-extrabold leading-tight">Help should never require exposing your private story in public.</h2>
-          <p className="mt-5 text-sm leading-8 text-emerald-50/85">The live support-request form will be introduced only after confidential submission, proper access controls and safeguarding have been implemented. For now, use the foundation’s official contact channel to ask how to reach the appropriate team privately.</p>
-          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="btn-gold mt-7">View official contact channel <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </div>
-        <div className="grid gap-5">
-          <div className="rounded-[2rem] border border-amber-300 bg-amber-50 p-7 sm:p-9" role="status">
-            <ShieldAlert size={30} className="text-amber-800" aria-hidden="true" />
-            <h2 className="mt-4 text-2xl font-extrabold">Online requests are not open yet</h2>
-            <p className="mt-3 text-sm leading-7 text-amber-950">Please do not type or share your ID number, banking information, exact address, identity documents or sensitive family details through a public social-media comment. This website does not accept assistance requests.</p>
+      <PageHeader
+        title="Asking for help"
+        intro="It takes courage to ask. You should never have to tell your story in public to get help."
+        breadcrumbs={[{ label: 'Contact', to: '/contact' }, { label: 'Ask for help' }]}
+      >
+        <ButtonLink href={socialLinks.facebook} variant="onDark">
+          Message us on Facebook
+        </ButtonLink>
+      </PageHeader>
+
+      <Section containerClassName="grid gap-12 lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-14">
+        {/* First on a phone, beside the text on a wide screen. */}
+        <aside
+          className="rounded-card border-2 border-danger bg-danger-50 p-6 lg:order-last"
+          aria-labelledby="emergency-title"
+        >
+          <h2 id="emergency-title" className="text-2xl">
+            In danger right now?
+          </h2>
+          <p className="mt-2">We’re not an emergency service. Please call:</p>
+          <dl className="mt-4 divide-y divide-border border-y border-border">
+            {emergencyNumbers.map(({ number, label }) => (
+              <div key={number} className="flex items-center justify-between gap-4 py-1">
+                <dt>{label}</dt>
+                <dd>
+                  <a
+                    href={`tel:${number}`}
+                    aria-label={`Call ${number}, ${label}`}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-end text-xl font-bold tabular-nums text-danger underline underline-offset-4"
+                  >
+                    {number}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+
+        <div className="space-y-12">
+          <SectionHeading
+            title="How to reach us"
+            copy="We don’t take requests through this website yet. For now, send us a private message on Facebook and ask who you can speak to. You don’t have to explain everything in the first message."
+          />
+          <div className="grid gap-10 sm:grid-cols-2">
+            <div>
+              <h2 className="text-2xl">What to have ready</h2>
+              <PlainList items={haveReady} />
+            </div>
+            <div>
+              <h2 className="text-2xl">What to keep private</h2>
+              <PlainList items={keepPrivate} />
+            </div>
           </div>
-          <div className="card p-7"><div className="flex items-start gap-4"><LockKeyhole size={23} className="mt-1 shrink-0 text-emerald-800" aria-hidden="true" /><div><h3 className="text-lg font-extrabold">What to prepare when a safe channel is available</h3><p className="mt-2 text-sm leading-7 text-slate-600">A brief description of the help needed, the general community area and a safe way for the team to reply. Only share more details if the foundation confirms a private, legitimate process.</p></div></div></div>
-          <div className="card p-7"><div className="flex items-start gap-4"><Phone size={23} className="mt-1 shrink-0 text-amber-800" aria-hidden="true" /><div><h3 className="text-lg font-extrabold">Immediate danger or emergency?</h3><p className="mt-2 text-sm leading-7 text-slate-600">The foundation website is not an emergency-response service. Seek help from local emergency services when life or safety is at immediate risk.</p></div></div></div>
+          <StatusBanner tone="info" title="Never in a public comment">
+            Wait until we have agreed on a private way to talk before you share anything sensitive.
+          </StatusBanner>
         </div>
-      </section>
+      </Section>
     </>
   )
 }

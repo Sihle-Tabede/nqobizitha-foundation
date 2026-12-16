@@ -1,30 +1,50 @@
-import { ArrowUpRight, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import PageHero from '../components/PageHero'
-import { socialLinks } from '../data/content'
+import { ButtonLink, CallToAction, DetailList, PageHeader, Section } from '../components/ui'
 
 const guidance = [
-  ['No live submissions', 'This prototype does not operate a secure intake or donation service. Its demonstration forms do not send, save or process information.'],
-  ['Share less, stay safer', 'Do not post identity numbers, home addresses, banking details, photos of children or sensitive family circumstances in public comments.'],
-  ['Check the destination', 'Use only the foundation’s official channels to confirm bank details, voting links and ticket sellers. This website does not accept payments or votes.'],
-  ['Consent and dignity', 'Only publish community photos and personal stories after appropriate permission. Protect children and vulnerable individuals through additional review.'],
-  ['Your connection', 'Enable Low-data mode in the navigation to avoid downloading optional stock photographs. This preference is kept on your own device.'],
+  {
+    title: 'We don’t collect your details here',
+    copy: 'You can’t send us a form, a donation or a vote through this website yet. Anything you type into a practice form stays on your screen and is gone when you leave the page.',
+  },
+  {
+    title: 'What your browser remembers',
+    copy: 'If you switch on low-data mode, your browser remembers it for next time. If you look around as a guest, it remembers that for up to two hours. Neither is sent to us.',
+  },
+  {
+    title: 'Keep private things private',
+    copy: 'Please don’t post ID numbers, home addresses, bank details, photos of children or family matters in public comments.',
+  },
+  {
+    title: 'Check before you pay or vote',
+    copy: 'Use our own pages to check bank details, voting links and ticket sellers. This website does not take payments or votes.',
+  },
+  {
+    title: 'Photos and stories need permission',
+    copy: 'We only share someone’s face or personal story here once they have agreed to it. We take extra care with children and anyone who is vulnerable.',
+  },
+  {
+    title: 'Before we take real forms or payments',
+    copy: 'We will first put proper security in place and publish a full privacy notice that follows South African law.',
+  },
 ]
 
 export default function Privacy() {
-  return <>
-    <PageHero eyebrow="Privacy & online safety" title="Community trust includes digital safety." copy="A transparent explanation of what the current website does, what it does not do and how to participate more safely online." />
-    <section className="container-shell section-space">
-      <div className="grid gap-5 md:grid-cols-2">
-        {guidance.map(([title, body]) => (
-          <article key={title} className="card p-7"><ShieldCheck size={25} className="text-emerald-800" aria-hidden="true" /><h2 className="mt-4 text-xl font-extrabold">{title}</h2><p className="mt-3 text-sm leading-7 text-slate-600">{body}</p></article>
-        ))}
-      </div>
-      <div className="mt-10 rounded-[2rem] bg-emerald-950 p-7 text-white sm:p-9">
-        <h2 className="text-2xl font-extrabold">Before live forms or payments launch</h2>
-        <p className="mt-4 max-w-4xl text-sm leading-7 text-emerald-50/85">The platform will require a protected server, encrypted connections, input validation, spam and abuse protection, access controls, audit logging, data-retention rules, verified payment-provider integration and a reviewed privacy notice in line with applicable South African privacy requirements. These controls are a deployment requirement, not features claimed to exist in this frontend prototype.</p>
-        <div className="mt-7 flex flex-wrap gap-3"><Link to="/contact" className="btn-gold">Contact options</Link><a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">Official updates <ArrowUpRight size={15} aria-hidden="true" /></a></div>
-      </div>
-    </section>
-  </>
+  return (
+    <>
+      <PageHeader
+        title="Privacy and staying safe online"
+        intro="What this website does with your information, and how to look after yourself online."
+        breadcrumbs={[{ label: 'Privacy' }]}
+      />
+      <Section aria-label="Privacy and safety">
+        <DetailList items={guidance} />
+      </Section>
+      <CallToAction
+        id="privacy-next-title"
+        title="Not sure if something is really from us?"
+        copy="Ask us before you click, pay or share anything."
+      >
+        <ButtonLink to="/contact">See our own pages</ButtonLink>
+      </CallToAction>
+    </>
+  )
 }

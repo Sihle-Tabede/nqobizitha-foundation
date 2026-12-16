@@ -2,136 +2,324 @@
   {
     "image": "1792276273814.jpg",
     "web_asset": "/images/activities/boxing-ring-action.webp",
-    "dimensions": [
-      1070,
-      1079
-    ],
+    "dimensions": [1070, 1079],
     "bytes": 81884
   },
   {
     "image": "1792276270709.jpg",
     "web_asset": "/images/activities/boxing-bout.webp",
-    "dimensions": [
-      1070,
-      1605
-    ],
+    "dimensions": [1070, 1605],
     "bytes": 94058
   },
   {
     "image": "1792276282841.jpg",
     "web_asset": "/images/activities/boxing-training.webp",
-    "dimensions": [
-      1070,
-      713
-    ],
+    "dimensions": [1070, 713],
     "bytes": 117042
   },
   {
     "image": "1792276230703.jpg",
     "web_asset": "/images/activities/boxing-gathering.webp",
-    "dimensions": [
-      1066,
-      1599
-    ],
+    "dimensions": [1066, 1599],
     "bytes": 91344
   },
   {
     "image": "1792276527818.jpg",
     "web_asset": "/images/activities/awards-stage.webp",
-    "dimensions": [
-      1070,
-      714
-    ],
+    "dimensions": [1070, 714],
     "bytes": 101026
   },
   {
     "image": "1792276420858.jpg",
     "web_asset": "/images/activities/awards-recognition.webp",
-    "dimensions": [
-      1070,
-      1604
-    ],
-    "bytes": 120842
+    "dimensions": [1070, 1604],
+    "bytes": 120842,
+    "note": "Shows a boxing match, not an awards event. Listed with the boxing photos."
   },
   {
     "image": "1792276497576.jpg",
     "web_asset": "/images/activities/awards-presentation.webp",
-    "dimensions": [
-      1070,
-      1427
-    ],
+    "dimensions": [1070, 1427],
     "bytes": 150132
   },
   {
     "image": "1792276515860.jpg",
     "web_asset": "/images/activities/awards-ceremony.webp",
-    "dimensions": [
-      1070,
-      1427
-    ],
+    "dimensions": [1070, 1427],
     "bytes": 167202
   },
   {
     "image": "1792276522920.jpg",
     "web_asset": "/images/activities/awards-celebration.webp",
-    "dimensions": [
-      1070,
-      1604
-    ],
+    "dimensions": [1070, 1604],
     "bytes": 128972
   },
   {
     "image": "1792276415392.jpg",
     "web_asset": "/images/activities/walk-landscape.webp",
-    "dimensions": [
-      1070,
-      1427
-    ],
+    "dimensions": [1070, 1427],
     "bytes": 434568
   },
   {
     "image": "1792276434635.jpg",
     "web_asset": "/images/activities/walk-community.webp",
-    "dimensions": [
-      1070,
-      1427
-    ],
+    "dimensions": [1070, 1427],
     "bytes": 328880
   },
   {
     "image": "1792276787733.jpg",
     "web_asset": "/images/activities/walk-team.webp",
-    "dimensions": [
-      1070,
-      602
-    ],
+    "dimensions": [928, 1650],
     "bytes": 313352
   },
   {
     "image": "1792276792339.jpg",
     "web_asset": "/images/activities/walk-road.webp",
-    "dimensions": [
-      540,
-      960
-    ],
-    "bytes": 48530
+    "dimensions": [540, 960],
+    "bytes": 48530,
+    "shows_faces": false,
+    "faces_note": "Walkers seen from behind. No faces show."
+  },
+  {
+    "image": "1792276792339.jpg",
+    "web_asset": "/images/activities/walk-road-4x3.webp",
+    "dimensions": [540, 405],
+    "bytes": 26338,
+    "derived_from": "/images/activities/walk-road.webp",
+    "edit": "Cropped to 4:3 for landscape frames (left 0, top 388, 540 x 405). Same view phones showed before, at about half the size. No faces show.",
+    "shows_faces": false
   },
   {
     "image": "1792276768928.jpg",
     "web_asset": "/images/activities/walk-group.webp",
-    "dimensions": [
-      928,
-      1650
-    ],
+    "dimensions": [960, 540],
     "bytes": 115658
   },
   {
     "image": "1792276823060.jpg",
     "web_asset": "/images/activities/walk-route.webp",
-    "dimensions": [
-      928,
-      1650
-    ],
-    "bytes": 162270
+    "dimensions": [928, 1650],
+    "bytes": 162270,
+    "shows_faces": false,
+    "faces_note": "A walker seen from behind. No faces show."
+  },
+  {
+    "image": "1792276823060.jpg",
+    "web_asset": "/images/activities/walk-route-640.webp",
+    "dimensions": [640, 1138],
+    "bytes": 70868,
+    "derived_from": "/images/activities/walk-route.webp",
+    "edit": "Resized to 640 px wide for phones.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276823060.jpg",
+    "web_asset": "/images/activities/walk-route-wide.webp",
+    "dimensions": [928, 696],
+    "bytes": 70466,
+    "derived_from": "/images/activities/walk-route.webp",
+    "edit": "Cropped to 4:3 for the homepage on phones and tablets (left 0, top 382, 928 x 696). Same view phones showed before. No faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276823060.jpg",
+    "web_asset": "/images/activities/walk-route-wide-640.webp",
+    "dimensions": [640, 480],
+    "bytes": 38744,
+    "derived_from": "/images/activities/walk-route.webp",
+    "edit": "Cropped to 4:3 for the homepage on phones and tablets (left 0, top 382, 928 x 696), then resized to 640 px wide. Same view phones showed before. No faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276415392.jpg",
+    "web_asset": "/images/activities/walk-hills.webp",
+    "dimensions": [1070, 415],
+    "bytes": 66758,
+    "derived_from": "/images/activities/walk-landscape.webp",
+    "edit": "Cropped to the hills (left 0, top 30). No people in the crop.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276415392.jpg",
+    "web_asset": "/images/activities/walk-hills-4x3.webp",
+    "dimensions": [553, 415],
+    "bytes": 32080,
+    "derived_from": "/images/activities/walk-hills.webp",
+    "edit": "Cropped to 4:3 for phones and the photo grid (left 258, top 0, 553 x 415). Same view phones showed before. No people in the crop.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276270709.jpg",
+    "web_asset": "/images/activities/boxing-gloves.webp",
+    "dimensions": [925, 617],
+    "bytes": 42494,
+    "derived_from": "/images/activities/boxing-bout.webp",
+    "edit": "Cropped from the shoulders down (left 40, top 655), so no faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276270709.jpg",
+    "web_asset": "/images/activities/boxing-gloves-640.webp",
+    "dimensions": [640, 427],
+    "bytes": 24436,
+    "derived_from": "/images/activities/boxing-gloves.webp",
+    "edit": "Resized to 640 px wide for small frames. No faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276497576.jpg",
+    "web_asset": "/images/activities/awards-handover.webp",
+    "dimensions": [760, 443],
+    "bytes": 49048,
+    "derived_from": "/images/activities/awards-presentation.webp",
+    "edit": "Cropped to the hands, trophy and certificate (left 120, top 585), so no faces show. The name on the certificate is softened.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276497576.jpg",
+    "web_asset": "/images/activities/awards-handover-480.webp",
+    "dimensions": [480, 280],
+    "bytes": 19564,
+    "derived_from": "/images/activities/awards-handover.webp",
+    "edit": "Resized to 480 px wide for small frames. The name on the certificate stays softened. No faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276787733.jpg",
+    "web_asset": "/images/activities/walk-sign.webp",
+    "dimensions": [860, 480],
+    "bytes": 82874,
+    "derived_from": "/images/activities/walk-team.webp",
+    "edit": "Cropped to the sign, the hands and what the walkers were carrying (left 40, top 545, 860 x 480), so no faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276787733.jpg",
+    "web_asset": "/images/activities/walk-sign-4x3.webp",
+    "dimensions": [640, 480],
+    "bytes": 51794,
+    "derived_from": "/images/activities/walk-sign.webp",
+    "edit": "Cropped to 4:3 for the photo grid (left 77, top 0, 640 x 480). Same view the grid showed before. No faces show.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276282841.jpg",
+    "web_asset": "/images/activities/boxing-hall.webp",
+    "dimensions": [620, 270],
+    "bytes": 25016,
+    "derived_from": "/images/activities/boxing-training.webp",
+    "edit": "Cropped from the chest down (left 170, top 270, 620 x 270), so neither boxer’s face shows and the spectators are left out.",
+    "shows_faces": false
+  },
+  {
+    "image": "1792276522920.jpg",
+    "web_asset": "/images/activities/awards-handshake.webp",
+    "dimensions": [610, 650],
+    "bytes": 39872,
+    "derived_from": "/images/activities/awards-celebration.webp",
+    "edit": "Cropped to the handshake, the winner card and the certificate (left 385, top 505, 610 x 650), so no faces show. The winner’s name on the card is blurred.",
+    "shows_faces": false
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-1920.webp",
+    "dimensions": [1920, 1058],
+    "bytes": 78784,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "The whole view, resized to 1920 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-1280.webp",
+    "dimensions": [1280, 705],
+    "bytes": 33294,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "The whole view, resized to 1280 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-800.webp",
+    "dimensions": [800, 441],
+    "bytes": 13414,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "The whole view, resized to 800 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-narrow-1440.webp",
+    "dimensions": [1440, 900],
+    "bytes": 64888,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "Cropped for phones and tablets with less sky (left 540, top 420, 1488 x 930), resized to 1440 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-narrow-960.webp",
+    "dimensions": [960, 600],
+    "bytes": 33638,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "Cropped for phones and tablets with less sky (left 540, top 420, 1488 x 930), resized to 960 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "Pongolapoort_Dam.jpg",
+    "web_asset": "/images/places/pongolapoort-dam-narrow-640.webp",
+    "dimensions": [640, 400],
+    "bytes": 14528,
+    "source": "https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg",
+    "original_source": "https://www.flickr.com/photos/panr/2594261579/",
+    "author": "Robert Cutts",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "taken": "2007-04-26",
+    "original_dimensions": [2450, 1350],
+    "original_sha1": "564a5430be839725b731053ffe77b3c18267f857",
+    "edit": "Cropped for phones and tablets with less sky (left 540, top 420, 1488 x 930), resized to 640 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
+    "shows_faces": false,
+    "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
   }
 ]

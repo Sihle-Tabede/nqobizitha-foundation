@@ -1,110 +1,144 @@
-import AdaptiveImage from '../components/AdaptiveImage'
-import { ArrowUpRight, BookOpenCheck, HandHeart, MapPin, Sparkles, Target, UsersRound } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import SectionHeading from '../components/SectionHeading'
-import { socialLinks } from '../data/content'
+import {
+  ButtonLink,
+  CallToAction,
+  DetailList,
+  Image,
+  PageHeader,
+  Section,
+  SectionHeading,
+  TextLink,
+} from '../components/ui'
+import { socialLinks } from '../data/site'
+
+const values = [
+  {
+    title: 'Treat people with respect',
+    copy: 'Asking for help is hard enough. We use plain words, keep private things private, and never make a family tell its story in public.',
+  },
+  {
+    title: 'Show where support goes',
+    copy: 'If you give to a campaign, you should be able to see what it is for and how it is going.',
+  },
+  {
+    title: 'Do it together',
+    copy: 'Families, young people, volunteers, donors and sponsors all have a part in this. Nobody is just watching.',
+  },
+]
 
 export default function About() {
   return (
     <>
-      <PageHero
-        eyebrow="About the foundation"
-        title="A community foundation shaped by what Pongola needs."
-        copy="The Nqobizitha Thabede Foundation is a community-based initiative centred on practical support, youth empowerment and local action in and around Pongola (uPhongolo), KwaZulu-Natal."
+      <PageHeader
+        title="A local foundation, for the people of uPhongolo"
+        intro="We are based in Pongola, KwaZulu-Natal. We help families through hard times, back young people, and thank people for the good they do."
+        breadcrumbs={[{ label: 'About' }]}
       />
 
-      <section className="container-shell section-space grid gap-12 lg:grid-cols-[1.03fr_.97fr] lg:items-center">
-        <div>
-          <SectionHeading
-            eyebrow="Our story"
-            title="Grassroots work, organised around people"
-            copy="The foundation brings together charitable campaigns, community recognition, youth-centred sport, disaster relief and advocacy for stronger local access to education and skills development."
+      <Section aria-labelledby="about-story-title">
+        <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-14">
+          <SectionHeading id="about-story-title" title="Our story" />
+          <div className="max-w-2xl space-y-4 text-lg">
+            <p>
+              We raise money for families after a disaster, run a boxing tournament and community
+              awards, and speak up for better access to education and skills training in uPhongolo.
+            </p>
+            <p>
+              Most of this has grown by word of mouth and on social media. This website puts it in
+              one place, so that a parent, a young person, a volunteer or a sponsor can see what is
+              happening and find out what to do next.
+            </p>
+          </div>
+        </div>
+        <figure className="mt-10 lg:mt-14">
+          <Image
+            src="/images/activities/walk-hills.webp"
+            sources={[
+              {
+                media: '(max-width: 639px)',
+                srcSet: '/images/activities/walk-hills-4x3.webp',
+                width: 553,
+                height: 415,
+              },
+            ]}
+            alt="Homesteads among green hills, with blue hills behind them and a soft peach sunset"
+            width="1070"
+            height="415"
+            className="aspect-[4/3] w-full rounded-card object-cover sm:aspect-[21/9]"
           />
-          <p className="mt-5 max-w-2xl text-[15px] leading-8 text-slate-600">
-            Much of this work has grown through direct community relationships and social media. Bringing the information together in one place makes it easier for a parent, young person, donor, volunteer or sponsor to understand what is happening and find a practical next step.
+          <figcaption className="mt-3 text-sm text-ink-muted">
+            Hills and homesteads, photographed on one of our walks.
+          </figcaption>
+        </figure>
+      </Section>
+
+      <Section tone="tint" aria-labelledby="about-values-title">
+        <SectionHeading id="about-values-title" title="What matters to us" />
+        <DetailList items={values} className="mt-8" />
+      </Section>
+
+      <Section
+        tone="dark"
+        aria-labelledby="about-founder-title"
+        containerClassName="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-14"
+      >
+        <p className="text-lg text-ink-inverse-muted">Our founder</p>
+        <div>
+          <h2 id="about-founder-title" className="text-3xl">
+            Sindiswa Sthole Nqobizitha “Nqoba” Thabede
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg text-ink-inverse-muted">
+            Nqoba is a teacher, author, actor, entrepreneur, motivational speaker and digital
+            creator. Through the foundation, Nqoba brings people together to help families in need,
+            runs activities for young people, and speaks up for better access to education and
+            skills in uPhongolo.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <span className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800">Community upliftment</span>
-            <span className="rounded-full bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800">Youth empowerment</span>
-            <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700">Grassroots philanthropy</span>
+            <ButtonLink href={socialLinks.facebook} variant="onDark">
+              Nqoba on Facebook
+            </ButtonLink>
+            <ButtonLink href={socialLinks.instagram} variant="onDarkOutline">
+              Nqoba on Instagram
+            </ButtonLink>
           </div>
         </div>
+      </Section>
 
-        <div className="relative">
-          <AdaptiveImage
-            className="h-[470px] w-full rounded-[2rem] object-cover shadow-[0_25px_70px_rgba(20,45,31,.14)]"
-            src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1050&q=70"
-            alt="Illustrative stock photograph of people volunteering together"
-          />
-          <div className="absolute -bottom-7 left-4 right-4 rounded-[1.5rem] bg-emerald-950 p-5 text-white shadow-xl sm:left-8 sm:right-auto sm:max-w-xs">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-300">Rooted here</p>
-            <p className="mt-2 flex items-center gap-2 text-sm font-bold"><MapPin size={16} /> Pongola (uPhongolo), KwaZulu-Natal</p>
-            <p className="mt-2 text-xs leading-5 text-emerald-50/65">Local challenges deserve solutions people can actually reach and participate in.</p>
-          </div>
+      <Section
+        aria-label="What we are asking for, and our work in the news"
+        containerClassName="grid gap-10 md:grid-cols-2 lg:gap-14"
+      >
+        <div className="border-t-2 border-primary-700 pt-5">
+          <h2 className="text-2xl">A TVET college in uPhongolo</h2>
+          <p className="mt-3 text-ink-muted">
+            One thing we keep asking for is a TVET college and skills centres here at home. More
+            training nearby would give young people a better chance of finding work.
+          </p>
+          <p className="mt-2">
+            <TextLink href={socialLinks.educationPetition}>See the petition</TextLink>
+          </p>
         </div>
-      </section>
+        <div className="border-t-2 border-primary-700 pt-5">
+          <h2 className="text-2xl">In the news</h2>
+          <p className="mt-3 text-ink-muted">
+            In December 2024 the Zululand Observer wrote about our community awards and the good
+            deeds behind them.
+          </p>
+          <p className="mt-2">
+            <TextLink href={socialLinks.recognitionArticle}>Read the story</TextLink>
+          </p>
+        </div>
+      </Section>
 
-      <section className="bg-white section-space">
-        <div className="container-shell">
-          <SectionHeading centered eyebrow="What guides the work" title="Care that is practical, visible and connected" />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {[
-              [HandHeart, 'Respond with dignity', 'Support should feel human. The platform uses clear language and simple pathways for people asking for help.'],
-              [Target, 'Make action visible', 'Campaign goals, purpose and verified progress should be easy for supporters to understand.'],
-              [UsersRound, 'Build with the community', 'Volunteers, youth, families, donors and sponsors are participants in the work — not just an audience.'],
-            ].map(([Icon, title, text]) => (
-              <article key={title} className="card p-7">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Icon size={21} /></div>
-                <h3 className="mt-5 text-xl font-extrabold">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="container-shell section-space">
-        <div className="grid overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 to-emerald-800 text-white lg:grid-cols-[.8fr_1.2fr]">
-          <div className="soft-dots relative min-h-[300px] p-8 sm:p-10">
-            <div className="grid h-24 w-24 place-items-center rounded-[1.5rem] bg-white text-4xl font-extrabold text-emerald-950 shadow-2xl">N<span className="text-amber-500">.</span></div>
-            <p className="mt-7 text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">Founder spotlight</p>
-            <p className="mt-2 text-sm text-emerald-50/70">Community leadership, creativity and advocacy.</p>
-          </div>
-          <div className="p-8 sm:p-10 lg:p-12">
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Sindiswa Sthole Nqobizitha “Nqoba” Thabede</h2>
-            <p className="mt-5 max-w-2xl leading-8 text-emerald-50/80">
-              Nqoba is a digital creator, teacher, author, entrepreneur, actor and motivational speaker. Through the foundation, that public-facing work is channelled into community mobilisation, charitable support, youth-focused activities and advocacy for better access to skills and education in uPhongolo.
-            </p>
-            <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-4"><Sparkles size={18} className="text-amber-300" /><p className="mt-3 text-sm font-bold">Community mobilisation and charitable campaigns</p></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-4"><BookOpenCheck size={18} className="text-amber-300" /><p className="mt-3 text-sm font-bold">Education and skills-development advocacy</p></div>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="btn-gold">Official Facebook <ArrowUpRight size={15} /></a>
-              <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="btn-ghost-dark">Instagram <ArrowUpRight size={15} /></a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-shell pb-6">
-        <div className="flex flex-col gap-5 rounded-[1.5rem] border border-slate-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="eyebrow">Community recognition</p>
-            <h3 className="mt-1 text-xl font-extrabold tracking-tight">Celebrating good deeds is part of the work too.</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">The foundation’s local recognition activities have highlighted people helping to build inclusion, unity and positive community action in Pongola.</p>
-          </div>
-          <a href={socialLinks.recognitionArticle} target="_blank" rel="noopener noreferrer" className="btn-secondary w-fit">Read the local coverage <ArrowUpRight size={16} /></a>
-        </div>
-      </section>
-
-      <section className="pb-20">
-        <div className="container-shell rounded-[2rem] border border-amber-200 bg-amber-50 p-7 sm:p-10">
-          <p className="eyebrow">A long-term local ambition</p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight">More education and skills access closer to home</h2>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">One of the foundation’s public advocacy themes is improved access to post-school training in uPhongolo — including the ambition for a local TVET college and dedicated skills-development centres that can help address youth unemployment.</p>
-        </div>
-      </section>
+      <CallToAction
+        id="about-next-title"
+        title="Want to be part of it?"
+        copy="There is room for your time, your skills, your business or your ideas."
+      >
+        <ButtonLink to="/get-involved">Get involved</ButtonLink>
+        <ButtonLink to="/governance" variant="secondary">
+          How we are run
+        </ButtonLink>
+      </CallToAction>
     </>
   )
 }

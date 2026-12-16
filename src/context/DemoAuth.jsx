@@ -1,32 +1,47 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { uiStrings } from '../content/ui-strings'
+import { recordActivity } from '../lib/activityLog'
+import { ADMIN_PREVIEW_ENABLED } from '../lib/adminPreview'
+import { readStorage, removeStorage, writeStorage } from '../lib/storage'
 
-// TEST ACCOUNTS ONLY. Browser-side comparisons and navigation are not security.
-// Never replace these with real accounts or real user passwords.
-export const DEMO_ACCOUNTS = Object.freeze([
-  { id: 'admin', email: 'admin@demo.example', password: 'AdminDemo2026!', role: 'admin', name: 'Demo Administrator' },
-  { id: 'member', email: 'member@demo.example', password: 'MemberDemo2026!', role: 'member', name: 'Demo Community Member' },
-])
+/*
+ * Nobody has a real account yet. There are two ways to look around, and neither asks
+ * for a name, an email or a password:
+ * - a guest, who can try nominating and voting;
+ * - the administrator, who looks after the website in the admin preview. Only builds that
+ *   include the preview accept this one (src/lib/adminPreview.js), and nothing protects it.
+ */
+const NEW_MEMBER = Object.freeze({
+  id: 'signup-demo',
+  email: 'demo-member@example.invalid',
+  role: 'member',
+  name: 'Guest',
+})
+// Builds without the admin preview don't know this visitor at all.
+const ADMINISTRATOR = ADMIN_PREVIEW_ENABLED
+  ? Object.freeze({ id: 'admin-preview', role: 'admin', name: 'Administrator' })
+  : null
+const identities = ADMIN_PREVIEW_ENABLED ? [NEW_MEMBER, ADMINISTRATOR] : [NEW_MEMBER]
 
-const NEW_MEMBER = Object.freeze({ id: 'signup-demo', email: 'demo-member@example.invalid', role: 'member', name: 'Community Member (Demo)' })
 const SESSION_KEY = 'nqobizitha-demo-session-v1'
 const SESSION_DURATION_MS = 2 * 60 * 60 * 1000
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000
 const DemoAuthContext = createContext(null)
 
 function readSession() {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY)
-    if (!raw) return null
-    const saved = JSON.parse(raw)
-    if (typeof saved?.expiresAt !== 'number' || saved.expiresAt <= Date.now()) {
-      window.sessionStorage.removeItem(SESSION_KEY)
-      return null
-    }
-    // Only resolve a known demonstration identity. No password is ever stored.
-    const user = saved.id === NEW_MEMBER.id ? NEW_MEMBER : DEMO_ACCOUNTS.find(account => account.id === saved.id)
-    return user ? { user, expiresAt: saved.expiresAt } : null
-  } catch {
+  const result = readStorage(SESSION_KEY, {
+    area: 'session',
+    fallback: null,
+    validate: saved =>
+      identities.some(identity => identity.id === saved?.id) && typeof saved.expiresAt === 'number',
+  })
+  const saved = result.value
+  if (!saved) return null
+  if (saved.expiresAt <= Date.now()) {
+    removeStorage(SESSION_KEY, { area: 'session' })
     return null
   }
+  return { user: identities.find(identity => identity.id === saved.id), expiresAt: saved.expiresAt }
 }
 
 export function DemoAuthProvider({ children }) {
@@ -34,49 +49,71 @@ export function DemoAuthProvider({ children }) {
   const user = session?.user || null
   const [storageMessage, setStorageMessage] = useState('')
 
-  const signIn = useCallback((email, password) => {
-    const account = DEMO_ACCOUNTS.find(item => item.email === email.trim().toLowerCase() && item.password === password)
-    if (!account) return { ok: false, message: 'The demo email or password does not match. Choose one of the test accounts below.' }
-
+  const start = useCallback(identity => {
+    // A visit in this browser only. No name, email or password is asked for or stored.
     const expiresAt = Date.now() + SESSION_DURATION_MS
-    setSession({ user: account, expiresAt })
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: account.id, expiresAt }))
-      setStorageMessage('')
-    } catch {
-      setStorageMessage('This browser did not allow session storage; the demonstration login will end on refresh.')
-    }
-    return { ok: true, role: account.role }
+    setSession({ user: identity, expiresAt })
+    const result = writeStorage(SESSION_KEY, { id: identity.id, expiresAt }, { area: 'session' })
+    setStorageMessage(result.ok ? '' : uiStrings.storage.sessionUnavailable)
+    return { ok: true, role: identity.role }
   }, [])
+  const startMemberDemo = useCallback(() => start(NEW_MEMBER), [start])
+  const signIn = startMemberDemo
+  const startAdminPreview = useCallback(() => {
+    if (!ADMIN_PREVIEW_ENABLED) return { ok: false, role: null }
+    recordActivity({ text: 'Opened the admin preview' })
+    return start(ADMINISTRATOR)
+  }, [start])
 
-  const startMemberDemo = useCallback(() => {
-    // Frontend-only signup preview. No submitted form details are stored.
-    const expiresAt = Date.now() + SESSION_DURATION_MS
-    setSession({ user: NEW_MEMBER, expiresAt })
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: NEW_MEMBER.id, expiresAt }))
-      setStorageMessage('')
-    } catch {
-      setStorageMessage('Session storage is unavailable; this demonstration ends on refresh.')
-    }
-    return { ok: true, role: 'member' }
-  }, [])
-
-  const signOut = useCallback(() => {
-    try { window.sessionStorage.removeItem(SESSION_KEY) } catch { /* Session may not be available */ }
-    setSession(null)
-    setStorageMessage('')
-  }, [])
+  // `why` goes in the admin's activity log when the visit ends by itself.
+  const endVisit = useCallback(
+    why => {
+      if (ADMIN_PREVIEW_ENABLED && session?.user.role === 'admin') {
+        recordActivity({ text: 'Signed out', detail: why })
+      }
+      const result = removeStorage(SESSION_KEY, { area: 'session' })
+      setSession(null)
+      setStorageMessage(result.ok ? '' : uiStrings.storage.sessionClearFailed)
+    },
+    [session],
+  )
+  const signOut = useCallback(() => endVisit(), [endVisit])
 
   // Expire even if the tab stays open without a refresh.
   useEffect(() => {
     if (!session) return undefined
-    const timeout = window.setTimeout(signOut, Math.max(0, session.expiresAt - Date.now()))
+    const timeout = window.setTimeout(
+      () => endVisit('the two-hour visit ended'),
+      Math.max(0, session.expiresAt - Date.now()),
+    )
     return () => window.clearTimeout(timeout)
-  }, [session, signOut])
+  }, [session, endVisit])
+
+  useEffect(() => {
+    if (!session) return undefined
+    let idleTimer
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(
+        () => endVisit('nothing happened for 30 minutes'),
+        IDLE_TIMEOUT_MS,
+      )
+    }
+    const events = ['pointerdown', 'keydown', 'touchstart']
+    events.forEach(eventName =>
+      window.addEventListener(eventName, resetIdleTimer, { passive: true }),
+    )
+    resetIdleTimer()
+    return () => {
+      window.clearTimeout(idleTimer)
+      events.forEach(eventName => window.removeEventListener(eventName, resetIdleTimer))
+    }
+  }, [session, endVisit])
 
   return (
-    <DemoAuthContext.Provider value={{ user, signIn, startMemberDemo, signOut, storageMessage }}>
+    <DemoAuthContext.Provider
+      value={{ user, signIn, startMemberDemo, startAdminPreview, signOut, storageMessage }}
+    >
       {children}
     </DemoAuthContext.Provider>
   )

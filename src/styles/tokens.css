@@ -1,0 +1,106 @@
+/*
+ * Colour, type, shadow and motion tokens for the public site and the admin workspace.
+ *
+ * Flat colours only: no gradients, glows or see-through surfaces.
+ * Every colour is stored once as RGB channels. Tailwind reads the channels, so
+ * opacity utilities work, and plain CSS uses the --color-* names below.
+ */
+:root {
+  --font-body: Inter, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --font-display: Georgia, Cambria, 'Times New Roman', serif;
+
+  /* Forest green */
+  --primary-50: 243 239 228; /* #f3efe4 */
+  --primary-100: 230 222 202; /* #e6deca */
+  --primary-600: 88 112 79; /* #58704f */
+  --primary-700: 48 69 47; /* #30452f */
+  --primary-900: 38 58 41; /* #263a29 */
+  --primary-950: 29 44 32; /* #1d2c20 */
+
+  /* Honey (accent) and clay (accent-600, accent-700) */
+  --accent-50: 255 246 234; /* #fff6ea */
+  --accent-100: 243 226 202; /* #f3e2ca */
+  --accent-600: 169 83 60; /* #a9533c */
+  --accent-700: 135 61 46; /* #873d2e */
+  --accent: 211 167 93; /* #d3a75d */
+
+  /* Paper and linen */
+  --secondary: 95 102 80; /* #5f6650 */
+  --background: 250 244 233; /* #faf4e9 */
+  --surface: 255 253 248; /* #fffdf8 */
+  --surface-muted: 240 231 214; /* #f0e7d6 */
+  --border: 215 203 184; /* #d7cbb8 */
+  --border-strong: 133 122 103; /* #857a67, 3:1 or better for form controls */
+  --border-inverse: 74 91 75; /* #4a5b4b, hairlines on dark green */
+
+  /* Ink */
+  --ink: 47 42 36; /* #2f2a24 */
+  --ink-muted: 95 89 79; /* #5f594f */
+  --ink-inverse: 255 255 255; /* #ffffff */
+  --ink-inverse-muted: 219 224 211; /* #dbe0d3, supporting text on dark green */
+
+  /* Status */
+  --success: 61 103 72; /* #3d6748 */
+  --success-50: 237 243 232; /* #edf3e8 */
+  --warning: 131 87 39; /* #835727 */
+  --warning-50: 255 244 220; /* #fff4dc */
+  --danger: 154 70 55; /* #9a4637 */
+  --danger-50: 255 240 233; /* #fff0e9 */
+  --info: 83 101 91; /* #53655b */
+  --info-50: 237 243 238; /* #edf3ee */
+  --preview: 114 85 45; /* #72552d */
+  --preview-50: 247 238 220; /* #f7eedc */
+
+  --focus-ring: 156 119 73; /* #9c7749 */
+
+  /* The emblem's own green and gold, taken from the approved logo artwork. Logo only. */
+  --logo-green: 4 54 30; /* #04361e */
+  --logo-gold: 215 171 73; /* #d7ab49 */
+
+  --color-primary-50: rgb(var(--primary-50));
+  --color-primary-100: rgb(var(--primary-100));
+  --color-primary-600: rgb(var(--primary-600));
+  --color-primary-700: rgb(var(--primary-700));
+  --color-primary-900: rgb(var(--primary-900));
+  --color-primary-950: rgb(var(--primary-950));
+
+  --color-accent-50: rgb(var(--accent-50));
+  --color-accent-100: rgb(var(--accent-100));
+  --color-accent-600: rgb(var(--accent-600));
+  --color-accent-700: rgb(var(--accent-700));
+  --color-accent: rgb(var(--accent));
+
+  --color-background: rgb(var(--background));
+  --color-surface: rgb(var(--surface));
+  --color-surface-muted: rgb(var(--surface-muted));
+  --color-border: rgb(var(--border));
+  --color-border-strong: rgb(var(--border-strong));
+  --color-border-inverse: rgb(var(--border-inverse));
+
+  --color-ink: rgb(var(--ink));
+  --color-ink-muted: rgb(var(--ink-muted));
+  --color-ink-inverse: rgb(var(--ink-inverse));
+  --color-ink-inverse-muted: rgb(var(--ink-inverse-muted));
+
+  --color-success: rgb(var(--success));
+  --color-success-50: rgb(var(--success-50));
+  --color-warning: rgb(var(--warning));
+  --color-warning-50: rgb(var(--warning-50));
+  --color-danger: rgb(var(--danger));
+  --color-danger-50: rgb(var(--danger-50));
+  --color-preview: rgb(var(--preview));
+  --color-preview-50: rgb(var(--preview-50));
+
+  --color-focus-ring: rgb(var(--focus-ring));
+
+  /* Shadows are for things that float above the page. Cards use a border instead. */
+  --shadow-soft: 0 2px 6px rgb(var(--ink) / 0.14);
+  --shadow-modal: 0 12px 32px rgb(var(--ink) / 0.28);
+
+  /* Motion: how long a change takes and how it eases. Movement only ever explains a change. */
+  --duration-fast: 150ms; /* colour changes on hover and press */
+  --duration-base: 250ms; /* menus, pop-ups, messages, the next step */
+  --duration-reveal: 400ms; /* a new page arriving */
+  --duration-highlight: 1600ms; /* the glow on something that has just been saved */
+  --ease-editorial: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
