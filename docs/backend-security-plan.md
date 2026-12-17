@@ -1,6 +1,6 @@
 # Backend Security Readiness Plan
 
-Status: Documentation only. This repository is not adding or representing a backend service.
+Status: In progress. `backend/` is the backend: it answers the accounts, nominations and audit-log parts of `docs/api-contract.md`, with the controls this plan asks for there (Argon2id, HttpOnly `SameSite` cookies with `__Host-` in production, CSRF tokens, session expiry and rotation, two-step sign-in for every staff role, encrypted authenticator secrets, generic sign-in errors, rate limits, an append-only audit log, `Cache-Control: no-store`). It is not live: builds keep accounts closed until `VITE_API_BASE_URL` is set, and everything in section 12 of the contract ("Before launch") still applies. Content publishing, voting and payments, contact messages and asking for help are not built. `npm run dev` uses the same API.
 
 This plan describes controls required before any of the following become real operations:
 
@@ -68,7 +68,7 @@ An editor must not approve their own publication. A results preparer must not ap
 
 ### Managed identity
 
-Use a managed identity provider or purpose-built account service before real sign-in is enabled. The current browser-only member preview must remain labelled as a demo and must not use production account language.
+Use a managed identity provider or purpose-built account service before real sign-in is enabled. The website's sign-in pages are built for it (`docs/api-contract.md`), but builds keep accounts closed until `VITE_API_BASE_URL` points at a real API: until then the browser-only guest visit stays, labelled as a guest visit, and never uses production account language.
 
 Recommended controls:
 

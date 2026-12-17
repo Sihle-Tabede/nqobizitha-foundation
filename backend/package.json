@@ -1,0 +1,46 @@
+{
+  "name": "nqobizitha-foundation-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The foundation's API (docs/api-contract.md).",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/server.js",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=dist/server.js && esbuild src/cli.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "setup": "tsx src/cli.ts setup",
+    "staff:add": "tsx src/cli.ts staff:add",
+    "nominations:window": "tsx src/cli.ts nominations:window",
+    "email:test": "tsx src/cli.ts email:test",
+    "check": "npm run typecheck && npm run test && npm run build && npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.0",
+    "argon2": "^0.45.3",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "otplib": "^13.6.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "vite": "8.4.3"
+  }
+}

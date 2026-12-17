@@ -2,6 +2,23 @@
 
 A React/Vite frontend prototype focused on community upliftment in uPhongolo, KwaZulu-Natal. This is an updated iteration of the source project, **not a live transactional platform**.
 
+## Project layout
+
+The project has two halves, each a package of its own with its own `package.json`, `node_modules` and tests:
+
+```text
+nqobizitha-foundation/
+├── frontend/   the website: React and Vite (src/, public/, index.html, its config files)
+├── backend/    the API: Node.js, TypeScript, Fastify and PostgreSQL (src/, test/, drizzle/)
+├── shared/     the rules both use, so they never disagree: accountRules.js,
+│               nominationRules.js and awardCategories2026.js
+├── docs/       the API contract, the security plan, the design system and audits
+├── scripts/    dev.mjs, which starts both halves together
+└── package.json  commands that run either half, or both, from here
+```
+
+The website imports the shared files as `@shared/…` (set in `frontend/vite.config.js`); the API imports them by path. Paths such as `src/…`, `public/…` and `IMAGE_SOURCE_MANIFEST.json` in the sections below are inside `frontend/` unless they say `backend/`.
+
 ## Why this website exists (inferred from the supplied project)
 
 Community information about relief, youth opportunities, events, the Nqobizitha Boxing Tournament and the Umuntu Ubongwa Esaphila Awards is dispersed across public posts. Families, young people, volunteers, donors and sponsors need a **clear, affordable, accessible and trustworthy** way to discover activities, understand fundraising purposes, find verified updates and learn how to take part.
@@ -10,7 +27,7 @@ Community information about relief, youth opportunities, events, the Nqobizitha 
 
 ## Navigation and page structure (December 2026 revision)
 
-The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them are the low-data switch, **Sign in** (or **Account** for a guest visit) and one button, **Get involved**, which is on every page. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
+The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them are the low-data switch, **Sign in** (or **Account** once signed in, **Admin** for staff) and one button, **Get involved**, which is on every page. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
 
 On phones and tablets the same links sit behind a **Menu** button at the top. The menu closes with Escape (focus goes back to the button) and closes when you choose a page. The quieter pages (Ask for help, Support a cause, Events, Photos, Why we do this, How we are run) are listed below the main links in the menu, and in the footer.
 
@@ -53,7 +70,24 @@ No route was removed. Old addresses (such as `/events`, and `/awards/eligibility
 
 Drafts and the log stay in this browser's storage and never change the website, and every screen says so. Nothing asks for a password, because nothing could check it yet: **the preview is not protected, and the activity log is not an audit trail**, since anyone using the browser can change it.
 
-**Opening it.** `npm run dev` switches it on through `.env.development`: go to **Sign in** and choose **Open the admin preview**. A build (`npm run build`) leaves the admin's code out altogether and sends `/admin` to the homepage, unless `VITE_ENABLE_ADMIN_PREVIEW=true` is set when building. Its pages ask search engines not to list them, and `robots.txt` disallows `/admin`. **Never deploy a build with it switched on as a real admin portal.** See `docs/backend-security-plan.md` for what has to happen first.
+**Opening it.** `npm run dev` switches it on through `.env.development`: sign in with a staff account (add one with `npm run staff:add` in `backend/`, see "The API" below). Each staff role sees only its own sections. A build with accounts closed still offers **Open the admin preview** on the sign-in page, with no password. A build (`npm run build`) leaves the admin's code out altogether and sends `/admin` to the homepage, unless `VITE_ENABLE_ADMIN_PREVIEW=true` is set when building. Its pages ask search engines not to list them, and `robots.txt` disallows `/admin`. **Never deploy a build with it switched on as a real admin portal.** See `docs/backend-security-plan.md` for what has to happen first.
+
+## Accounts
+
+People sign in with an email address and a password. Members join on **Join us**, confirm their email from a link, and can then nominate: while nominations are open, the form sends the nomination and the account page lists it, with a way to withdraw it. While they are closed, the form stays a practice form that sends nothing. Staff accounts are made by an administrator, never by joining, and staff also type a 6-digit code from an authenticator app (set up the first time they sign in, with eight recovery codes). There are pages for a forgotten password, choosing a new one, and the account itself (name, password, signing out everywhere, closing the account).
+
+The website talks to the foundation's API in `backend/`, described in `docs/api-contract.md`. The sign-in lives in a cookie scripts can't read; the website stores no tokens and no personal details in the browser. What it shows or hides by role (`src/lib/roles.js`) is not protection: the server checks every request.
+
+**Which mode a build is in** is set by `VITE_API_BASE_URL` (see `.env.example`):
+
+| `VITE_API_BASE_URL` | What the website does |
+| --- | --- |
+| Empty (a build with no API behind it) | Accounts are closed. Sign in and Join us say so and offer a guest visit, and the code that talks to the API is left out of the build. |
+| `/api/v1` | Accounts are open, against the API at that address. |
+
+`npm run dev` sets it through `.env.development` and passes `/api/v1` on to the API in `backend/`, so the website and the API share one address, as they will when live. `npm run dev` in the project folder starts both (see "Getting started"). Without it, the sign-in pages say they can't reach our accounts service.
+
+**Going live** means building with `VITE_API_BASE_URL=/api/v1` once the API is running behind that address. The website's account tests (`src/test/accounts.test.jsx`) run against the real API, started with an empty database (`src/test/apiServer.js`), and `backend/test/` tests the API on its own.
 
 ## Accessibility and affordability
 
@@ -80,21 +114,40 @@ Drafts and the log stay in this browser's storage and never change the website, 
 
 ## Getting started
 
-Requirements: Node.js 20.19+ or 22.12+, npm.
+Requirements: Node.js 22.12+ and npm.
+
+The first time, in the project folder:
 
 ```bash
-npm ci
+npm run install:all                 # installs backend/ and frontend/
+npm --prefix backend run setup      # makes backend/.env with a new encryption key (once)
+```
+
+Then, every time:
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually `http://localhost:5173`).
+This starts the API (`http://127.0.0.1:8787/api/v1`) and the website (`http://localhost:5173`) in one terminal, each line marked `[backend]` or `[frontend]`. Ctrl+C stops both. Emails, links included, print on the `[backend]` lines.
 
-```bash
-npm run build
-npm run preview
-```
+| In the project folder | What it does |
+| --- | --- |
+| `npm run dev` | Starts both halves. |
+| `npm run dev:frontend` / `npm run dev:backend` | Starts one half. |
+| `npm test` | Runs both halves' tests. |
+| `npm run build` | Builds both: `backend/dist/` and `frontend/dist/`. |
+| `npm run check` | Everything to check before a release, in both halves. |
 
-`npm run check` runs everything to check before a release: formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit.
+You can also work inside one folder: `cd frontend` or `cd backend`, then `npm run dev`, `npm test`, `npm run check`. In `frontend/`, `npm run check` covers formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit; `npm run preview` serves the build.
+
+**Deploying the website:** set the host's root (or "base") directory to `frontend/`, where `vercel.json` and `public/_headers` now live. The build command is `npm run build` and the output is `dist`.
+
+### The API
+
+The API is the package in `backend/`: Node.js 22+, TypeScript, Fastify, PostgreSQL (through Drizzle), Argon2id for passwords and authenticator apps for staff. In development it needs no database server: it uses PGlite, a PostgreSQL that runs inside Node, and keeps its files in `backend/.data/`. Emails print in its terminal, links included.
+
+The website's tests start the API themselves, so `npm install` in `backend/` is needed before `npm test` in `frontend/`. More, including adding staff, opening nominations and sending real emails, is in `backend/README.md`.
 
 The uploaded source archive included Windows native development packages. Those were intentionally **excluded from the deliverable** so `npm ci` will install platform-appropriate dependencies. A clean build could not be executed inside the provided Linux runtime because its local Vite/Rolldown binary was unavailable and fresh downloads were unavailable; JSX source parsing and static checks were performed instead. **Run `npm ci && npm run build` in your environment before deployment.**
 

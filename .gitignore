@@ -14,8 +14,11 @@ dist-ssr/
 *.env
 *.env.*
 !.env.example
-# Switches for npm run dev only, with no secrets (see the file itself).
+# Switches for npm run dev, with no secrets (see the file itself).
 !.env.development
+
+# The API's development database (PGlite)
+backend/.data/
 
 # Logs
 logs/
