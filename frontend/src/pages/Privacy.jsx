@@ -13,8 +13,12 @@ const whatWeKeep = ACCOUNTS_OPEN
         copy: 'While you’re signed in, your browser keeps a cookie so you stay signed in. Scripts on the page can’t read it, and it ends when you sign out. If you switch on low-data mode, your browser remembers that too. It isn’t sent to us.',
       },
       {
-        title: 'Forms, donations and votes',
-        copy: 'You can’t send us a nomination, a donation or a vote through this website yet. Anything you type into a practice form stays on your screen and is gone when you leave the page.',
+        title: 'Nominations you send',
+        copy: 'While nominations are open, we keep what you write about the person and who sent it, so the awards team can look at it. If you close your account, we keep the nomination but no longer link it to you.',
+      },
+      {
+        title: 'Donations and votes',
+        copy: 'You can’t send us a donation or a vote through this website yet. Anything you type into a practice form stays on your screen and is gone when you leave the page.',
       },
     ]
   : [
@@ -43,7 +47,9 @@ const guidance = [
     copy: 'We only share someone’s face or personal story here once they have agreed to it. We take extra care with children and anyone who is vulnerable.',
   },
   {
-    title: 'Before we take real forms or payments',
+    title: ACCOUNTS_OPEN
+      ? 'Before we take payments or votes'
+      : 'Before we take real forms or payments',
     copy: 'We will first put proper security in place and publish a full privacy notice that follows South African law.',
   },
 ]

@@ -4,6 +4,7 @@
  * step and changing a password each start a new one.
  */
 import { and, eq, ne } from 'drizzle-orm'
+import { isStaffRole } from '../../shared/roles.js'
 import type { Config } from './config.js'
 import type { Db } from './db/index.js'
 import { accounts, sessions } from './db/schema.js'
@@ -21,17 +22,7 @@ export const limits = Object.freeze({
   codeStep: 5 * MINUTE,
 })
 
-export const STAFF_ROLES = [
-  'content_editor',
-  'awards_officer',
-  'independent_reviewer',
-  'results_officer',
-  'approver',
-  'administrator',
-  'auditor',
-] as const
-export type Role = 'member' | (typeof STAFF_ROLES)[number]
-export const isStaff = (roles: readonly string[]) => roles.some(role => (STAFF_ROLES as readonly string[]).includes(role))
+export const isStaff = (roles: readonly string[]) => roles.some(isStaffRole)
 
 export type Session = typeof sessions.$inferSelect
 export type Account = typeof accounts.$inferSelect

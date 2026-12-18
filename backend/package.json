@@ -5,7 +5,7 @@
   "type": "module",
   "description": "The foundation's API (docs/api-contract.md).",
   "engines": {
-    "node": ">=22.9"
+    "node": ">=22.12 <27"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

@@ -10,6 +10,9 @@
 import { API_BASE } from './accountsOpen'
 
 const TIMEOUT_MS = 15000
+// The first question of a visit. On a free plan the API sleeps when nobody uses it and takes
+// about a minute to wake (docs/deploy-render.md).
+const FIRST_TIMEOUT_MS = 75000
 let csrfToken = ''
 const endedListeners = new Set()
 
@@ -37,7 +40,10 @@ export function onSignedOutByServer(listener) {
 
 async function send(path, { method = 'GET', body, headers: extraHeaders } = {}) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(
+    () => controller.abort(),
+    path === '/session' ? FIRST_TIMEOUT_MS : TIMEOUT_MS,
+  )
   const headers = { Accept: 'application/json', ...extraHeaders }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken

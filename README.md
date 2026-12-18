@@ -1,6 +1,6 @@
 # Nqobizitha Thabede Foundation — Accessible Community Website
 
-A React/Vite frontend prototype focused on community upliftment in uPhongolo, KwaZulu-Natal. This is an updated iteration of the source project, **not a live transactional platform**.
+The website of the Nqobizitha Thabede Foundation in uPhongolo, KwaZulu-Natal, and the API behind it. Accounts and nominations work for real. **Voting, donations and the admin are still practice versions**: no money moves and no votes count.
 
 ## Project layout
 
@@ -11,10 +11,13 @@ nqobizitha-foundation/
 ├── frontend/   the website: React and Vite (src/, public/, index.html, its config files)
 ├── backend/    the API: Node.js, TypeScript, Fastify and PostgreSQL (src/, test/, drizzle/)
 ├── shared/     the rules both use, so they never disagree: accountRules.js,
-│               nominationRules.js and awardCategories2026.js
+│               nominationRules.js, roles.js and awardCategories2026.js
+├── branding/   the logo artwork, kept out of the website itself
 ├── docs/       the API contract, the security plan, the design system and audits
 ├── scripts/    dev.mjs, which starts both halves together
-└── package.json  commands that run either half, or both, from here
+├── package.json  commands that run either half, or both, from here
+├── render.yaml   hosts both halves and the database on Render
+└── .node-version the Node.js version Render and CI use
 ```
 
 The website imports the shared files as `@shared/…` (set in `frontend/vite.config.js`); the API imports them by path. Paths such as `src/…`, `public/…` and `IMAGE_SOURCE_MANIFEST.json` in the sections below are inside `frontend/` unless they say `backend/`.
@@ -55,7 +58,7 @@ No route was removed. Old addresses (such as `/events`, and `/awards/eligibility
 - `/awards/rules`, `/awards/vote`, `/awards/check-vote`, `/awards/results`: the proposed voting rules, a practice vote (no money moves), a vote checker for reference codes, and example results with every vote listed and a fingerprint anyone can check. Voting is paid and open to anyone, and a vote counts only once the payment provider confirms the money. `/awards/eligibility` forwards to the rules. See `docs/voting-system.md`.
 - `/get-involved`: volunteering and partnership opportunities via public contact channels.
 - `/contact`: published Facebook and Instagram channels. No fake contact submission.
-- `/privacy`: online safety and the limits of the frontend prototype.
+- `/privacy`: online safety and what the website keeps.
 - `/request-assistance`: no confidential intake form until secure infrastructure exists.
 - `/donate`: preview-only amounts with no payment processing or donor-data collection.
 
@@ -99,16 +102,17 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 - Each page's code downloads only when it is needed: when someone opens the page, or points at or tabs to a link to it. A few seconds after the first page has loaded, the pages in the header download quietly too, except in low-data mode. If a click has to wait for a download, a thin bar along the top shows it was heard. If a download fails, the page says so and offers **Try again**, and the header and footer keep working.
 - On the nomination form, a box at the top says how many answers need fixing and links to each question.
 - Sizes have limits that are checked: `npm run check:budget` after a build (the main script under 112 KB compressed, each page's script under 15 KB, the styles under 10 KB), and `src/test/budget.test.js` for photos (90 KB on pages, 200 KB in the photo viewer). `docs/front-end-principles.md` lists the ten principles the site is built to, how each one is checked, and the measured load times.
-- No OGL/WebGL dependency, paid gallery library, API subscription, tracking scripts, advertising pixels or backend hosting required for this stage.
+- No OGL/WebGL dependency, paid gallery library, API subscription, tracking scripts, or advertising pixels.
 
 ## Security and privacy boundaries
 
-- No authentication, server-side data collection, database, private photo uploads, payment processing or voting exists in this frontend-only release.
+- The API keeps names, email addresses, scrambled passwords and nominations (see "Accounts" and `docs/backend-security-plan.md`). There is no private photo upload, payment processing or real voting.
 - Visitors are advised not to share identity documents, precise addresses, banking information or sensitive beneficiary stories publicly.
 - Source data is rendered with React's standard escaped text rendering, **not** injected as raw HTML.
 - External links use `rel="noopener noreferrer"` with `target="_blank"` where relevant.
-- `public/_headers` provides sample Content Security Policy, referrer, MIME and browser-feature restrictions for **Netlify / Cloudflare Pages** hosting. Other hosts require equivalent headers configured manually. Production enforcement must be checked after deployment.
-- Site must be deployed over HTTPS.
+- Security headers (Content Security Policy, HSTS and others) are set in one place: `render.yaml`. Another host needs the same ones.
+- A build leaves out every photo that still waits for consent, not only its place in the gallery (`frontend/vite.config.js`).
+- The website must be served over HTTPS.
 - Dependencies are pinned to the existing lockfile versions instead of `latest`; update them intentionally after review.
 - This release is **not** evidence of completed penetration testing, WCAG conformance, POPIA compliance or deployment security. Those require additional assessment.
 
@@ -141,15 +145,13 @@ This starts the API (`http://127.0.0.1:8787/api/v1`) and the website (`http://lo
 
 You can also work inside one folder: `cd frontend` or `cd backend`, then `npm run dev`, `npm test`, `npm run check`. In `frontend/`, `npm run check` covers formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit; `npm run preview` serves the build.
 
-**Deploying the website:** set the host's root (or "base") directory to `frontend/`, where `vercel.json` and `public/_headers` now live. The build command is `npm run build` and the output is `dist`.
+**Deploying:** `render.yaml` sets up the website, the API and the database on Render. Follow `docs/deploy-render.md`.
 
 ### The API
 
 The API is the package in `backend/`: Node.js 22+, TypeScript, Fastify, PostgreSQL (through Drizzle), Argon2id for passwords and authenticator apps for staff. In development it needs no database server: it uses PGlite, a PostgreSQL that runs inside Node, and keeps its files in `backend/.data/`. Emails print in its terminal, links included.
 
 The website's tests start the API themselves, so `npm install` in `backend/` is needed before `npm test` in `frontend/`. More, including adding staff, opening nominations and sending real emails, is in `backend/README.md`.
-
-The uploaded source archive included Windows native development packages. Those were intentionally **excluded from the deliverable** so `npm ci` will install platform-appropriate dependencies. A clean build could not be executed inside the provided Linux runtime because its local Vite/Rolldown binary was unavailable and fresh downloads were unavailable; JSX source parsing and static checks were performed instead. **Run `npm ci && npm run build` in your environment before deployment.**
 
 ## Maintaining the gallery and awards records
 
@@ -183,12 +185,10 @@ Current news sources used for the editorials:
 6. Test with real low-end devices, South African mobile connectivity and assistive technologies; review accessibility against WCAG 2.2 AA.
 7. Configure/verify security headers, HTTPS, hosting privacy, backups, CI tests and dependency updates on the actual hosting platform.
 
-For this revision and carousel behaviour see `HOMEPAGE_ENGAGEMENT_UPDATE.md`. For the feature roadmap see `PROJECT_DIRECTION.md`.
-
 ## Approved brand identity
 
-The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `public/images/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name set as live text beside it in `src/components/Logo.jsx`.
+The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `branding/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name set as live text beside it in `src/components/Logo.jsx`.
 
 The favicons use the same shapes on a green tile: `public/favicon.svg`, `public/favicon.png` (48 px, for browsers without SVG icons) and `public/apple-touch-icon.png` (180 px, for phone home screens).
 
-The shaded artwork files stay in `public/images/` for print and other uses. Their lettering says "Nqobizitha Foundation", a shorter form of the full name, Nqobizitha Thabede Foundation.
+The shaded artwork files are in `branding/` for print and other uses. Their lettering says "Nqobizitha Foundation", a shorter form of the full name, Nqobizitha Thabede Foundation.

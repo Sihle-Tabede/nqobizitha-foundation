@@ -45,8 +45,10 @@ export async function buildApp({
 }) {
   const app = Fastify({
     bodyLimit: 16 * 1024,
-    // A hop count, which Fastify accepts though its types don't list it.
-    trustProxy: (config.TRUST_PROXY || false) as boolean,
+    // The visitor's address is the one this many proxies back. As a function, because Fastify
+    // trusts nobody when given a plain number. Only right where nobody can reach the server
+    // without going through those proxies, as on Render.
+    trustProxy: config.TRUST_PROXY ? (_address: string, hop: number) => hop < config.TRUST_PROXY : false,
     // Fastify's request logs carry the method and path, never cookies or bodies.
     logger: logger && { level: config.production ? 'info' : 'warn' },
   })
@@ -92,6 +94,9 @@ export async function buildApp({
   })
 
   app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: { code: 'not_found' } }))
+
+  // For the host: is the server up? No session, no database and no limit.
+  app.get(`${API_PREFIX}/health`, { config: { rateLimit: false }, logLevel: 'warn' }, async () => ({ status: 'ok' }))
 
   await app.register(
     async api => {

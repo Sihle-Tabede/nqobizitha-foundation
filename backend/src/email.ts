@@ -133,7 +133,7 @@ export async function sendWaiting(
   send: Sender,
   now: Date,
   limit = 20,
-  onFailure?: (to: string, why: string) => void,
+  onFailure?: (id: number, why: string) => void,
 ) {
   const waiting = await db
     .select()
@@ -156,7 +156,7 @@ export async function sendWaiting(
       await db.update(emailOutbox).set({ sentAt: now, attempts: email.attempts + 1 }).where(eq(emailOutbox.id, email.id))
       sent += 1
     } catch (error) {
-      onFailure?.(email.to, (error as Error).message)
+      onFailure?.(email.id, (error as Error).message)
       const wait = 60_000 * 2 ** email.attempts
       await db
         .update(emailOutbox)
