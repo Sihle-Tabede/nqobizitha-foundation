@@ -10,7 +10,8 @@ Read this with `docs/backend-security-plan.md`, which says *why* each control ex
 
 ### Where the API lives
 
-- Base address: `/api/v1` on the website's own domain, for example `https://<site>/api/v1/session`. The host forwards `/api/v1/*` to the backend (for Vercel, a rewrite in `vercel.json`).
+- Base address: `/api/v1` on the website's own domain, for example `https://<site>/api/v1/session`. The host forwards `/api/v1/*` to the backend (on Render, a rewrite in `render.yaml`).
+- `GET /api/v1/health` answers `200 { "status": "ok" }` while the server is up, for the host's health check. No session, no cookie, no limit.
 - Keeping it on the same domain means the sign-in cookie is first-party, `SameSite=Lax` works, no CORS rules are needed, and the website's Content Security Policy (`connect-src 'self'`) already allows it. If the API must live on another domain, `connect-src`, CORS (with credentials, one exact origin) and the cookie settings all have to change together.
 - The website finds the API through `VITE_API_BASE_URL` (see `src/lib/accountsOpen.js`). While it is empty, the website says accounts aren't open yet and never calls the API.
 

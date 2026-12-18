@@ -7,15 +7,7 @@
  * checks the same rules on every request (docs/api-contract.md).
  */
 
-export const STAFF_ROLES = Object.freeze([
-  'content_editor',
-  'awards_officer',
-  'independent_reviewer',
-  'results_officer',
-  'approver',
-  'administrator',
-  'auditor',
-])
+import { STAFF_ROLES, isStaffRole } from '@shared/roles.js'
 
 export const roleLabels = Object.freeze({
   member: 'Member',
@@ -49,7 +41,7 @@ const sectionAccess = {
 
 const rolesOf = user => (Array.isArray(user?.roles) ? user.roles : [])
 
-export const isStaff = user => rolesOf(user).some(role => STAFF_ROLES.includes(role))
+export const isStaff = user => rolesOf(user).some(isStaffRole)
 
 export const canOpenSection = (user, section) =>
   rolesOf(user).some(role => sectionAccess[section]?.includes(role))
@@ -57,5 +49,5 @@ export const canOpenSection = (user, section) =>
 /** The staff roles someone holds, in words, for their account page. */
 export const staffRoleNames = user =>
   rolesOf(user)
-    .filter(role => STAFF_ROLES.includes(role))
+    .filter(isStaffRole)
     .map(role => roleLabels[role])

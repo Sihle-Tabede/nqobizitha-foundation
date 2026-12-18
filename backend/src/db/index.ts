@@ -30,6 +30,9 @@ export async function openDatabase({
 }): Promise<{ db: Db; close: () => Promise<void> }> {
   if (databaseUrl) {
     const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 })
+    // PostgreSQL may close an idle connection (a restart, upkeep). The pool opens another when
+    // one is needed; without this listener, the error would stop the whole server.
+    pool.on('error', error => console.warn(`A database connection closed: ${error.message}`))
     const db = drizzlePg(pool, { schema })
     await migratePg(db, { migrationsFolder })
     return { db: db as unknown as Db, close: () => pool.end() }

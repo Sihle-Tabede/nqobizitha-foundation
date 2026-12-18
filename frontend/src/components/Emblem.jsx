@@ -1,5 +1,5 @@
 // The foundation's emblem in two flat colours: a green silhouette with the gold parts on top.
-// Traced by colour from the approved artwork (public/images/nqobizitha-final-logo.png), so every
+// Traced by colour from the approved artwork (branding/nqobizitha-final-logo.png), so every
 // outline is the artwork's own; only the metallic shading and the glow are gone. If the artwork
 // changes, trace it again rather than editing these paths by hand.
 const silhouette =

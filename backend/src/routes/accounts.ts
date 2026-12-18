@@ -58,7 +58,7 @@ export const accountLimits = Object.freeze({
 })
 
 // The privacy notice people accept when they join. Change it when the notice changes.
-export const PRIVACY_VERSION = '2026-12-16'
+export const PRIVACY_VERSION = '2026-12-18'
 
 // Per IP address, on top of the limits per email address. High enough for a school or a
 // phone network, where many people share one address.

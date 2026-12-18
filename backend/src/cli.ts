@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { checkEmail, checkName, normaliseEmail } from '../../shared/accountRules.js'
+import { isStaffRole, STAFF_ROLES } from '../../shared/roles.js'
 import { audit } from './audit.js'
 import { loadEnvFile, readConfig } from './config.js'
 import { openDatabase } from './db/index.js'
@@ -17,7 +18,6 @@ import { accounts, settings } from './db/schema.js'
 import { emailHtml, emails, makeSender, queueEmail } from './email.js'
 import { newId } from './lib/security.js'
 import { accountLimits, makeLink } from './routes/accounts.js'
-import { STAFF_ROLES } from './sessions.js'
 
 const [command, ...rest] = process.argv.slice(2)
 
@@ -49,7 +49,7 @@ async function addStaff() {
     options: { email: { type: 'string' }, name: { type: 'string' }, roles: { type: 'string' } },
   })
   const roles = (values.roles ?? '').split(',').map(role => role.trim()).filter(Boolean)
-  const unknown = roles.filter(role => !(STAFF_ROLES as readonly string[]).includes(role))
+  const unknown = roles.filter(role => !isStaffRole(role))
   if (checkEmail(values.email) || checkName(values.name) || !roles.length || unknown.length) {
     throw new Error(
       `Give --email, --name and --roles (comma-separated: ${STAFF_ROLES.join(', ')}).` +

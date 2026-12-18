@@ -2,6 +2,7 @@
  * Starts the API: `npm run dev` (development) or `npm start` after `npm run build`.
  */
 import { buildApp } from './app.js'
+import { cleanUp } from './cleanup.js'
 import { loadEnvFile, readConfig } from './config.js'
 import { openDatabase } from './db/index.js'
 import { makeSender, sendWaiting } from './email.js'
@@ -19,8 +20,8 @@ const worker = setInterval(async () => {
   if (sending) return
   sending = true
   try {
-    await sendWaiting(db, config, send, new Date(), 20, (to, why) =>
-      console.warn(`  Couldn't send an email to ${to}: ${why}. We'll try again.`),
+    await sendWaiting(db, config, send, new Date(), 20, (id, why) =>
+      console.warn(`  Couldn't send email ${id}: ${why}. We'll try again, up to 5 times.`),
     )
   } catch (error) {
     app.log.error(error, 'Sending emails failed')
@@ -28,6 +29,11 @@ const worker = setInterval(async () => {
     sending = false
   }
 }, 2000)
+
+// Once an hour, and once now: a server that sleeps may never reach the hour.
+const tidy = () => cleanUp(db, new Date()).catch(error => app.log.error(error, 'Cleaning up failed'))
+void tidy()
+const cleaner = setInterval(tidy, 3600_000)
 
 await app.listen({ host: config.HOST, port: config.PORT })
 if (!config.production) {
@@ -38,6 +44,7 @@ if (!config.production) {
 async function stop(signal: string) {
   app.log.info(`${signal}: stopping`)
   clearInterval(worker)
+  clearInterval(cleaner)
   await app.close()
   await close()
   process.exit(0)

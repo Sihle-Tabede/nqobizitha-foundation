@@ -1,0 +1,141 @@
+# Hosts the whole project on Render (docs/deploy-render.md has the steps).
+#
+#   nqobizitha-foundation      the website: static files on Render's CDN
+#   nqobizitha-foundation-api  the API: Node.js
+#   nqobizitha-foundation-db   PostgreSQL
+#
+# Visitors only ever use the website's address. It passes /api/v1/* on to the API, so the
+# sign-in cookie belongs to the website and no cross-site rules are needed.
+#
+# If Render gives a service another address, or the website gets its own domain, change the
+# two places marked ADDRESS.
+
+databases:
+  - name: nqobizitha-foundation-db
+    # Render DELETES a free database 30 days (plus 14 days' grace) after it is made, and keeps
+    # no backups of it. Choose a paid plan, such as 0.1c-256mb, before real people use the site.
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: '18'
+    # Only Render's private network can reach it.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: nqobizitha-foundation-api
+    runtime: node
+    # A free API sleeps after 15 quiet minutes and takes about a minute to wake. Choose a paid
+    # plan, such as 0.5c-512mb, to keep it awake. Keep one copy: the email worker and the
+    # limits per visitor live in its memory.
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # The build needs the development packages, whatever NODE_ENV says.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths: [backend/**, shared/**, .node-version]
+      ignoredPaths: ['**/*.md', backend/test/**]
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # ADDRESS of the website, for the links in emails. No slash at the end.
+      - key: SITE_URL
+        value: https://nqobizitha-foundation.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nqobizitha-foundation-db
+          property: connectionString
+      # Made once by Render. Never change it: staff would have to set up their apps again.
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: EMAIL_TRANSPORT
+        value: resend
+      # Render asks for these two when the Blueprint is first made.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      # Proxies between a visitor and the API. Check it after the first deploy
+      # (docs/deploy-render.md, step 5).
+      - key: TRUST_PROXY
+        value: '3'
+
+  - type: web
+    name: nqobizitha-foundation
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    buildFilter:
+      paths: [frontend/**, shared/**, .node-version]
+      ignoredPaths: ['**/*.md', frontend/src/test/**]
+    envVars:
+      # Opens accounts. An address, never a secret.
+      - key: VITE_API_BASE_URL
+        value: /api/v1
+    routes:
+      # ADDRESS of the API. This rule has to come first.
+      - type: rewrite
+        source: /api/v1/*
+        destination: https://nqobizitha-foundation-api.onrender.com/api/v1/*
+      # Every page is index.html; the website reads the address. Files that exist win.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      # Other websites never learn which page someone came from. Links in our emails carry a
+      # token, so this covers every page rather than making exceptions.
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      # Pages search engines should leave out: private, or reached from an email.
+      - path: /admin
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /admin/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /account
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /account/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /verify-email
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /reset-password
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      # Built files have a fingerprint in their names, so browsers can keep them for a year.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Photos keep their names, so browsers keep them for a day.
+      - path: /images/*
+        name: Cache-Control
+        value: public, max-age=86400
