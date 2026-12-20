@@ -1,12 +1,13 @@
 import { ButtonLink, CallToAction, PageHeader, Section } from '../components/ui'
-import { reflections } from '../data/stories'
+import { useReflections } from '../lib/published'
 
 export default function Reflections() {
+  const reflections = useReflections()
   return (
     <>
       <PageHeader
         title="Why we do this"
-        intro="Three things we believe, in our own words."
+        intro="What we believe, in our own words."
         breadcrumbs={[{ label: 'About', to: '/about' }, { label: 'Why we do this' }]}
       />
       <Section aria-label="What we believe">
@@ -18,8 +19,8 @@ export default function Reflections() {
             >
               <h2 className="max-w-sm text-3xl">{title}</h2>
               <div className="max-w-2xl">
-                <p className="text-lg">{summary}</p>
-                <p className="mt-5 text-lg font-bold text-accent-700">{prompt}</p>
+                <p className="whitespace-pre-line text-lg">{summary}</p>
+                {prompt && <p className="mt-5 text-lg font-bold text-accent-700">{prompt}</p>}
               </div>
             </article>
           ))}

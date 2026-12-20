@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { uiStrings } from '../content/ui-strings'
 import { recordActivity } from '../lib/activityLog'
 import { ADMIN_PREVIEW_ENABLED } from '../lib/adminPreview'
-import { ACCOUNTS_OPEN } from '../lib/accountsOpen'
 import { isStaff } from '../lib/roles'
 import { readStorage, removeStorage, writeStorage } from '../lib/storage'
 
@@ -229,7 +228,6 @@ function AccountProvider({ children }) {
 
   /** Pages call this once the API has signed someone in. */
   const signedIn = useCallback(user => {
-    logStaff(user, 'Signed in', user.name)
     setState({ status: 'ready', user, endedBecause: '' })
   }, [])
 
@@ -239,11 +237,6 @@ function AccountProvider({ children }) {
   // Ends the session on the server, then forgets it here, even if the server can't be reached.
   const endSession = useCallback(
     async (call, endedBecause = '') => {
-      logStaff(
-        state.user,
-        'Signed out',
-        endedBecause === 'idle' ? 'nothing happened for 30 minutes' : undefined,
-      )
       let problem = null
       try {
         await call(await loadAccounts())
@@ -255,7 +248,7 @@ function AccountProvider({ children }) {
       refresh()
       return { ok: !problem, problem }
     },
-    [state.user, refresh],
+    [refresh],
   )
   const signOut = useCallback(() => endSession(api => api.signOut()), [endSession])
   const signOutEverywhere = useCallback(
@@ -293,8 +286,9 @@ function AccountProvider({ children }) {
   )
 }
 
+// The check is written out here, as in App.jsx, so the build can leave out the one it doesn't use.
 export function AuthProvider({ children }) {
-  return ACCOUNTS_OPEN ? (
+  return import.meta.env.VITE_API_BASE_URL ? (
     <AccountProvider>{children}</AccountProvider>
   ) : (
     <VisitProvider>{children}</VisitProvider>

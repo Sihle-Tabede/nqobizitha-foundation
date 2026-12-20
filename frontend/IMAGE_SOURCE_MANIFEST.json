@@ -321,5 +321,171 @@
     "edit": "Cropped for phones and tablets with less sky (left 540, top 420, 1488 x 930), resized to 640 px wide, warmed slightly (sepia 14%, saturation 96%) and saved as WebP. This changed copy is shared under the same licence.",
     "shows_faces": false,
     "note": "Not one of our photos. It shows the place, not our work, so the homepage caption names the place, the photographer and the licence."
+  },
+  {
+    "image": "1797781920994.jpg",
+    "web_asset": "/images/hero/awards-winners-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 34214,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781920994.jpg",
+    "web_asset": "/images/hero/awards-winners.webp",
+    "dimensions": [636, 477],
+    "bytes": 47536,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781998534.jpg",
+    "web_asset": "/images/hero/boxing-bout-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 27454,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781998534.jpg",
+    "web_asset": "/images/hero/boxing-bout.webp",
+    "dimensions": [636, 477],
+    "bytes": 38184,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797782151472.jpg",
+    "web_asset": "/images/hero/awards-group-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 32324,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797782151472.jpg",
+    "web_asset": "/images/hero/awards-group.webp",
+    "dimensions": [715, 536],
+    "bytes": 54354,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781951378.jpg",
+    "web_asset": "/images/hero/awards-handshake-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 23044,
+    "author": "SOKA SNAP",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781951378.jpg",
+    "web_asset": "/images/hero/awards-handshake.webp",
+    "dimensions": [715, 536],
+    "bytes": 39310,
+    "author": "SOKA SNAP",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797782064745.jpg",
+    "web_asset": "/images/hero/boxing-guests-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 34228,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797782064745.jpg",
+    "web_asset": "/images/hero/boxing-guests.webp",
+    "dimensions": [715, 536],
+    "bytes": 56496,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781831983.jpg",
+    "web_asset": "/images/hero/awards-certificate-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 39406,
+    "author": "khaCno",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781831983.jpg",
+    "web_asset": "/images/hero/awards-certificate.webp",
+    "dimensions": [715, 536],
+    "bytes": 72812,
+    "author": "khaCno",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781836931.jpg",
+    "web_asset": "/images/hero/medal-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 24546,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781836931.jpg",
+    "web_asset": "/images/hero/medal.webp",
+    "dimensions": [636, 477],
+    "bytes": 32248,
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781827395.jpg",
+    "web_asset": "/images/hero/awards-winner-480.webp",
+    "dimensions": [480, 360],
+    "bytes": 17016,
+    "author": "SOKA SNAP",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
+  },
+  {
+    "image": "1797781827395.jpg",
+    "web_asset": "/images/hero/awards-winner.webp",
+    "dimensions": [694, 521],
+    "bytes": 30940,
+    "author": "SOKA SNAP",
+    "edit": "A 4:3 crop for the homepage slideshow.",
+    "shows_faces": true,
+    "consent": true,
+    "consent_confirmed": "2026-12-20"
   }
 ]

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useFormProblems } from '../../components/AccountParts'
-import { Badge, Button, ButtonLink, Card, Dialog, EmptyState } from '../../components/ui'
+import { Badge, Button, ButtonLink, Card, Dialog, EmptyState, Loading } from '../../components/ui'
 import * as accounts from '../../lib/accounts'
 import { formatDate } from '../../lib/format'
 import { canWithdraw, nominationStatus, useMyNominations } from './useMyNominations'
@@ -21,9 +21,7 @@ export default function Nominations() {
       </div>
 
       {list.state === 'loading' && (
-        <p role="status" className="text-ink-muted">
-          Loading your nominations…
-        </p>
+        <Loading className="text-ink-muted">Loading your nominations…</Loading>
       )}
 
       {list.state === 'failed' && (
@@ -132,7 +130,7 @@ function WithdrawDialog({ nomination, onClose, onWithdrawn }) {
           but you can send a new nomination while nominations are open.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Button onClick={withdraw} disabled={busy}>
+          <Button onClick={withdraw} busy={busy}>
             {busy ? 'Withdrawing…' : 'Withdraw it'}
           </Button>
           <Button variant="secondary" onClick={close}>

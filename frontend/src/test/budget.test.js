@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { activities, campaigns, heroPhoto, programmes } from '../data/content'
+import { activities, campaigns, heroPhotos, programmes } from '../data/content'
 import { galleryItems } from '../data/stories'
 
 // Photo sizes the site can afford on a slow phone connection. Code sizes are
@@ -18,9 +18,7 @@ const filesIn = srcSet => (srcSet ? srcSet.split(',').map(entry => entry.trim().
 const sizeOf = path => statSync(join(process.cwd(), 'public', path)).size
 
 const pagePhotos = new Set([
-  heroPhoto.src,
-  ...filesIn(heroPhoto.srcSet),
-  ...filesIn(heroPhoto.wideSrcSet),
+  ...heroPhotos.flatMap(photo => [photo.src, ...filesIn(photo.srcSet)]),
   ...[...programmes, ...campaigns, ...activities]
     .map(item => item.photo)
     .filter(Boolean)

@@ -73,7 +73,7 @@ export default function ForgotPassword() {
               form.clear('email')
             }}
           />
-          <Button type="submit" className="mt-7" disabled={busy}>
+          <Button type="submit" className="mt-7" busy={busy}>
             {busy ? 'Sending…' : 'Send me a link'}
           </Button>
         </form>

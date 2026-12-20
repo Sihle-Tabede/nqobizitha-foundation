@@ -30,6 +30,9 @@ const schema = z
     // Turns away passwords found in data breaches (Have I Been Pwned's range API, which only
     // ever receives the first 5 characters of the password's SHA-1). On in production.
     BREACHED_PASSWORD_CHECK: z.enum(['true', 'false']).optional(),
+    // Whether someone other than the person who wrote a change has to approve it before it goes
+    // on the website. On in production.
+    CONTENT_NEEDS_TWO_PEOPLE: z.enum(['true', 'false']).optional(),
     // How many proxies sit in front of the server (the host's rewrite counts as one).
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   })
@@ -50,7 +53,10 @@ const schema = z
 export type Config = ReturnType<typeof readConfig>
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
-  const parsed = schema.safeParse(env)
+  // A setting left empty in .env counts as not set.
+  const parsed = schema.safeParse(
+    Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')),
+  )
   if (!parsed.success) {
     const lines = parsed.error.issues.map(issue => `- ${issue.path.join('.')}: ${issue.message}`)
     throw new Error(`The server's settings need fixing (see backend/.env.example):\n${lines.join('\n')}`)
@@ -66,6 +72,9 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     encryptionKey: Buffer.from(value.DATA_ENCRYPTION_KEY, 'base64'),
     breachedPasswordCheck: value.BREACHED_PASSWORD_CHECK
       ? value.BREACHED_PASSWORD_CHECK === 'true'
+      : production,
+    contentNeedsTwoPeople: value.CONTENT_NEEDS_TWO_PEOPLE
+      ? value.CONTENT_NEEDS_TWO_PEOPLE === 'true'
       : production,
   }
 }

@@ -11,7 +11,7 @@ import { API_BASE } from './accountsOpen'
 
 const TIMEOUT_MS = 15000
 // The first question of a visit. On a free plan the API sleeps when nobody uses it and takes
-// about a minute to wake (docs/deploy-render.md).
+// about a minute to wake.
 const FIRST_TIMEOUT_MS = 75000
 let csrfToken = ''
 const endedListeners = new Set()

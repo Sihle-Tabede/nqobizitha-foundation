@@ -1,6 +1,6 @@
 # The foundation's API
 
-The website's backend. It answers what `docs/api-contract.md` describes: accounts (sections 1 to 5), nominations with staff decisions (section 7) and the audit log (section 11). `docs/backend-security-plan.md` says why each control is there.
+The website's backend. It answers what `docs/api-contract.md` describes: accounts (sections 1 to 5), published content (section 6), nominations with staff decisions (section 7), and publishing, staff accounts and the audit log (section 11). `docs/backend-security-plan.md` says why each control is there.
 
 | Part | What we use |
 | --- | --- |
@@ -36,6 +36,11 @@ npm run staff:add -- --email person@example.org --name "Full Name" --roles admin
 # Roles, comma-separated: content_editor, awards_officer, independent_reviewer,
 # results_officer, approver, administrator, auditor
 
+# Someone who already has an account keeps it and gets the roles as well.
+
+# For an only administrator who has lost their phone and recovery codes.
+npm run staff:reset-two-step -- --email person@example.org
+
 # When nominations are open (times are UTC unless given, e.g. 2027-02-28T23:59:00+02:00).
 npm run nominations:window -- --opens 2027-01-10 --closes 2027-02-28T23:59:00+02:00
 npm run nominations:window -- --close
@@ -67,7 +72,7 @@ Each email has a plain-text and a simple HTML version (the link as a button; no 
 npm run check      # typecheck, tests, build, dependency audit (fails on high or worse)
 ```
 
-The tests (`test/`) start the API in memory with an empty PGlite database for each test and a clock they can move forward. They cover joining, confirming, signing in, the limits, sessions running out, two-step sign-in, recovery codes, password reset and change, closing an account, nominations, staff decisions, roles, the audit log being append-only and the email outbox.
+The tests (`test/`) start the API in memory with an empty PGlite database for each test and a clock they can move forward. They cover joining, confirming, signing in, the limits, sessions running out, two-step sign-in, recovery codes, password reset and change, closing an account, nominations, staff decisions, publishing, photos, staff accounts, roles, the audit log being append-only and the email outbox.
 
 `npm audit` lists four moderate advisories, all in `drizzle-kit`, which only runs while making migrations and never in the API. They don't fail the check.
 
@@ -77,15 +82,17 @@ Edit `src/db/schema.ts`, then `npm run db:generate` to write a migration into `d
 
 ## Going live
 
-`docs/deploy-render.md` has the steps for Render. On any host:
+`docs/deploy-netlify.md` has the steps for Netlify, which runs the API on demand (`src/netlify.ts`). On any host that runs it as a server:
 
 - `NODE_ENV=production`. The API refuses to start without `DATABASE_URL`, an `https://` `SITE_URL` and a real email transport. The cookie becomes `__Host-session`, `Secure`.
 - `npm ci --include=dev && npm run build`, then `npm start` (runs `dist/server.js`; keep `drizzle/` next to `dist/`). Jobs run with `node dist/cli.js <job>`.
 - Put it behind the website's own address at `/api/v1` and set `TRUST_PROXY` to the number of proxies in front of it, so limits per IP address see the real address.
 - Keep `DATA_ENCRYPTION_KEY` in the host's secret store. Losing it means every staff member sets up their app again.
-- Run one copy of the API: the email worker and the per-IP limits live in its memory. More copies need the worker moved out and a shared store for the limits.
+- Run one copy of the API: the email worker lives in it. The limits on signing in, emails and uploads are in the database (`src/limits.ts`); only the general limit is in memory.
 - Back up the database, and test restoring it (security plan, section 15).
 
-Once an hour the API deletes sessions and links that have run out, and emails older than 30 days (`src/cleanup.ts`).
+Once an hour the API deletes sessions and links that have run out, emails older than 30 days, and uploaded photos nothing has used for a week (`src/cleanup.ts`).
 
-Not built yet (the website still shows practice versions): publishing content, voting and payments, contact messages, staff management in the admin. The contract describes each.
+In production a change needs two people: whoever worked on a draft can't approve it (`CONTENT_NEEDS_TWO_PEOPLE`). So add at least two staff members, one of them an approver.
+
+Not built yet (the website still shows practice versions): voting and payments, contact messages. The contract describes each.

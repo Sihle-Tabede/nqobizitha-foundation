@@ -15,7 +15,7 @@ import {
 } from '../../../shared/accountRules.js'
 import { signedIn, type AppContext } from '../app.js'
 import { audit } from '../audit.js'
-import type { Db } from '../db/index.js'
+import type { Db } from '../db/postgres.js'
 import { accounts, emailTokens, sessions, signInFailures } from '../db/schema.js'
 import { emails, queueEmail, recentEmailsTo } from '../email.js'
 import { check, fail, invalid, readBody, text } from '../lib/errors.js'

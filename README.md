@@ -1,6 +1,6 @@
 # Nqobizitha Thabede Foundation — Accessible Community Website
 
-The website of the Nqobizitha Thabede Foundation in uPhongolo, KwaZulu-Natal, and the API behind it. Accounts and nominations work for real. **Voting, donations and the admin are still practice versions**: no money moves and no votes count.
+The website of the Nqobizitha Thabede Foundation in uPhongolo, KwaZulu-Natal, and the API behind it. Accounts, nominations and the admin work for real. **Voting and donations are still practice versions**: no money moves and no votes count.
 
 ## Project layout
 
@@ -16,8 +16,8 @@ nqobizitha-foundation/
 ├── docs/       the API contract, the security plan, the design system and audits
 ├── scripts/    dev.mjs, which starts both halves together
 ├── package.json  commands that run either half, or both, from here
-├── render.yaml   hosts both halves and the database on Render
-└── .node-version the Node.js version Render and CI use
+├── netlify.toml  hosts both halves on Netlify
+└── .node-version the Node.js version Netlify and CI use
 ```
 
 The website imports the shared files as `@shared/…` (set in `frontend/vite.config.js`); the API imports them by path. Paths such as `src/…`, `public/…` and `IMAGE_SOURCE_MANIFEST.json` in the sections below are inside `frontend/` unless they say `backend/`.
@@ -30,13 +30,13 @@ Community information about relief, youth opportunities, events, the Nqobizitha 
 
 ## Navigation and page structure (December 2026 revision)
 
-The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them are the low-data switch, **Sign in** (or **Account** once signed in, **Admin** for staff) and one button, **Get involved**, which is on every page. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
+The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them is one button, **Get involved**, which is on every page. A slim bar above them has **Ask for help**, the low-data switch and **Sign in** (or **Account** once signed in, **Admin** for staff); it scrolls away while the main links stay. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
 
 On phones and tablets the same links sit behind a **Menu** button at the top. The menu closes with Escape (focus goes back to the button) and closes when you choose a page. The quieter pages (Ask for help, Support a cause, Events, Photos, Why we do this, How we are run) are listed below the main links in the menu, and in the footer.
 
 The homepage, from top to bottom:
 
-1. A wide photo of Pongolapoort Dam near Pongola, with "One Bread Can Feed a Community." on a solid green panel: a line about who we are, **Get involved**, **See what we do**, and a link for families who need help. The photo is not ours (see "Photos that are not ours"), so the line under it names the place, the photographer and the licence. Low-data mode leaves the photo out.
+1. "One Bread Can Feed a Community." with a line about who we are, **Get involved**, **See what we do**, and a link for families who need help. Beside it (above it on phones), a slideshow of eight photos from the awards and the boxing tournament. They change every 7 seconds, can be paused, and each downloads only when its turn comes. Low-data mode leaves them out.
 2. **What we do**: families in crisis, young people, boxing and the community awards.
 3. The current campaign: the walk from Pongola to Durban for two families.
 4. **Three ways to help**: give your time, back a campaign, share what you have.
@@ -62,18 +62,37 @@ No route was removed. Old addresses (such as `/events`, and `/awards/eligibility
 - `/request-assistance`: no confidential intake form until secure infrastructure exists.
 - `/donate`: preview-only amounts with no payment processing or donor-data collection.
 
-## Admin preview
+## The admin
 
-`/admin` is where the foundation drafts changes to the website. It uses the same components and colours as the public site, and has these sections:
+Staff look after the website at `/admin`. They sign in with their own account, a password and a code from an authenticator app, and each role sees only its own sections.
 
-- **Overview:** every section in its group, how many drafts are saved, the dated events and awards dates coming up, and the latest lines of the activity log.
-- **The website:** Events, Campaigns, Our work, Photos, Why we do this, and About the foundation (name, about text, mission, vision, public email address and phone number, Facebook and Instagram pages, NPO and PBO numbers).
-- **The awards:** Award categories, Past winners, and Voting (rules and dates that lock, a change log where unlocking needs a reason, and an example live count).
-- **Keeping track:** the Activity log (opening the preview, every draft added, changed or removed, the voting rules, starting again, downloading, signing out) and Your data (download a copy of the drafts and the log, or start again from the website text).
+**The first administrator.** Stop the API (in development only one program can open the database), then:
 
-Drafts and the log stay in this browser's storage and never change the website, and every screen says so. Nothing asks for a password, because nothing could check it yet: **the preview is not protected, and the activity log is not an audit trail**, since anyone using the browser can change it.
+```bash
+cd backend
+npm run staff:add -- --email you@example.org --name "Your Name" --roles administrator,approver
+```
 
-**Opening it.** `npm run dev` switches it on through `.env.development`: sign in with a staff account (add one with `npm run staff:add` in `backend/`, see "The API" below). Each staff role sees only its own sections. A build with accounts closed still offers **Open the admin preview** on the sign-in page, with no password. A build (`npm run build`) leaves the admin's code out altogether and sends `/admin` to the homepage, unless `VITE_ENABLE_ADMIN_PREVIEW=true` is set when building. Its pages ask search engines not to list them, and `robots.txt` disallows `/admin`. **Never deploy a build with it switched on as a real admin portal.** See `docs/backend-security-plan.md` for what has to happen first.
+Open the link it prints to choose a password (it works for 24 hours). Then start the project again, sign in at `/sign-in`, add the key it shows to an authenticator app, and keep the recovery codes somewhere safe. After that, **Staff accounts** in the admin adds everyone else. Running the command for someone who already has an account adds the roles to it.
+
+**Publishing.** Someone saves a draft and sends it for approval; an approver checks it and publishes it, or sends it back with a reason. On the live site the approver has to be someone who didn't work on the draft, so **the live site needs at least two staff accounts**. While developing, one person can do both (`CONTENT_NEEDS_TWO_PEOPLE` in `backend/.env` changes this).
+
+| Section | What it does |
+| --- | --- |
+| Events, Campaigns, Our work, Photos, Why we do this, Past winners | Change what is there, add to it, take it down and put it back |
+| Hiking club | The date, time and place of the next hike |
+| About the foundation | Slogan, about text, mission, vision, public email address and phone number, NPO and PBO numbers |
+| Nominations | When nominations are open; reading them and deciding on each one |
+| Staff accounts | Adding people, their roles, switching accounts off, resetting a lost authenticator app |
+| Activity log | Who did what. It can't be changed or deleted |
+| Award categories | To read only: the nomination form is built on them |
+| Voting | **Still practice**: it stays in the browser and changes nothing |
+
+**How it reaches the website.** The text in `src/data/` is built into the website. What is published is kept in the database, and the pages lay it over the built-in text when they open (`src/lib/published.js`). If the API can't be reached, the built-in text shows. The name, the logo, the social media links and the homepage slideshow are still changed in the code.
+
+**Photos** are uploaded from the device. The admin makes each one smaller than 90 KB first, which also removes what the camera wrote in the file (such as where it was taken), and asks for a tick that everyone in it agreed.
+
+A build without the API (`VITE_API_BASE_URL` empty) has no admin, unless `VITE_ENABLE_ADMIN_PREVIEW=true` adds the old practice version, which has no password and keeps its drafts in the browser. Never deploy that one.
 
 ## Accounts
 
@@ -98,7 +117,7 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 - Movement only explains a change: after a click the new page rises into place (the first page shows at once), the phone menu drops down, pop-ups rise in, the next photo slides in from the side it was asked for, and a row just saved in the admin glows for a moment. Nothing moves on its own. When a device asks for reduced motion (`prefers-reduced-motion`), nothing moves at all, including the scroll to a section.
 - The photo viewer uses the native `<dialog>`: Escape closes it and focus goes back to the photo you opened. It has a visible close button, and **Previous**, **Next** and the left and right arrow keys move through an album.
 - The low-data switch in the header **hides photos so they are not downloaded** and remembers the choice in this browser. Browsers advertising `Save-Data` initialise the toggle automatically when no preference is stored.
-- Photos are local WebP files, lazy-loaded below the first screen. The homepage photo comes in three sizes for wide screens (13 to 79 KB) and three crops with less sky for phones and tablets (15 to 65 KB), so a phone never downloads the wide version. Cards use smaller 4:3 crops, and the first photo on a page starts downloading together with the page itself. The emblem is drawn in the page as a small SVG, so it costs no download. System fonts only, so nothing is downloaded from another site.
+- Photos are local WebP files, lazy-loaded below the first screen. Each homepage photo comes in two sizes (17 to 73 KB). Cards use smaller 4:3 crops, and the first photo on a page starts downloading together with the page itself. The emblem is drawn in the page as a small SVG, so it costs no download. System fonts only, so nothing is downloaded from another site.
 - Each page's code downloads only when it is needed: when someone opens the page, or points at or tabs to a link to it. A few seconds after the first page has loaded, the pages in the header download quietly too, except in low-data mode. If a click has to wait for a download, a thin bar along the top shows it was heard. If a download fails, the page says so and offers **Try again**, and the header and footer keep working.
 - On the nomination form, a box at the top says how many answers need fixing and links to each question.
 - Sizes have limits that are checked: `npm run check:budget` after a build (the main script under 112 KB compressed, each page's script under 15 KB, the styles under 10 KB), and `src/test/budget.test.js` for photos (90 KB on pages, 200 KB in the photo viewer). `docs/front-end-principles.md` lists the ten principles the site is built to, how each one is checked, and the measured load times.
@@ -110,7 +129,7 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 - Visitors are advised not to share identity documents, precise addresses, banking information or sensitive beneficiary stories publicly.
 - Source data is rendered with React's standard escaped text rendering, **not** injected as raw HTML.
 - External links use `rel="noopener noreferrer"` with `target="_blank"` where relevant.
-- Security headers (Content Security Policy, HSTS and others) are set in one place: `render.yaml`. Another host needs the same ones.
+- Security headers (Content Security Policy, HSTS and others) are set in one place: `netlify.toml`. Another host needs the same ones.
 - A build leaves out every photo that still waits for consent, not only its place in the gallery (`frontend/vite.config.js`).
 - The website must be served over HTTPS.
 - Dependencies are pinned to the existing lockfile versions instead of `latest`; update them intentionally after review.
@@ -145,7 +164,7 @@ This starts the API (`http://127.0.0.1:8787/api/v1`) and the website (`http://lo
 
 You can also work inside one folder: `cd frontend` or `cd backend`, then `npm run dev`, `npm test`, `npm run check`. In `frontend/`, `npm run check` covers formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit; `npm run preview` serves the build.
 
-**Deploying:** `render.yaml` sets up the website, the API and the database on Render. Follow `docs/deploy-render.md`.
+**Deploying:** `netlify.toml` sets up the website and the API on Netlify, with the database at Neon. Follow `docs/deploy-netlify.md`.
 
 ### The API
 
@@ -160,13 +179,17 @@ Content is stored in:
 - `src/data/stories.js` — editorial reflections, gallery items, partial awards-recipient entries and their references.
 - `src/data/content.js` — campaign goals, programme details, annual awards milestones and official social links.
 
+People can be recognised in the eight homepage photos. Everyone in them agreed (confirmed on 20 December 2026), and `IMAGE_SOURCE_MANIFEST.json` records it as `consent` for each one. Full-size originals stay in `photo-originals/`, which Git ignores.
+
+When the hiking club has a new date, change `hike` in `frontend/src/data/content.js`. Until then the website says the next hike is coming soon.
+
 Add photos **only when you have the right and consent to publish them**. Record every web image in `IMAGE_SOURCE_MANIFEST.json`, including crops (for example, a crop that leaves out faces) and which photo each came from. For each photo, collect source/photographer, rights, the date, event description, publish permission and additional guardian authorisation where children are identifiable. Ensure meaningful `photoAlt` text. Never silently represent illustrative imagery as documentary photography.
 
 Each photo in `suppliedGalleryItems` (in `src/data/stories.js`) says whether anyone can be recognised in it. A photo with `showsFaces: false` (people seen from behind, or a crop that leaves faces out) can go up now. Any other photo stays hidden until the foundation has asked everyone in it, and a parent or guardian for any child, and adds `consent: true` to it. A photo with no `showsFaces` at all is treated as one with faces. A crop names the photo it came from with `cropOf`, and steps aside once that photo can go up, so an album never shows the same moment twice. Only mark a photo `showsFaces: false` after checking every face in it, at full size.
 
 ### Photos that are not ours
 
-The homepage photo of Pongolapoort Dam is by Robert Cutts, shared on Wikimedia Commons under CC BY-SA 2.0. We resized it, cut a version with less sky for phones, and warmed the colours slightly; our changed copies are shared under the same licence. It shows the place, not our work, so the line under it names the place, the photographer and the licence. Keep that line for as long as the photo is used. Use photos from elsewhere only for places and things: never a photo of people that could be taken for people we help, and never in the gallery, which is for what the foundation has really done. Record each one in `IMAGE_SOURCE_MANIFEST.json` with its source, photographer, licence and what we changed.
+The photo of Pongolapoort Dam beside the hiking club is by Robert Cutts, shared on Wikimedia Commons under CC BY-SA 2.0. We resized it, cut a version with less sky for phones, and warmed the colours slightly; our changed copies are shared under the same licence. It shows the place, not our work, so the line under it names the place, the photographer and the licence. Keep that line for as long as the photo is used. Use photos from elsewhere only for places and things: never a photo of people that could be taken for people we help, and never in the gallery, which is for what the foundation has really done. Record each one in `IMAGE_SOURCE_MANIFEST.json` with its source, photographer, licence and what we changed.
 
 Past winners listed in this version are **press-caption references only** from the 2024 Zululand Observer article, not a full or officially verified archive. Confirm exact name spelling, category, year and consent before adding official profiles. Do not invent testimonials, donation totals, campaign outcomes, event dates or winner biographies.
 
@@ -187,7 +210,9 @@ Current news sources used for the editorials:
 
 ## Approved brand identity
 
-The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `branding/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name set as live text beside it in `src/components/Logo.jsx`.
+The header, footer, admin and favicons show the **modern logo**: four hands reaching for one loaf, the idea of the first logo drawn again in flat shapes (`src/components/Emblem.jsx` and `Wordmark.jsx`, put together in `Logo.jsx`). SVG and PNG copies for print and social media are in `branding/modern/`. The first artwork is kept in `branding/`.
+
+The footer credits **TABEXA Technologies**, who designed and developed the website. The original logo is `branding/tabexa-technologies-logo.jpg`; the copy the website shows is `frontend/public/images/tabexa-technologies.webp`.
 
 The favicons use the same shapes on a green tile: `public/favicon.svg`, `public/favicon.png` (48 px, for browsers without SVG icons) and `public/apple-touch-icon.png` (180 px, for phone home screens).
 

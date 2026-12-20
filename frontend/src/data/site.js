@@ -5,8 +5,8 @@ export const site = Object.freeze({
   location: 'Pongola (uPhongolo)',
   region: 'KwaZulu-Natal',
   locationDisplay: 'Pongola (uPhongolo), KwaZulu-Natal',
-  description:
-    'We are a community foundation in Pongola (uPhongolo), KwaZulu-Natal. We help families after a crisis, back young people through sport and skills, and thank the people who make a difference here.',
+  about:
+    'We are based in Pongola, KwaZulu-Natal. We help families through hard times, back young people, and thank people for the good they do.',
   contact: Object.freeze({
     phone: null,
     email: null,
@@ -26,3 +26,9 @@ export const site = Object.freeze({
 })
 
 export const { socialLinks } = site
+
+/** The company that built the website, credited in the footer. */
+export const developer = Object.freeze({
+  name: 'TABEXA Technologies',
+  logo: '/images/tabexa-technologies.webp',
+})

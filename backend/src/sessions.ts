@@ -6,7 +6,7 @@
 import { and, eq, ne } from 'drizzle-orm'
 import { isStaffRole } from '../../shared/roles.js'
 import type { Config } from './config.js'
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { accounts, sessions } from './db/schema.js'
 import { newToken, sha256 } from './lib/security.js'
 

@@ -1,48 +1,30 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import {
-  ActivityIcon,
   AddIcon,
-  AwardsIcon,
-  BackIcon,
   Badge,
   Button,
-  CampaignsIcon,
-  CategoriesIcon,
-  CloseIcon,
   DetailList,
   Dialog,
   DoneIcon,
   DownloadIcon,
   EditIcon,
   EmptyState,
-  EventsIcon,
   FactList,
   Field,
-  FoundationIcon,
-  HelperText,
   Icon,
-  InlineError,
   Input,
   Label,
   LinkList,
-  MenuIcon,
-  NoPhotoIcon,
-  OverviewIcon,
-  PhotosIcon,
-  ProgrammesIcon,
   RemoveIcon,
   Select,
-  SignOutIcon,
   StartAgainIcon,
   StatusBanner,
-  StoriesIcon,
-  Textarea,
   TextLink,
-  VotingIcon,
-  YourDataIcon,
 } from '../components/ui'
-import Logo from '../components/Logo'
+import AdminShell from './AdminShell'
+import EditorField, { Thumbnail } from './EditorField'
+import { menuFor, pathFor, sectionAt, sectionLabel, sections, when } from './sections'
 import {
   ADMIN_DATA_VERSION,
   ADMIN_STORAGE_KEY,
@@ -52,71 +34,16 @@ import {
   findProblems,
   getDisplayLabel,
   initialContent,
-  isSafeMediaUrl,
   modules,
   stageLabels,
 } from './adminData'
 import AdminElections from './AdminElections'
-import { site } from '../data/site'
 import { uiStrings } from '../content/ui-strings'
 import { useAuth } from '../context/Auth'
 import { readActivity, recordActivity } from '../lib/activityLog'
-import { formatDate, formatTime } from '../lib/format'
+import { formatDate } from '../lib/format'
 import { canOpenSection } from '../lib/roles'
 import { readStorage, writeStorage } from '../lib/storage'
-
-const moduleIcons = {
-  events: EventsIcon,
-  campaigns: CampaignsIcon,
-  programmes: ProgrammesIcon,
-  gallery: PhotosIcon,
-  reflections: StoriesIcon,
-  foundation: FoundationIcon,
-  categories: CategoriesIcon,
-  awards: AwardsIcon,
-}
-
-// Every section of the workspace: the lists in adminData.js, and four of its own.
-const sections = {
-  overview: { label: 'Overview', icon: OverviewIcon },
-  ...Object.fromEntries(
-    Object.entries(modules).map(([key, config]) => [
-      key,
-      { label: config.label, icon: moduleIcons[key], copy: config.description },
-    ]),
-  ),
-  elections: {
-    label: 'Voting',
-    icon: VotingIcon,
-    copy: 'Set the voting rules and dates, and see how the count is checked.',
-  },
-  activity: {
-    label: 'Activity log',
-    icon: ActivityIcon,
-    copy: 'Everything done in this workspace, newest first.',
-  },
-  settings: {
-    label: 'Your data',
-    icon: YourDataIcon,
-    copy: 'Download a copy of your drafts, or start again.',
-  },
-}
-
-// The menu, in groups. The overview shows the same groups.
-const menu = [
-  { keys: ['overview'] },
-  {
-    title: 'The website',
-    keys: ['events', 'campaigns', 'programmes', 'gallery', 'reflections', 'foundation'],
-  },
-  { title: 'The awards', keys: ['categories', 'awards', 'elections'] },
-  { title: 'Keeping track', keys: ['activity', 'settings'] },
-]
-
-const pathFor = key => (key === 'overview' ? '/admin' : `/admin/${key}`)
-const when = iso => `${formatDate(iso)}, ${formatTime(iso)}`
-// Sign-ins and sign-outs belong to no section.
-const sectionLabel = key => sections[key]?.label ?? 'Signing in and out'
 
 const beforeLaunch = [
   {
@@ -268,63 +195,6 @@ function Overview({ groups, content, activity }) {
   )
 }
 
-function EditorField({ field, value, error, onChange }) {
-  const id = `admin-field-${field.key}`
-  const hintId = field.hint ? `${id}-hint` : undefined
-  const errorId = error ? `${id}-error` : undefined
-  const shared = {
-    id,
-    invalid: Boolean(error),
-    required: field.required || undefined,
-    'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined,
-    onChange: event => onChange(event.target.value),
-  }
-
-  let control
-  if (field.type === 'textarea') {
-    control = (
-      <Textarea {...shared} value={value || ''} maxLength={field.maxLength || 1400} rows={4} />
-    )
-  } else if (field.type === 'select') {
-    control = (
-      <Select {...shared} value={value || field.options[0]}>
-        {field.options.map(option => (
-          <option key={option}>{option}</option>
-        ))}
-      </Select>
-    )
-  } else {
-    // Addresses are typed as text, so the form can say what is wrong with them in words.
-    const inputs = {
-      year: { type: 'number', inputMode: 'numeric', min: 1900, max: 2100 },
-      date: { type: 'date' },
-      email: { type: 'email' },
-      phone: { type: 'tel' },
-      photo: { type: 'text', inputMode: 'url', maxLength: 2048 },
-      link: { type: 'text', inputMode: 'url', maxLength: 2048 },
-    }
-    control = (
-      <Input
-        {...shared}
-        value={value || ''}
-        type="text"
-        maxLength={field.maxLength || 140}
-        autoComplete="off"
-        {...inputs[field.type]}
-      />
-    )
-  }
-
-  return (
-    <Field>
-      <Label htmlFor={id}>{field.label}</Label>
-      {field.hint && <HelperText id={hintId}>{field.hint}</HelperText>}
-      {control}
-      <InlineError id={errorId}>{error}</InlineError>
-    </Field>
-  )
-}
-
 function Editor({ moduleId, existing, onClose, onSave }) {
   const config = modules[moduleId]
   const [values, setValues] = useState(() => (existing ? { ...existing } : { ...config.empty }))
@@ -385,26 +255,6 @@ function Editor({ moduleId, existing, onClose, onSave }) {
         </div>
       </form>
     </Dialog>
-  )
-}
-
-function Thumbnail({ record }) {
-  const [broken, setBroken] = useState(false)
-  if (record.image && isSafeMediaUrl(record.image) && !broken) {
-    return (
-      <img
-        src={record.image}
-        alt=""
-        loading="lazy"
-        onError={() => setBroken(true)}
-        className="h-16 w-20 shrink-0 rounded-sm bg-surface-muted object-cover"
-      />
-    )
-  }
-  return (
-    <span className="grid h-16 w-20 shrink-0 place-items-center rounded-sm bg-surface-muted text-ink-muted">
-      <Icon icon={NoPhotoIcon} size="lg" />
-    </span>
   )
 }
 
@@ -744,62 +594,16 @@ function YourData({ content, activity, onDownload, onReset }) {
 
 export default function AdminWorkspace() {
   const location = useLocation()
-  const navigate = useNavigate()
-  const { user, signOut } = useAuth()
-  const requested = location.pathname.split('/')[2] || 'overview'
-  const section = sections[requested] ? requested : 'overview'
-  const current = sections[section]
+  const { user } = useAuth()
+  const section = sectionAt(location.pathname, { live: false })
   // Each staff role sees the sections it may open (src/lib/roles.js). The server checks again.
-  const groups = useMemo(
-    () =>
-      menu
-        .map(group => ({ ...group, keys: group.keys.filter(key => canOpenSection(user, key)) }))
-        .filter(group => group.keys.length),
-    [user],
-  )
+  const groups = useMemo(() => menuFor(user, { live: false }), [user])
   const allowed = canOpenSection(user, section)
   const { content, setContent, storageWarning } = useLocalWorkspace()
   const activity = useActivityLog()
-  const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
-  // The first section opened shows at once; after that each one rises into place.
-  const [firstSection] = useState(section)
-  const [moved, setMoved] = useState(false)
-  if (!moved && section !== firstSection) setMoved(true)
-  const menuButtonRef = useRef(null)
-  const menuRef = useRef(null)
-  const mainRef = useRef(null)
-  const previousSection = useRef(section)
 
-  useEffect(() => {
-    setMenuOpen(false)
-    setNotice('')
-    document.title = `${current.label} | Admin | ${site.name}`
-    window.scrollTo(0, 0)
-    // After choosing a section, start reading from the top of it.
-    if (previousSection.current !== section) mainRef.current?.focus({ preventScroll: true })
-    previousSection.current = section
-  }, [section, current.label])
-
-  function closeMenu() {
-    setMenuOpen(false)
-    // The rest of the page is inert while the menu is open, so wait a frame before focusing.
-    requestAnimationFrame(() => menuButtonRef.current?.focus())
-  }
-
-  useEffect(() => {
-    if (!menuOpen) return undefined
-    // The menu turns visible at once when it opens (see its classes), so focus can move into it.
-    const frame = requestAnimationFrame(() => menuRef.current?.querySelector('nav a')?.focus())
-    const onKeyDown = event => {
-      if (event.key === 'Escape') closeMenu()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      cancelAnimationFrame(frame)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [menuOpen])
+  useEffect(() => setNotice(''), [section])
 
   function saveRecord(moduleId, record) {
     setContent(previous => ({
@@ -825,11 +629,6 @@ export default function AdminWorkspace() {
     setContent(initialContent)
     activity.record({ text: 'Started again from the website text', section: 'settings' })
     setNotice('Back to the website text. Your drafts have been deleted from this browser.')
-  }
-
-  function signOutNow() {
-    signOut()
-    navigate('/sign-in', { replace: true })
   }
 
   let page
@@ -870,137 +669,13 @@ export default function AdminWorkspace() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-ink lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <a className="skip-link" href="#admin-main">
-        Skip to the workspace
-      </a>
-
-      {menuOpen && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="fade-in fixed inset-0 z-40 bg-primary-950/80 lg:hidden"
-          onClick={closeMenu}
-        />
-      )}
-
-      <aside
-        id="admin-menu"
-        ref={menuRef}
-        aria-label="Workspace"
-        className={`on-dark fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-primary-950 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 ${
-          menuOpen
-            ? 'visible translate-x-0 [transition:transform_250ms_ease,visibility_0s]'
-            : 'invisible -translate-x-full [transition:transform_250ms_ease,visibility_0s_linear_250ms]'
-        }`}
-      >
-        <div className="flex min-h-[4.5rem] shrink-0 items-center justify-between gap-3 border-b border-border-inverse px-5">
-          <Link to="/admin" className="flex items-center gap-3 rounded-sm" onClick={closeMenu}>
-            <Logo onDark subtitle="Foundation admin" />
-          </Link>
-          <button
-            type="button"
-            aria-label="Close the menu"
-            onClick={closeMenu}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-sm border border-border-inverse text-ink-inverse hover:bg-primary-900 lg:hidden"
-          >
-            <Icon icon={CloseIcon} size="lg" />
-          </button>
-        </div>
-
-        <nav aria-label="Workspace sections" className="grid gap-4 p-3">
-          {groups.map(group => (
-            <div key={group.keys[0]}>
-              {group.title && (
-                <p
-                  id={`admin-menu-${group.keys[0]}`}
-                  className="px-3 pb-1 text-sm font-bold text-ink-inverse-muted"
-                >
-                  {group.title}
-                </p>
-              )}
-              <ul
-                className="grid gap-1"
-                aria-labelledby={group.title ? `admin-menu-${group.keys[0]}` : undefined}
-              >
-                {group.keys.map(key => {
-                  const isCurrent = key === section
-                  return (
-                    <li key={key}>
-                      <Link
-                        to={pathFor(key)}
-                        onClick={() => setMenuOpen(false)}
-                        aria-current={isCurrent ? 'page' : undefined}
-                        className={`flex min-h-11 items-center gap-3 rounded-r-sm border-l-4 px-3 font-bold transition-colors duration-fast ${
-                          isCurrent
-                            ? 'border-accent bg-primary-900 text-ink-inverse'
-                            : 'border-transparent text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse'
-                        }`}
-                      >
-                        <Icon icon={sections[key].icon} size="lg" />
-                        {sections[key].label}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-
-        <div className="mt-auto grid gap-1 border-t border-border-inverse p-3">
-          <Link
-            to="/"
-            className="flex min-h-11 items-center gap-3 rounded-sm px-4 font-bold text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse"
-          >
-            <Icon icon={BackIcon} size="lg" />
-            Back to the website
-          </Link>
-          <button
-            type="button"
-            onClick={signOutNow}
-            className="flex min-h-11 items-center gap-3 rounded-sm px-4 text-left font-bold text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse sm:hidden"
-          >
-            <Icon icon={SignOutIcon} size="lg" />
-            Sign out
-          </button>
-        </div>
-      </aside>
-
-      <div inert={menuOpen || undefined} className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-[4.5rem] items-center gap-4 border-b border-border bg-surface px-5 lg:px-10">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="admin-menu"
-            onClick={() => setMenuOpen(true)}
-            className="btn btn-sm btn-secondary lg:hidden"
-          >
-            <Icon icon={MenuIcon} />
-            Menu
-          </button>
-          <h1 className="min-w-0 truncate text-2xl">{current.label}</h1>
-          <div className="ml-auto hidden items-center gap-4 sm:flex">
-            {user?.name && (
-              <span className="hidden text-sm text-ink-muted md:inline">
-                Signed in as {user.name}
-              </span>
-            )}
-            <Button variant="secondary" size="sm" onClick={signOutNow}>
-              <Icon icon={SignOutIcon} />
-              Sign out
-            </Button>
-          </div>
-        </header>
-
-        <main
-          id="admin-main"
-          ref={mainRef}
-          tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:py-10 lg:px-10"
-        >
+    <AdminShell
+      section={section}
+      groups={groups}
+      notice={notice}
+      onNoticeDone={() => setNotice('')}
+      banner={
+        <>
           <StatusBanner title="Local preview only" className="mb-8">
             Not secure. Data stays in this browser. Please don’t type anyone’s personal details
             here.
@@ -1010,23 +685,10 @@ export default function AdminWorkspace() {
               {storageWarning}
             </p>
           )}
-          <div role="status">
-            {notice && (
-              <StatusBanner
-                key={notice}
-                tone="success"
-                className="rise-in mb-8"
-                onDismiss={() => setNotice('')}
-              >
-                {notice}
-              </StatusBanner>
-            )}
-          </div>
-          <div key={section} className={moved ? 'page-enter' : undefined}>
-            {page}
-          </div>
-        </main>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {page}
+    </AdminShell>
   )
 }

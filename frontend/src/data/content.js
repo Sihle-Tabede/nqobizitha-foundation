@@ -18,23 +18,90 @@ export const awards2026 = {
   recognition: ['Award trophy', 'Recognition certificate', 'Cash prize / cheque where applicable'],
 }
 
+const heroPhoto = (name, width, height, rest) => ({
+  src: `/images/hero/${name}.webp`,
+  srcSet: `/images/hero/${name}-480.webp 480w, /images/hero/${name}.webp ${width}w`,
+  width,
+  height,
+  ...rest,
+})
+
 /*
- * The homepage photo is not one of ours. It shows the place, not our work, so
- * the caption says where it is and who took it, as its licence (CC BY-SA 2.0)
- * asks. Phones get a crop with less sky; wide screens get the whole view.
+ * The homepage slideshow, in the order it shows: 4:3 crops of photos from the awards and the
+ * boxing tournament. The first is what people see first, so it is the only one downloaded early.
+ * People can be recognised in these. On 20 December 2026 we were told that everyone in them
+ * agreed. Only add a photo once the same is true for it, and record it as `consent` in
+ * IMAGE_SOURCE_MANIFEST.json. If someone changes their mind, delete the entry here and its two
+ * files.
  */
-export const heroPhoto = {
-  src: '/images/places/pongolapoort-dam-narrow-960.webp',
-  srcSet:
-    '/images/places/pongolapoort-dam-narrow-640.webp 640w, /images/places/pongolapoort-dam-narrow-960.webp 960w, /images/places/pongolapoort-dam-narrow-1440.webp 1440w',
-  wideSrcSet:
-    '/images/places/pongolapoort-dam-800.webp 800w, /images/places/pongolapoort-dam-1280.webp 1280w, /images/places/pongolapoort-dam-1920.webp 1920w',
-  alt: 'Green bushveld in front of Pongolapoort Dam, with mountains on the far side of the water',
-  place: 'Pongolapoort Dam, near Pongola',
-  author: 'Robert Cutts',
-  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg',
-  licence: 'CC BY-SA 2.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+export const heroPhotos = [
+  heroPhoto('awards-winners', 636, 477, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Four award winners holding their certificates and prize cheques',
+  }),
+  heroPhoto('boxing-bout', 636, 477, {
+    title: 'Nqobizitha Boxing Tournament',
+    alt: 'Two boxers trading punches in the ring',
+  }),
+  heroPhoto('awards-group', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Six people smiling together at the awards, holding up a trophy and a framed certificate',
+  }),
+  heroPhoto('awards-handshake', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'A winner holding a certificate and prize cheque shakes hands with a presenter on the red carpet',
+    credit: 'SOKA SNAP',
+  }),
+  heroPhoto('boxing-guests', 715, 536, {
+    title: 'Nqobizitha Boxing Tournament',
+    alt: 'Three guests dressed up for the boxing tournament, in front of its banner',
+  }),
+  heroPhoto('awards-certificate', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Three women in evening wear holding up a framed certificate',
+    credit: 'khaCno',
+  }),
+  heroPhoto('medal', 636, 477, {
+    title: 'A medal, a certificate and a few words',
+    alt: 'A man wearing a medal holds his framed certificate and speaks to the room',
+  }),
+  heroPhoto('awards-winner', 694, 521, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'A winner on the red carpet holding a certificate and a prize cheque',
+    credit: 'SOKA SNAP',
+  }),
+]
+
+/*
+ * From the club's poster for its hike on 4 July 2026. When the next date is known, put it in
+ * `hike`: the website shows it as the next hike until the day has passed, then goes back to
+ * saying the next one is coming soon.
+ */
+export const hikingClub = {
+  title: 'Hiking club',
+  distance: 15,
+  minimumAge: 16,
+  yearlyFee: 100,
+  whatsapp: { number: '27769730537', label: '076 973 0537' },
+  hike: {
+    date: '2026-07-04',
+    time: '5:00 am',
+    place: 'Sivule area, Pongola',
+  },
+  bring: ['Your own food', 'Water', 'Any medication you need'],
+  photo: {
+    src: '/images/places/pongolapoort-dam-narrow-960.webp',
+    srcSet:
+      '/images/places/pongolapoort-dam-narrow-640.webp 640w, /images/places/pongolapoort-dam-narrow-960.webp 960w',
+    alt: 'Green bushveld in front of Pongolapoort Dam, with mountains on the far side of the water',
+    width: 960,
+    height: 600,
+    place: 'Pongolapoort Dam, near Pongola',
+    author: 'Robert Cutts',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg',
+    licence: 'CC BY-SA 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
 }
 
 /*

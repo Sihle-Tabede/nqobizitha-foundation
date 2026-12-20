@@ -1,8 +1,9 @@
 import { TextLink } from './ui'
-import { pastWinners } from '../data/stories'
 import { socialLinks } from '../data/site'
+import { usePastWinners } from '../lib/published'
 
 export default function PastWinners() {
+  const pastWinners = usePastWinners()
   return (
     <>
       <ul className="divide-y divide-border border-y border-border">
@@ -15,6 +16,11 @@ export default function PastWinners() {
             <p className="text-ink-muted">
               {winner.category}, {winner.year}
             </p>
+            {winner.sourceUrl && winner.sourceUrl !== socialLinks.recognitionArticle && (
+              <p className="basis-full">
+                <TextLink href={winner.sourceUrl}>Where {winner.name}’s award was shared</TextLink>
+              </p>
+            )}
           </li>
         ))}
       </ul>

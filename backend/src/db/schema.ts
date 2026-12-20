@@ -7,15 +7,18 @@ import {
   bigint,
   bigserial,
   boolean,
+  customType,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
+const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' })
 const time = (name: string) => timestamp(name, { withTimezone: true })
 
 export const accounts = pgTable('accounts', {
@@ -74,6 +77,13 @@ export const signInFailures = pgTable('sign_in_failures', {
   email: text('email').primaryKey(),
   count: integer('count').notNull(),
   firstAt: time('first_at').notNull(),
+})
+
+// How often an address used a route with a limit of its own (src/limits.ts).
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  resetsAt: time('resets_at').notNull(),
 })
 
 // Append-only: the API never changes or deletes a row.
@@ -143,4 +153,38 @@ export const settings = pgTable('settings', {
   key: text('key').primaryKey(),
   value: jsonb('value').notNull(),
   updatedAt: time('updated_at').notNull().defaultNow(),
+})
+
+// What staff change on the website (docs/api-contract.md, section 11). The website has its own
+// text built in: a row here changes one part of it (the same `id`), adds to it, or hides it.
+export const content = pgTable(
+  'content',
+  {
+    module: text('module').notNull(),
+    id: text('id').notNull(),
+    draft: jsonb('draft').$type<Record<string, string>>(),
+    // draft or submitted, while there is a draft.
+    draftStatus: text('draft_status'),
+    // Everyone who worked on the draft: none of them can approve it.
+    draftedBy: text('drafted_by').array().notNull().default(sql`'{}'`),
+    // Why an approver sent the draft back.
+    note: text('note'),
+    published: jsonb('published').$type<Record<string, string>>(),
+    publishedAt: time('published_at'),
+    // Taken off the website.
+    hidden: boolean('hidden').notNull().default(false),
+    version: integer('version').notNull().default(1),
+    createdAt: time('created_at').notNull(),
+    updatedAt: time('updated_at').notNull(),
+  },
+  table => [primaryKey({ columns: [table.module, table.id] })],
+)
+
+// Photos staff upload: made small in their browser first, so they fit in the database.
+export const media = pgTable('media', {
+  id: text('id').primaryKey(),
+  type: text('type').notNull(),
+  data: bytes('data').notNull(),
+  uploadedBy: text('uploaded_by'),
+  createdAt: time('created_at').notNull(),
 })

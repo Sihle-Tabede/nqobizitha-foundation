@@ -1,6 +1,6 @@
 # API contract
 
-Status: **draft, 16 December 2026.** The API in `backend/` (Node.js, Fastify, PostgreSQL) answers sections 1 to 5 (accounts), section 7 (nominations, including staff decisions) and the audit log in section 11. Its tests are in `backend/test/`, and the website's account tests (`src/test/accounts.test.jsx`) run against it too.
+Status: **draft, 16 December 2026.** The API in `backend/` (Node.js, Fastify, PostgreSQL) answers sections 1 to 5 (accounts), section 6 (published content), section 7 (nominations, including staff decisions) and section 11 (publishing, staff accounts and the audit log, but not elections). Its tests are in `backend/test/`, and the website's account tests (`src/test/accounts.test.jsx`) run against it too.
 
 The website calls sections 1 to 5 and 7. Sections 6 and 8 to 11 (apart from the audit log) describe what it will need next; it still shows practice versions of those screens.
 
@@ -10,7 +10,7 @@ Read this with `docs/backend-security-plan.md`, which says *why* each control ex
 
 ### Where the API lives
 
-- Base address: `/api/v1` on the website's own domain, for example `https://<site>/api/v1/session`. The host forwards `/api/v1/*` to the backend (on Render, a rewrite in `render.yaml`).
+- Base address: `/api/v1` on the website's own domain, for example `https://<site>/api/v1/session`. The host forwards `/api/v1/*` to the backend (on Netlify, the function in `backend/netlify/api.mjs`).
 - `GET /api/v1/health` answers `200 { "status": "ok" }` while the server is up, for the host's health check. No session, no cookie, no limit.
 - Keeping it on the same domain means the sign-in cookie is first-party, `SameSite=Lax` works, no CORS rules are needed, and the website's Content Security Policy (`connect-src 'self'`) already allows it. If the API must live on another domain, `connect-src`, CORS (with credentials, one exact origin) and the cookie settings all have to change together.
 - The website finds the API through `VITE_API_BASE_URL` (see `src/lib/accountsOpen.js`). While it is empty, the website says accounts aren't open yet and never calls the API.
@@ -120,7 +120,7 @@ Every account is a `member`. Staff accounts also hold one or more staff roles, w
 | Independent reviewer   | `independent_reviewer` | Read the vote and payment records; raise questions                |
 | Results officer        | `results_officer`      | Prepare results                                                   |
 | Approver               | `approver`             | Approve and publish what someone else drafted                     |
-| Administrator          | `administrator`        | Staff accounts and roles; technical settings                      |
+| Administrator          | `administrator`        | Staff accounts and roles; nomination dates; drafts, not approval  |
 | Auditor                | `auditor`              | Read the audit log                                                |
 
 Staff roles need two-step sign-in (section 4). Nobody approves their own work: the server checks the approver isn't the person who drafted or prepared it. The website hides what a role can't use (`src/lib/roles.js`), but the server must check every request.
@@ -237,20 +237,12 @@ In development (`EMAIL_TRANSPORT=console`) the API prints them in its terminal i
 
 ## 6. Public content
 
-The website's text, events and photos are in `src/data/` today. Once the admin publishes through the API, the website reads published records from here. Each list matches a module in `src/admin/adminData.js`, field for field.
+The website's text, events and photos are built in (`src/data/`). What staff publish is laid over it, so the website still works when the API can't be reached. The fields of each section are in `shared/contentRules.js`, which the API and the admin both use.
 
-| Endpoint                      | Returns                                                             |
-| ----------------------------- | ------------------------------------------------------------------- |
-| `GET /content/foundation`     | Name, about text, mission, vision, public contacts, NPO/PBO numbers |
-| `GET /content/events`         | Published events                                                    |
-| `GET /content/campaigns`      | Published campaigns                                                 |
-| `GET /content/programmes`     | Published programmes ("Our work")                                   |
-| `GET /content/gallery`        | Published photos with `consent: true` and approved alt text only    |
-| `GET /content/reflections`    | Published "Why we do this" pieces                                   |
-| `GET /content/award-categories?year=2026` | Approved categories                                      |
-| `GET /content/past-winners`   | Verified past winners                                               |
+- `GET /content`: anyone, no session. `200 { "modules": { "events": { "items": [ { "id", "title", … } ], "hidden": [ "id" ] }, … } }`. Only sections with something published or taken down are there. An item with a built-in item's `id` replaces its text; any other is added; `hidden` ones are left out. Fields for staff only (notes on past winners) are never sent. `Cache-Control: no-store`, so a change shows at once.
+- `GET /media/{id}`: an uploaded photo (`image/webp` or `image/jpeg`), which never changes: `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`.
 
-Anyone may read these. Answer with `Cache-Control: public, max-age=300` and an `ETag`. Text is plain text: the website shows it as text, never as HTML. Links must be `https:`, `mailto:`, `tel:` or a path on the site.
+Text is plain text: the website shows it as text, never as HTML. Links must be `https:`.
 
 ## 7. Nominations
 
@@ -341,26 +333,29 @@ When it is approved: `POST /assistance-requests`, the fewest fields possible, st
 
 ## 11. The admin
 
-Staff only, each endpoint for the roles in section 2.5. The workspace in `src/admin/` keeps drafts in the browser today; these endpoints replace that.
+Staff only, each endpoint for the roles below.
 
 ### Drafts and publishing
 
-For each module in section 6 (`events`, `campaigns`, `programmes`, `gallery`, `reflections`, `foundation`, `award-categories`, `past-winners`):
+The sections are `events`, `hiking`, `campaigns`, `programmes`, `gallery`, `reflections`, `foundation` (content editor, approver, administrator) and `awards`, the past winners (awards officer, approver, administrator). The award categories aren't here: the nomination rules are built on them.
 
-| Endpoint                                      | Who                        | Does                                          |
-| --------------------------------------------- | -------------------------- | --------------------------------------------- |
-| `GET /admin/{module}`                         | Roles for the module       | Drafts and published records                  |
-| `POST /admin/{module}`                        | Content editor or awards officer | A new draft                            |
-| `PATCH /admin/{module}/{id}`                  | The same                   | Change a draft; send `version`, else `409`    |
-| `DELETE /admin/{module}/{id}`                 | The same                   | Delete a draft that was never published       |
-| `POST /admin/{module}/{id}/submit`            | The same                   | Ask for approval                              |
-| `POST /admin/{module}/{id}/approve`           | Approver, not the drafter  | Approve and publish                           |
-| `POST /admin/{module}/{id}/send-back`         | Approver                   | Back to draft, with a reason                  |
-| `POST /admin/{module}/{id}/withdraw`          | Approver                   | Take a published record down, with a reason   |
+| Endpoint | Who | Does |
+| --- | --- | --- |
+| `GET /admin/content` | Anyone with a section | Every record in their sections: `{ "needsTwoPeople", "records": [ { "module", "id", "draft", "draftStatus", "note", "published", "hidden", "version", "updatedAt", "needsSomeoneElse" } ] }` |
+| `POST /admin/content/{module}` `{ "data", "id"? }` | The section's roles | A new draft. `id` names a built-in item to change |
+| `PATCH /admin/content/{module}/{id}` `{ "version", "data" }` | The section's roles | Change the draft, or start one |
+| `DELETE /admin/content/{module}/{id}` | The section's roles | Delete the draft; the website stays as it is |
+| `POST …/submit` `{ "version" }` | The section's roles | Ask for approval |
+| `POST …/approve` `{ "version" }` | Approver | Publish. `403 needs_someone_else` for anyone who worked on the draft |
+| `POST …/send-back` `{ "version", "reason" }` | Approver | Back to draft, with a reason |
+| `POST …/withdraw` `{ "reason", "title"? }` | Approver | Take it off the website, built-in items too |
+| `POST …/restore` `{ "version" }` | Approver | Put it back |
+| `POST /admin/media` `{ "data", "consent": true }` | Website roles | Upload a photo: base64 WebP or JPEG up to 200 KB, with no camera details in it. `201 { "url" }` |
+| `POST /admin/nominations/window` `{ "opensAt", "closesAt" }` | Approver, administrator | When nominations are open; both `null` closes them |
 
-Every record carries `id`, `version`, `stage` (`draft`, `in_review`, `published`, `withdrawn`), `updatedAt`, `updatedBy`. Photos are uploaded through a short-lived upload link, checked for type and malware, and need a consent record before they can be approved.
+A `version` that isn't the newest gets `409 conflict`. `CONTENT_NEEDS_TWO_PEOPLE=false` lets one person write and publish (the default in development only). Every step goes in the audit log.
 
-### Voting setup
+### Elections (not built)
 
 `GET /admin/elections/{id}`, `PATCH` (dates and price while unlocked), `POST …/lock`, `POST …/unlock` with a reason that is published. Results: `POST …/results/prepare` (results officer), `POST …/results/approve` (approver, not the preparer).
 
@@ -369,9 +364,9 @@ Every record carries `id`, `version`, `stage` (`draft`, `in_review`, `published`
 Administrator only:
 
 - `GET /admin/staff`.
-- `POST /admin/staff` `{ "name", "email", "roles": [...] }`: makes the account and emails a link to choose a password. Two-step sign-in is set up at first sign-in.
+- `POST /admin/staff` `{ "name", "email", "roles": [...] }`: makes the account and emails a link to choose a password. Two-step sign-in is set up at first sign-in. Someone who already has a confirmed account keeps it and gets the roles as well; `409 account_not_ready` if theirs isn’t confirmed or is switched off.
 - `PATCH /admin/staff/{id}` `{ "roles": [...] }`: ends the person's sessions so the new roles apply.
-- `POST /admin/staff/{id}/reset-two-step`, `POST /admin/staff/{id}/deactivate`.
+- `POST /admin/staff/{id}/reset-two-step`, `…/deactivate`, `…/activate`, and `…/send-link` for someone who hasn’t chosen a password yet.
 
 An administrator can't change their own roles.
 

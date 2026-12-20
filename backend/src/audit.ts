@@ -2,7 +2,7 @@
  * The audit log (security plan, section 13): who did what, when. No passwords, tokens or codes,
  * ever. Rows can only be added (the database refuses changes and deletions).
  */
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { auditLog } from './db/schema.js'
 
 export type AuditEntry = {

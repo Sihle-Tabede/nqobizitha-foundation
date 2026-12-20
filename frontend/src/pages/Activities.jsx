@@ -1,4 +1,5 @@
 import ActivityCard from '../components/ActivityCard'
+import HikingClub from '../components/HikingClub'
 import {
   ButtonLink,
   CallToAction,
@@ -8,14 +9,16 @@ import {
   TextLink,
   Timeline,
 } from '../components/ui'
-import { activities, awards2026 } from '../data/content'
+import { awards2026 } from '../data/content'
 import { socialLinks } from '../data/site'
+import { useEvents } from '../lib/published'
 
 export default function Activities() {
+  const activities = useEvents()
   return (
     <>
       <PageHeader
-        title="Boxing, awards and long walks"
+        title="Boxing, awards, hikes and long walks"
         intro="These are the days when people come out to cheer, to walk, and to say thank you."
         breadcrumbs={[{ label: 'Our work', to: '/programmes' }, { label: 'Events' }]}
       />
@@ -32,6 +35,8 @@ export default function Activities() {
           ))}
         </div>
       </Section>
+
+      <HikingClub />
 
       <Section
         tone="tint"

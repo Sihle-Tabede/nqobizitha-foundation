@@ -6,12 +6,15 @@ import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyError, type FastifyRequest } from 'fastify'
 import type { Config } from './config.js'
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { ApiFailure, fail } from './lib/errors.js'
 import { sameText } from './lib/security.js'
+import { limitStore } from './limits.js'
 import { accountRoutes } from './routes/accounts.js'
 import { adminRoutes } from './routes/admin.js'
+import { contentRoutes, publicContentRoutes } from './routes/content.js'
 import { nominationRoutes } from './routes/nominations.js'
+import { staffRoutes } from './routes/staff.js'
 import { clearSessionCookie, findSession, setSessionCookie, timeLeft, type Found } from './sessions.js'
 
 declare module 'fastify' {
@@ -61,6 +64,7 @@ export async function buildApp({
   if (rateLimits) await app.register(rateLimit, {
     max: 300,
     timeWindow: 5 * 60_000,
+    store: limitStore(db, now),
     errorResponseBuilder: (_request, details) =>
       fail(429, 'rate_limited', { retryAfterSeconds: Math.ceil(details.ttl / 1000) }),
   })
@@ -69,7 +73,8 @@ export async function buildApp({
   app.decorateRequest('sessionTimeLeft', 0)
 
   app.addHook('onSend', async (_request, reply, payload) => {
-    reply.header('Cache-Control', 'no-store')
+    // Uploaded photos say for themselves how long to keep them.
+    if (!reply.hasHeader('Cache-Control')) reply.header('Cache-Control', 'no-store')
     return payload
   })
 
@@ -98,6 +103,8 @@ export async function buildApp({
   // For the host: is the server up? No session, no database and no limit.
   app.get(`${API_PREFIX}/health`, { config: { rateLimit: false }, logLevel: 'warn' }, async () => ({ status: 'ok' }))
 
+  publicContentRoutes(app, context, API_PREFIX)
+
   await app.register(
     async api => {
       // Who is asking: the session behind the cookie.
@@ -124,6 +131,8 @@ export async function buildApp({
       await accountRoutes(api, context)
       await nominationRoutes(api, context)
       await adminRoutes(api, context)
+      await contentRoutes(api, context)
+      await staffRoutes(api, context)
     },
     { prefix: API_PREFIX },
   )

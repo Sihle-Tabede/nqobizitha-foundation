@@ -11,11 +11,12 @@ export const API = '/api/v1'
 export const START = new Date('2026-12-16T09:00:00.000Z')
 
 /** A fresh API with an empty database in memory and a clock the test moves. */
-export async function startApi() {
+export async function startApi(settings: Record<string, string> = {}) {
   const config = readConfig({
     NODE_ENV: 'test',
     DATA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
     BREACHED_PASSWORD_CHECK: 'false',
+    ...settings,
   })
   const { db, close } = await openDatabase({ pgliteDir: 'memory' })
   let at = START.getTime()
@@ -74,6 +75,7 @@ export function browser(app: Awaited<ReturnType<typeof buildApp>>) {
     get: (path: string) => call('GET', path),
     post: (path: string, body?: unknown, headers?: Record<string, string>) => call('POST', path, body, headers),
     patch: (path: string, body?: unknown) => call('PATCH', path, body),
+    delete: (path: string) => call('DELETE', path),
     jar,
     forgetToken: () => {
       csrfToken = ''
@@ -127,4 +129,12 @@ export async function signIn(api: Awaited<ReturnType<typeof startApi>>, email: s
   await person.get('/session')
   const answer = await person.post('/auth/sign-in', { email, password })
   return { person, answer }
+}
+
+/** A staff member signed in through the code step. */
+export async function signInStaff(api: Awaited<ReturnType<typeof startApi>>, email: string, roles: string[]) {
+  const account = await addAccount(api.db, { email, roles: ['member', ...roles], name: email.split('@')[0] })
+  const { person, answer } = await signIn(api, account.email, account.password)
+  await person.post('/auth/mfa/setup/confirm', { code: appCode(answer.body.setup.secret, api.clock.now()) })
+  return { ...account, person }
 }

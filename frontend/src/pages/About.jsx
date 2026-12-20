@@ -8,7 +8,8 @@ import {
   SectionHeading,
   TextLink,
 } from '../components/ui'
-import { socialLinks } from '../data/site'
+import { site, socialLinks } from '../data/site'
+import { useFoundation } from '../lib/published'
 
 const values = [
   {
@@ -26,11 +27,16 @@ const values = [
 ]
 
 export default function About() {
+  const { description, mission, vision } = useFoundation()
+  const purpose = [
+    { title: 'Our mission', copy: mission },
+    { title: 'Our vision', copy: vision },
+  ].filter(item => item.copy)
   return (
     <>
       <PageHeader
         title="A local foundation, for the people of uPhongolo"
-        intro="We are based in Pongola, KwaZulu-Natal. We help families through hard times, back young people, and thank people for the good they do."
+        intro={description || site.about}
         breadcrumbs={[{ label: 'About' }]}
       />
 
@@ -70,6 +76,20 @@ export default function About() {
           </figcaption>
         </figure>
       </Section>
+
+      {purpose.length > 0 && (
+        <Section
+          aria-label="Our mission and vision"
+          containerClassName="grid gap-10 md:grid-cols-2 lg:gap-14"
+        >
+          {purpose.map(item => (
+            <div key={item.title} className="border-t-2 border-primary-700 pt-5">
+              <h2 className="text-2xl">{item.title}</h2>
+              <p className="mt-3 whitespace-pre-line text-lg">{item.copy}</p>
+            </div>
+          ))}
+        </Section>
+      )}
 
       <Section tone="tint" aria-labelledby="about-values-title">
         <SectionHeading id="about-values-title" title="What matters to us" />

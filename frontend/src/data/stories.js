@@ -76,6 +76,15 @@ export const photoAlbums = [
     to: '/awards',
     label: 'See the awards',
   }),
+  // Filled by photos added in the admin: hikes and everything else.
+  {
+    id: 'more',
+    category: 'Activities',
+    label: 'More',
+    title: 'More from our events',
+    description: 'Hikes and other days out with the community.',
+    link: { to: '/activities', label: 'See our events' },
+  },
 ]
 
 /**

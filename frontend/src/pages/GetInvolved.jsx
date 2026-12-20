@@ -29,7 +29,7 @@ const ways = [
   },
   {
     title: 'Come out and take part',
-    copy: 'Join us for sport, boxing, a charity walk or another community event.',
+    copy: 'Join us for boxing, a charity walk, the hiking club or another community event.',
     link: { to: '/activities', label: 'See our events' },
   },
   {

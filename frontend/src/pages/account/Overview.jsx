@@ -11,9 +11,10 @@ import {
   SectionHeading,
   SecurityIcon,
   StatusBanner,
+  Loading,
 } from '../../components/ui'
 import { useAuth } from '../../context/Auth'
-import { ADMIN_PREVIEW_ENABLED } from '../../lib/adminPreview'
+import { HAS_ADMIN } from '../../lib/adminPreview'
 import { isStaff, staffRoleNames } from '../../lib/roles'
 import { thingsToTry } from './takePart'
 import { nominationStatus, useMyNominations } from './useMyNominations'
@@ -56,10 +57,10 @@ export default function Overview() {
       {roles.length > 0 && (
         <StatusBanner tone="info" title="You look after the website">
           Your account is a staff account: {roles.join(', ')}.{' '}
-          {ADMIN_PREVIEW_ENABLED
+          {HAS_ADMIN
             ? 'Go to the admin to keep the website up to date.'
             : 'The admin isn’t part of this website yet.'}
-          {ADMIN_PREVIEW_ENABLED && (
+          {HAS_ADMIN && (
             <span className="mt-3 block">
               <ButtonLink to="/admin" size="sm">
                 Go to the admin
@@ -77,7 +78,7 @@ export default function Overview() {
           to="/account/nominations"
           linkLabel="See your nominations"
         >
-          {nominations.state === 'loading' && <p role="status">Loading…</p>}
+          {nominations.state === 'loading' && <Loading>Loading…</Loading>}
           {nominations.state === 'failed' && <p>We couldn’t load them just now.</p>}
           {nominations.state === 'ready' && !latest && <p>You haven’t sent a nomination yet.</p>}
           {nominations.state === 'ready' && latest && (

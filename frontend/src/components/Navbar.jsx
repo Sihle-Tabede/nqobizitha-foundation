@@ -1,12 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo'
-import { AccountIcon, ButtonLink, Checkbox, CloseIcon, Icon, LowDataIcon, MenuIcon } from './ui'
+import {
+  AccountIcon,
+  ButtonLink,
+  Checkbox,
+  CloseIcon,
+  GoIcon,
+  HelpIcon,
+  Icon,
+  LowDataIcon,
+  MenuIcon,
+  PlaceIcon,
+} from './ui'
 import { usePreferences } from '../context/Preferences'
 import { useAuth } from '../context/Auth'
 import { mainLinks, moreLinks } from '../data/navigation'
-import { ADMIN_PREVIEW_ENABLED } from '../lib/adminPreview'
+import { site } from '../data/site'
+import { HAS_ADMIN } from '../lib/adminPreview'
 import { isStaff } from '../lib/roles'
+
+const barItem =
+  'inline-flex min-h-11 items-center gap-2 px-3 font-bold transition-colors duration-fast'
+const barItemQuiet = `${barItem} text-ink-inverse-muted hover:bg-primary-900 hover:text-ink-inverse`
 
 function currentState(link, pathname) {
   if (link.to === pathname) return 'page'
@@ -23,7 +39,7 @@ export default function Navbar() {
   // Staff go to the admin when this build has it. Everyone else signed in goes to their account.
   const account = !user
     ? { to: '/sign-in', label: 'Sign in' }
-    : ADMIN_PREVIEW_ENABLED && isStaff(user)
+    : HAS_ADMIN && isStaff(user)
       ? { to: '/admin', label: 'Admin' }
       : { to: '/account', label: 'Account' }
 
@@ -41,85 +57,86 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface">
+    <header className="site-header">
       <span className="sr-only" role="status" aria-live="polite">
         {storageWarning}
       </span>
 
-      <div className="container-shell flex h-[4.5rem] items-center gap-4">
-        <Link to="/" className="rounded-sm">
-          <Logo />
-          <span className="sr-only">, home</span>
-        </Link>
+      {/* The quieter things, on wide screens only. Phones have them in the menu. */}
+      <div className="site-header-bar on-dark hidden bg-primary-950 text-sm lg:block">
+        <div className="container-shell flex h-11 items-center justify-between">
+          <p className="inline-flex items-center gap-2 text-ink-inverse-muted">
+            <Icon icon={PlaceIcon} className="text-accent" />
+            {site.locationDisplay}
+          </p>
+          <div className="-mr-3 flex items-center">
+            <Link to="/request-assistance" className={barItemQuiet}>
+              <Icon icon={HelpIcon} />
+              Ask for help
+            </Link>
+            <button
+              type="button"
+              aria-pressed={lowData}
+              onClick={() => setLowData(!lowData)}
+              title="Low-data mode hides photos to save your data"
+              className={lowData ? `${barItem} bg-accent text-primary-950` : barItemQuiet}
+            >
+              <Icon icon={LowDataIcon} />
+              Low data
+            </button>
+            <Link to={account.to} className={barItemQuiet}>
+              <Icon icon={AccountIcon} />
+              {account.label}
+            </Link>
+          </div>
+        </div>
+      </div>
 
-        <nav aria-label="Main" className="ml-auto hidden h-full lg:block">
-          <ul className="flex h-full items-stretch">
-            {mainLinks.map(link => {
-              const current = currentState(link, pathname)
-              return (
+      <div className="border-b border-border bg-surface">
+        <div className="container-shell flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
+          <Link to="/" className="shrink-0 rounded-sm">
+            <Logo />
+            <span className="sr-only">, home</span>
+          </Link>
+
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center">
+              {mainLinks.map(link => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    aria-current={current}
-                    className={`flex h-full items-center border-b-4 border-t-4 border-t-transparent px-2.5 font-bold transition-colors duration-fast hover:text-accent-700 xl:px-3.5 ${
-                      current
-                        ? 'border-b-accent-600 text-primary-700'
-                        : 'border-b-transparent text-ink'
-                    }`}
+                    aria-current={currentState(link, pathname)}
+                    className="nav-link rounded-sm"
                   >
                     {link.label}
                   </Link>
                 </li>
-              )
-            })}
-          </ul>
-        </nav>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="hidden items-center gap-1 lg:flex">
-          <button
-            type="button"
-            aria-pressed={lowData}
-            onClick={() => setLowData(!lowData)}
-            title="Low-data mode hides photos to save your data"
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2.5 text-sm font-bold transition-colors duration-fast ${
-              lowData
-                ? 'bg-primary-700 text-ink-inverse hover:bg-primary-950'
-                : 'text-ink-muted hover:bg-primary-50 hover:text-ink'
-            }`}
-          >
-            <Icon icon={LowDataIcon} />
-            <span className="sr-only xl:not-sr-only">Low data</span>
-          </button>
-          <Link
-            to={account.to}
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2.5 text-sm font-bold text-ink-muted hover:bg-primary-50 hover:text-ink"
-          >
-            {/* Shown only on wide screens: below 1280 px the row has no room for it. */}
-            <Icon icon={AccountIcon} className="hidden xl:block" />
-            {account.label}
-          </Link>
-          <ButtonLink to="/get-involved" size="sm" className="ml-2">
+          <ButtonLink to="/get-involved" size="sm" className="hidden shrink-0 lg:inline-flex">
             Get involved
           </ButtonLink>
-        </div>
 
-        <button
-          ref={menuButton}
-          type="button"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpen(value => !value)}
-          className="btn btn-sm btn-secondary ml-auto lg:hidden"
-        >
-          <Icon icon={open ? CloseIcon : MenuIcon} />
-          {open ? 'Close' : 'Menu'}
-        </button>
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen(value => !value)}
+            className="btn btn-sm btn-secondary shrink-0 lg:hidden"
+          >
+            <Icon icon={open ? CloseIcon : MenuIcon} />
+            {open ? 'Close' : 'Menu'}
+          </button>
+        </div>
       </div>
 
       <div
         id="site-menu"
         hidden={!open}
-        className="drop-in max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-surface pb-8 shadow-soft lg:hidden"
+        className="drop-in max-h-[calc(100dvh-4.5rem)] overflow-y-auto bg-surface pb-8 shadow-soft lg:hidden"
       >
         <nav aria-label="Menu" className="container-shell">
           <ul className="divide-y divide-border">
@@ -131,13 +148,15 @@ export default function Navbar() {
                     to={link.to}
                     onClick={() => setOpen(false)}
                     aria-current={current}
-                    className={`flex min-h-[3.25rem] items-center text-lg font-bold ${
-                      current
-                        ? 'text-accent-700 underline decoration-2 underline-offset-8'
-                        : 'text-ink'
+                    className={`flex min-h-14 items-center justify-between gap-4 font-display text-2xl font-bold ${
+                      current ? 'text-accent-700' : 'text-ink'
                     }`}
                   >
                     {link.label}
+                    <Icon
+                      icon={GoIcon}
+                      className={current ? 'text-accent-700' : 'text-ink-muted'}
+                    />
                   </Link>
                 </li>
               )

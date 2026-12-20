@@ -5,7 +5,7 @@
  */
 import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import type { Config } from './config.js'
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { emailOutbox } from './db/schema.js'
 
 export type Email = { to: string; subject: string; text: string; link?: { label: string; path: string } }
@@ -39,6 +39,11 @@ const messages = {
     subject: 'You’ve been added to the Nqobizitha admin',
     text: `Hello ${name}. You now have a staff account for the Nqobizitha Foundation website. Open this link within 24 hours to choose your password. The first time you sign in, we’ll ask you to set up an authenticator app.`,
     link: { label: 'Choose my password', path },
+  }),
+  staffAdded: (name: string): Omit<Email, 'to'> => ({
+    subject: 'You’ve been added to the Nqobizitha admin',
+    text: `Hello ${name}. Your account can now help look after the Nqobizitha Foundation website. Sign in again with the same password. If you haven’t set up an authenticator app yet, we’ll ask you to.`,
+    link: { label: 'Sign in', path: '/sign-in' },
   }),
   nominationReceived: (reference: string, nominee: string): Omit<Email, 'to'> => ({
     subject: `We’ve received your nomination (${reference})`,

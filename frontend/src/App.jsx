@@ -10,7 +10,7 @@ import { site } from './data/site'
 import { ACCOUNTS_OPEN } from './lib/accountsOpen'
 import { loadPage, pageHasArrived, preloadPage } from './lib/pages'
 import { isStaff } from './lib/roles'
-import { Button, ButtonLink, PageHeader, Section } from './components/ui'
+import { Button, ButtonLink, Loading, PageHeader, Section } from './components/ui'
 import Home from './pages/Home'
 
 const page = path => lazy(() => loadPage(path))
@@ -44,6 +44,11 @@ const Styleguide =
     ? lazy(() => import('./pages/Styleguide'))
     : null
 const STYLEGUIDE_ENABLED = import.meta.env.VITE_ENABLE_STYLEGUIDE === 'true'
+// The admin, in builds that have the API: staff sign in, and it publishes to the website.
+const LiveWorkspace = import.meta.env.VITE_API_BASE_URL
+  ? lazy(() => import('./admin/live/LiveWorkspace'))
+  : null
+// The admin preview, which only keeps drafts in the browser, for builds without the API.
 // Left out of the build altogether unless the admin preview is switched on. The check is
 // written out here rather than imported from src/lib/adminPreview.js: only then can the
 // build see it is false and drop the workspace's code (an imported constant keeps it).
@@ -371,11 +376,7 @@ function PageLoading() {
 
 /** While the API says whether someone is signed in. It fills the screen so nothing jumps. */
 function CheckingSignIn() {
-  return (
-    <div className="container-shell grid min-h-screen place-items-center py-16" role="status">
-      <p className="appear-after-pause">Checking whether you’re signed in…</p>
-    </div>
-  )
+  return <Loading fill>Checking whether you’re signed in…</Loading>
 }
 
 /** Signed in, but this page isn't for them (a 403). */
@@ -426,9 +427,10 @@ export default function App() {
   const { status, user } = useAuth()
   const inAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
   useNoIndex(inAdmin || unlisted.has(pathname))
-  // Visual-only route gating: not a security boundary. Server authorization is required for launch.
+  // Visual-only route gating: not a security boundary. The API checks every request again.
   if (inAdmin) {
-    if (!AdminWorkspace) return <Navigate to="/" replace />
+    const Workspace = LiveWorkspace ?? AdminWorkspace
+    if (!Workspace) return <Navigate to="/" replace />
     if (status === 'loading') return <CheckingSignIn />
     if (user && !isStaff(user)) {
       return (
@@ -439,17 +441,8 @@ export default function App() {
     }
     return user ? (
       <AdminLayout>
-        <Suspense
-          fallback={
-            <div
-              className="container-shell grid min-h-[55vh] place-items-center py-16"
-              role="status"
-            >
-              Opening the workspace…
-            </div>
-          }
-        >
-          <AdminWorkspace />
+        <Suspense fallback={<Loading fill>Opening the workspace…</Loading>}>
+          <Workspace />
         </Suspense>
       </AdminLayout>
     ) : (
@@ -464,16 +457,7 @@ export default function App() {
       {/* While a page's code downloads. It fills the screen so the footer can't jump
           up and back, and its words wait a moment so quick loads don't flash them. */}
       <PageErrorBoundary resetKey={pathname}>
-        <Suspense
-          fallback={
-            <div
-              className="container-shell grid min-h-screen place-items-center py-16"
-              role="status"
-            >
-              <p className="appear-after-pause">Just a moment…</p>
-            </div>
-          }
-        >
+        <Suspense fallback={<Loading fill>Just a moment…</Loading>}>
           <PageTransition>
             <Routes>
               <Route path="/" element={<Home />} />

@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import manifest from '../../IMAGE_SOURCE_MANIFEST.json'
 import { AuthProvider } from '../context/Auth'
 import { PreferencesProvider } from '../context/Preferences'
-import { activities, campaigns, heroPhoto } from '../data/content'
+import { activities, campaigns, heroPhotos } from '../data/content'
 import {
   canPublishPhoto,
   countAwaitingConsent,
@@ -42,10 +42,6 @@ function renderPage(page, route) {
   )
 }
 
-// Links to other websites end with a hidden "(opens in a new tab)", as everywhere else on the site.
-const newTabName = text => name =>
-  name.replace(/\s+/g, ' ') === `${text} (opens in a new tab)` ||
-  name === `${text}(opens in a new tab)`
 const srcSetFiles = srcSet => srcSet.split(',').map(entry => entry.trim().split(' ')[0])
 const albumPhotos = category => galleryItems.filter(item => item.category === category)
 
@@ -97,7 +93,7 @@ describe('which photos can go up', () => {
     }
   })
 
-  it('records every photo, and every size of the homepage photo, in the image list', () => {
+  it('records every photo, and every size of the homepage photos, in the image list', () => {
     const listed = new Map(manifest.map(entry => [entry.web_asset, entry]))
     for (const item of suppliedGalleryItems) {
       for (const file of [item.photo, item.thumb].filter(Boolean)) {
@@ -105,16 +101,15 @@ describe('which photos can go up', () => {
       }
       if (item.showsFaces === false) expect(listed.get(item.photo).shows_faces).toBe(false)
     }
-    for (const file of [...srcSetFiles(heroPhoto.srcSet), ...srcSetFiles(heroPhoto.wideSrcSet)]) {
-      const entry = listed.get(file)
-      expect(entry, file).toBeTruthy()
-      expect(fs.existsSync(path.resolve('public', `.${file}`)), file).toBe(true)
-      expect(entry).toMatchObject({
-        author: heroPhoto.author,
-        licence: heroPhoto.licence,
-        licence_url: heroPhoto.licenceUrl,
-        source: heroPhoto.sourceUrl,
-      })
+    for (const { srcSet, credit } of heroPhotos) {
+      for (const file of srcSetFiles(srcSet)) {
+        const entry = listed.get(file)
+        expect(entry, file).toBeTruthy()
+        expect(fs.existsSync(path.resolve('public', `.${file}`)), file).toBe(true)
+        // People can be recognised, so the list has to say that they agreed.
+        expect(entry).toMatchObject({ shows_faces: true, consent: true })
+        expect(entry.author).toBe(credit)
+      }
     }
   })
 })
@@ -178,25 +173,19 @@ describe('photos page', () => {
 })
 
 describe('homepage', () => {
-  it('opens on a photo of home and says where it is, who took it and under what licence', () => {
+  it('opens on a photo from one of our events and says which', () => {
     renderPage(<Home />, '/')
-    const photo = screen.getByRole('img', { name: heroPhoto.alt })
+    const [first] = heroPhotos
+    const photo = screen.getByRole('img', { name: first.alt })
     expect(photo).toHaveAttribute('fetchpriority', 'high')
-    const caption = photo.closest('figure')
-    expect(caption).toHaveTextContent(heroPhoto.place)
-    expect(
-      within(caption).getByRole('link', { name: newTabName(heroPhoto.author) }),
-    ).toHaveAttribute('href', heroPhoto.sourceUrl)
-    expect(
-      within(caption).getByRole('link', { name: newTabName(heroPhoto.licence) }),
-    ).toHaveAttribute('href', heroPhoto.licenceUrl)
+    expect(photo.closest('figure')).toHaveTextContent(first.title)
   })
 
   it('leaves the photos out in low-data mode', () => {
     localStorage.setItem('nqobizitha-low-data', 'true')
     renderPage(<Home />, '/')
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByText(heroPhoto.place, { exact: false })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: heroPhotos[0].alt })).not.toBeInTheDocument()
     // The photo strip says why it is empty instead of showing empty boxes.
     expect(screen.getByRole('heading', { name: 'In pictures' })).toBeInTheDocument()
     expect(screen.getByText(/Photos are hidden while low-data mode is on/)).toBeInTheDocument()

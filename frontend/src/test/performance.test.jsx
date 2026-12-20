@@ -5,6 +5,7 @@ import App from '../App'
 import { AuthProvider } from '../context/Auth'
 import { PreferencesProvider, prefersLowData } from '../context/Preferences'
 import { leadPhotos, preloadLeadPhoto } from '../lib/leadPhotos'
+import { photoSizes } from '../lib/photoSizes'
 import { loadPage, pageHasArrived, preloadPage } from '../lib/pages'
 import Activities from '../pages/Activities'
 import Campaigns from '../pages/Campaigns'
@@ -80,11 +81,10 @@ describe('first photo downloaded early', () => {
   it('adds preload links that let the browser choose the size', () => {
     preloadLeadPhoto('/')
     const links = [...document.head.querySelectorAll('link[rel="preload"][as="image"]')]
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(1)
     for (const link of links) {
-      expect(link).toHaveAttribute('media')
       expect(link).toHaveAttribute('imagesrcset')
-      expect(link).toHaveAttribute('imagesizes', '100vw')
+      expect(link).toHaveAttribute('imagesizes', photoSizes.hero)
       expect(link).toHaveAttribute('fetchpriority', 'high')
       // No href: a browser that can't choose from the list fetches nothing extra.
       expect(link).not.toHaveAttribute('href')

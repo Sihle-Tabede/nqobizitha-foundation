@@ -20,7 +20,7 @@ Every surface is one solid colour. There are **no gradients, blur, see-through p
 
 It also checks `index.html` for gradients and blur (the one raw colour allowed there is the browser's `theme-color`), and the SVG files in `public/` for gradients and filter effects.
 
-The logo follows the same rule. `src/components/Emblem.jsx` is a flat, two-colour version of the approved emblem, traced from the artwork so every outline is the original's; only the shading and glow are gone. The favicons in `public/` use the same shapes. The shaded artwork files stay in `public/images/` for print.
+The logo follows the same rule. `src/components/Emblem.jsx` is the mark: four hands reaching for one loaf, the idea of the first logo drawn again as a few flat shapes on a rounded green tile. `Wordmark.jsx` draws NQOBIZITHA in clean geometric capitals, with FOUNDATION below in small gold capitals spread to the same width. On dark green the tile gets a gold edge (`onDark`). The favicons use the same drawing, and `branding/modern/` has the logo and the mark as SVG and PNG for print and social media. The first, shaded artwork stays in `branding/`.
 
 ## 2. Colour
 
@@ -40,7 +40,8 @@ All colours live once in `src/styles/tokens.css` as RGB channels. Tailwind maps 
 | Lines | `border` / `border-strong` / `border-inverse` | `#d7cbb8` / `#857a67` / `#4a5b4b` | Dividers, form controls, lines on dark green |
 | Status | `success`, `warning`, `danger`, `info`, `preview` | each with a `-50` background | Notices and badges |
 | Focus | `focus-ring` | `#9c7749` | Keyboard focus on light surfaces |
-| Logo | `logo-green` / `logo-gold` | `#04361e` / `#d7ab49` | The emblem only: its own colours from the approved artwork |
+| Logo | `logo-green` / `logo-gold` | `#04361e` / `#d7ab49` | The logo only: its own colours from the approved artwork |
+| Logo, small words | `logo-bronze` | `#865d16` | "Foundation" in the logo on light surfaces, where `logo-gold` is too pale to read |
 
 ### Contrast (WCAG 2.2 AA)
 
@@ -128,7 +129,8 @@ One shape and one size for every button: 8 px corners, 2 px border, at least 48 
 - `.inline-link` is for links inside a sentence.
 - `IconButton` is for icon-only buttons and always needs a `label`.
 - The header keeps one main action, **Get involved**, on every page.
-- The full header row is tight from 1024 to 1279 px: there the low-data button shows only its icon and **Sign in** only its words. From 1280 px both show an icon and words. Measure that range before adding anything to the row.
+- From 1024 px the header has two rows: a slim dark bar (the place, **Ask for help**, **Low data**, **Sign in**) and the main row (logo, six links, **Get involved**). The bar scrolls away and the main row stays. Tabbing back up to the bar brings it down again, so the focus is never hidden.
+- On phones the logo gets smaller below 390 px and again below 360 px, to leave room for the **Menu** button. Check 320 and 360 px before changing its size.
 
 ## 8. Forms
 
@@ -156,13 +158,14 @@ One shape and one size for every button: 8 px corners, 2 px border, at least 48 
 
 ## 11. Motion
 
-Motion only explains a change; nothing moves on its own. The times and the curve are tokens in `src/styles/tokens.css`; Tailwind's `duration-fast`, `duration-base`, `duration-reveal` and `ease-editorial` read them.
+Motion only explains a change; nothing moves on its own, with two exceptions: the homepage slideshow (`HeroSlideshow`) and the spinner. The slideshow fades every 7 seconds, has a pause button, stops once someone picks a photo, and never starts by itself when the device asks for less motion. The spinner (`Spinner`) turns only while something is on its way, and stands still for less motion. The times and the curve are tokens in `src/styles/tokens.css`; Tailwind's `duration-fast`, `duration-base`, `duration-reveal` and `ease-editorial` read them.
 
 | Token | Time | Use |
 | --- | --- | --- |
 | `--duration-fast` | 150 ms | Colour changes on hover and press |
 | `--duration-base` | 250 ms | Menus, pop-ups, messages, the next step or photo |
 | `--duration-reveal` | 400 ms | A new page arriving |
+| `--duration-slide` | 1 s | One homepage photo fading into the next |
 | `--duration-highlight` | 1.6 s | The glow on something just saved |
 
 Curve: `--ease-editorial` (`cubic-bezier(0.2, 0.75, 0.25, 1)`).

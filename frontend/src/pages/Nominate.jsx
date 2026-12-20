@@ -370,7 +370,7 @@ export default function Nominate() {
               </dl>
               <div className="mt-7 flex flex-wrap gap-3">
                 {sending && (
-                  <Button onClick={send} disabled={busy}>
+                  <Button onClick={send} busy={busy}>
                     {busy ? 'Sending…' : 'Send my nomination'}
                   </Button>
                 )}

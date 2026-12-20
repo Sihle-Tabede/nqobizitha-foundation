@@ -51,6 +51,7 @@ export const footerGroups = [
       { to: '/campaigns', label: 'Campaigns' },
       { to: '/donate', label: 'Support a cause' },
       { to: '/awards', label: 'Community awards' },
+      { to: '/activities#hiking-club', label: 'Hiking club' },
     ],
   },
   {

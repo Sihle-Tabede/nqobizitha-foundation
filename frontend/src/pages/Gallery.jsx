@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Button,
   ButtonLink,
@@ -15,20 +15,24 @@ import {
   TextLink,
 } from '../components/ui'
 import { socialLinks } from '../data/site'
-import { galleryItems, photoAlbums, photosAwaitingConsent } from '../data/stories'
+import { photoAlbums, photosAwaitingConsent } from '../data/stories'
+import { useGalleryItems } from '../lib/published'
 
 // An album only shows when it has at least one photo that can go up.
-const albums = photoAlbums
-  .map(album => ({
-    ...album,
-    photos: galleryItems.filter(item => item.category === album.category),
-    waiting: photosAwaitingConsent[album.category] || 0,
-  }))
-  .filter(album => album.photos.length > 0)
+const albumsOf = photos =>
+  photoAlbums
+    .map(album => ({
+      ...album,
+      photos: photos.filter(item => item.category === album.category),
+      waiting: photosAwaitingConsent[album.category] || 0,
+    }))
+    .filter(album => album.photos.length > 0)
 
 const photoCount = count => `${count} ${count === 1 ? 'photo' : 'photos'}`
 
 export default function Gallery() {
+  const galleryItems = useGalleryItems()
+  const albums = useMemo(() => albumsOf(galleryItems), [galleryItems])
   // Which photo is open: the album it belongs to and its place in that album.
   const [open, setOpen] = useState(null)
   const album = open ? albums.find(item => item.id === open.album) : null
@@ -158,7 +162,7 @@ export default function Gallery() {
       >
         {photo && (
           <>
-            <div className="bg-primary-950">
+            <div className="relative bg-primary-950">
               <Image
                 key={photo.id}
                 src={photo.photo}
@@ -166,6 +170,7 @@ export default function Gallery() {
                 width={photo.width}
                 height={photo.height}
                 loading="eager"
+                spinner
                 className={`mx-auto block h-auto max-h-[46vh] w-auto max-w-full sm:max-h-[62vh] ${slideIn}`}
               />
             </div>

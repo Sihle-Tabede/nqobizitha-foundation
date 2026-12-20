@@ -1,13 +1,15 @@
 import { Badge, ButtonLink, CallToAction, DetailList, PageHeader, Section } from '../components/ui'
+import { useFoundation } from '../lib/published'
 
 const note = <Badge tone="warning">To be confirmed</Badge>
 
+const registration = {
+  title: 'Registration',
+  copy: 'Our NPO, PBO and Section 18A details.',
+  note,
+}
+
 const items = [
-  {
-    title: 'Registration',
-    copy: 'Our NPO, PBO and Section 18A details.',
-    note,
-  },
   {
     title: 'The people responsible',
     copy: 'Who sits on the board or serves as a trustee, what they do, and for how long.',
@@ -26,6 +28,10 @@ const items = [
 ]
 
 export default function Governance() {
+  const { npoNumber, pboNumber } = useFoundation()
+  const numbers = [npoNumber && `NPO number: ${npoNumber}`, pboNumber && `PBO number: ${pboNumber}`]
+    .filter(Boolean)
+    .join('. ')
   return (
     <>
       <PageHeader
@@ -34,7 +40,12 @@ export default function Governance() {
         breadcrumbs={[{ label: 'About', to: '/about' }, { label: 'How we are run' }]}
       />
       <Section aria-label="What we will publish">
-        <DetailList items={items} />
+        <DetailList
+          items={[
+            numbers ? { title: 'Registration', copy: `${numbers}.` } : registration,
+            ...items,
+          ]}
+        />
       </Section>
       <CallToAction
         id="governance-next-title"

@@ -6,7 +6,12 @@
 import { inject } from 'vitest'
 
 export const API = '/api/v1'
-const origin = () => inject('apiOrigin')
+let server = 'apiOrigin'
+/** Which of the APIs in apiServer.js this test file uses. */
+export const useServer = name => {
+  server = name
+}
+const origin = () => inject(server)
 // The real fetch, kept before the tests put apiFetch() in its place.
 const realFetch = globalThis.fetch
 

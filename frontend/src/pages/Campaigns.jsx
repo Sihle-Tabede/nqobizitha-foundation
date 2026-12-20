@@ -3,22 +3,22 @@ import {
   Accordion,
   ButtonLink,
   CallToAction,
+  EmptyState,
   PageHeader,
   Section,
   SectionHeading,
   ShareBar,
 } from '../components/ui'
-import { campaigns } from '../data/content'
 import { site, socialLinks } from '../data/site'
 import { formatCurrency } from '../lib/format'
+import { useCampaigns } from '../lib/published'
 
-const [campaign] = campaigns
+const goalQuestion = goal => ({
+  title: `Is ${formatCurrency(goal)} the final goal?`,
+  copy: 'Not yet. It is the target we are working with, and we will confirm it here once it has been signed off.',
+})
 
 const questions = [
-  {
-    title: `Is ${formatCurrency(campaign.goal)} the final goal?`,
-    copy: 'Not yet. It is the target we are working with, and we will confirm it here once it has been signed off.',
-  },
   {
     title: 'Can I donate on this website?',
     copy: 'Not yet. We first have to confirm how payments will be handled. Until then, please don’t send money to any account or link you can’t check with us.',
@@ -34,6 +34,8 @@ const questions = [
 ]
 
 export default function Campaigns() {
+  const campaigns = useCampaigns()
+  const goal = campaigns[0]?.goal
   return (
     <>
       <PageHeader
@@ -42,17 +44,31 @@ export default function Campaigns() {
         breadcrumbs={[{ label: 'Campaigns' }]}
       />
 
-      <Section aria-labelledby="campaign-title">
-        <CampaignCard campaign={campaign} titleId="campaign-title" priority>
-          <ButtonLink to="/donate">Support this campaign</ButtonLink>
-          <ButtonLink href={socialLinks.facebook} variant="secondary">
-            Follow it on Facebook
-          </ButtonLink>
-        </CampaignCard>
-        <div className="mt-10 border-t border-border pt-6">
-          <ShareBar title={`${campaign.title}, ${site.name}`} />
-        </div>
-      </Section>
+      {campaigns.length === 0 && (
+        <Section aria-label="Campaigns">
+          <EmptyState
+            title="No campaign is running right now"
+            copy="When we start the next one, you’ll find it here and on our Facebook page."
+            action={<ButtonLink href={socialLinks.facebook}>Follow us on Facebook</ButtonLink>}
+          />
+        </Section>
+      )}
+      {campaigns.map((campaign, index) => {
+        const titleId = index === 0 ? 'campaign-title' : `campaign-${campaign.id}-title`
+        return (
+          <Section key={campaign.id} aria-labelledby={titleId}>
+            <CampaignCard campaign={campaign} titleId={titleId} priority={index === 0}>
+              <ButtonLink to="/donate">Support this campaign</ButtonLink>
+              <ButtonLink href={socialLinks.facebook} variant="secondary">
+                Follow it on Facebook
+              </ButtonLink>
+            </CampaignCard>
+            <div className="mt-10 border-t border-border pt-6">
+              <ShareBar title={`${campaign.title}, ${site.name}`} />
+            </div>
+          </Section>
+        )
+      })}
 
       <Section
         tone="tint"
@@ -60,7 +76,7 @@ export default function Campaigns() {
         containerClassName="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-14"
       >
         <SectionHeading id="campaign-questions-title" title="Questions people ask" />
-        <Accordion items={questions} />
+        <Accordion items={goal ? [goalQuestion(goal), ...questions] : questions} />
       </Section>
 
       <CallToAction

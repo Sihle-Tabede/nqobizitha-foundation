@@ -2,15 +2,16 @@
  * Staff (docs/api-contract.md, sections 7 and 11). Every route checks the role itself: the
  * website hiding a section is never the protection.
  */
-import { and, asc, desc, eq, gte, inArray, lte, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, getTableColumns, gte, inArray, lte, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { withRole, type AppContext } from '../app.js'
 import { audit } from '../audit.js'
-import { auditLog, nominations } from '../db/schema.js'
+import { accounts, auditLog, nominations, settings } from '../db/schema.js'
 import { check, fail, readBody, text } from '../lib/errors.js'
-import { findCategory, statusOpenToChange } from './nominations.js'
+import { findCategory, isOpen, readWindow, statusOpenToChange } from './nominations.js'
 
 export const NOMINATION_REVIEWERS = ['awards_officer', 'approver'] as const
+export const WINDOW_SETTERS = ['approver', 'administrator'] as const
 export const AUDIT_READERS = ['administrator', 'approver', 'auditor'] as const
 const STATUSES = ['received', 'in_review', 'accepted', 'not_accepted', 'withdrawn']
 
@@ -24,6 +25,38 @@ const time = (value: unknown) => {
 }
 
 export async function adminRoutes(api: FastifyInstance, { db, now }: AppContext) {
+  // When nominations are open. Both null closes them.
+  api.post('/admin/nominations/window', async request => {
+    const staff = withRole(request, WINDOW_SETTERS)
+    const values = readBody(request.body, ['opensAt', 'closesAt'])
+    const moment = (value: unknown) => {
+      if (value === null) return null
+      const at = new Date(text(value))
+      return Number.isNaN(at.getTime()) ? undefined : at
+    }
+    const opens = moment(values.opensAt)
+    const closes = moment(values.closesAt)
+    check({
+      opensAt: opens === undefined || (closes && !opens) ? 'invalid' : '',
+      closesAt: closes === undefined || (opens && (!closes || closes <= opens)) ? 'invalid' : '',
+    })
+    const at = now()
+    const before = await readWindow(db)
+    const value = { opensAt: opens?.toISOString() ?? null, closesAt: closes?.toISOString() ?? null }
+    await db
+      .insert(settings)
+      .values({ key: 'nominations', value, updatedAt: at })
+      .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: at } })
+    await audit(db, at, {
+      action: 'nominations.window_set',
+      actor: { id: staff.id, roles: staff.roles },
+      target: 'nominations',
+      detail: { ...value, before },
+      ip: request.ip,
+    })
+    return { ...value, open: isOpen(value, at) }
+  })
+
   api.get('/admin/nominations', async request => {
     withRole(request, NOMINATION_REVIEWERS)
     const { category, status } = request.query as Record<string, unknown>
@@ -107,8 +140,10 @@ export async function adminRoutes(api: FastifyInstance, { db, now }: AppContext)
     if (query(actor)) filters.push(eq(auditLog.actorId, String(actor)))
     if (query(action)) filters.push(eq(auditLog.action, String(action)))
     const rows = await db
-      .select()
+      .select({ ...getTableColumns(auditLog), actorName: accounts.name })
       .from(auditLog)
+      // Empty for the command line, and for someone who has closed their account.
+      .leftJoin(accounts, eq(accounts.id, auditLog.actorId))
       .where(filters.length ? and(...filters) : undefined)
       .orderBy(desc(auditLog.id))
       .limit(500)
@@ -117,6 +152,7 @@ export async function adminRoutes(api: FastifyInstance, { db, now }: AppContext)
         id: row.id,
         at: row.at.toISOString(),
         actorId: row.actorId,
+        actorName: row.actorName,
         actorRoles: row.actorRoles,
         action: row.action,
         target: row.target,

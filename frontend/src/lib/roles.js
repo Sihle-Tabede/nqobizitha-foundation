@@ -27,14 +27,17 @@ const awards = ['awards_officer', 'approver', 'administrator']
 const sectionAccess = {
   overview: STAFF_ROLES,
   events: website,
+  hiking: website,
   campaigns: website,
   programmes: website,
   gallery: website,
   reflections: website,
   foundation: website,
+  nominations: awards,
   categories: awards,
   awards,
   elections: [...awards, 'results_officer', 'independent_reviewer', 'auditor'],
+  staff: ['administrator'],
   activity: ['administrator', 'approver', 'auditor'],
   settings: STAFF_ROLES,
 }
@@ -45,6 +48,17 @@ export const isStaff = user => rolesOf(user).some(isStaffRole)
 
 export const canOpenSection = (user, section) =>
   rolesOf(user).some(role => sectionAccess[section]?.includes(role))
+
+/** Whether they may publish a draft, send it back and take something down. */
+export const canPublish = user => rolesOf(user).includes('approver')
+
+/** Whether they may say when nominations are open. */
+export const canSetNominationDates = user =>
+  rolesOf(user).some(role => role === 'approver' || role === 'administrator')
+
+/** Whether they may read nominations and decide on them. */
+export const canDecideNominations = user =>
+  rolesOf(user).some(role => role === 'approver' || role === 'awards_officer')
 
 /** The staff roles someone holds, in words, for their account page. */
 export const staffRoleNames = user =>

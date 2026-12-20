@@ -1,12 +1,12 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import CampaignCard from '../components/CampaignCard'
 import CircularGallery from '../components/CircularGallery'
+import HeroSlideshow from '../components/HeroSlideshow'
 import {
   ButtonLink,
   CallToAction,
-  Image,
   LinkList,
-  NewTabLink,
   Photo,
   Points,
   Section,
@@ -14,10 +14,10 @@ import {
   TextLink,
 } from '../components/ui'
 import { usePreferences } from '../context/Preferences'
-import { activities, campaigns, heroPhoto } from '../data/content'
+import { activities, heroPhotos } from '../data/content'
 import { socialLinks } from '../data/site'
-import { galleryItems, photoAlbums } from '../data/stories'
-import { photoSizes, wideHeroPhoto } from '../lib/photoSizes'
+import { photoAlbums } from '../data/stories'
+import { useCampaigns, useFoundation, useGalleryItems } from '../lib/published'
 
 const work = [
   {
@@ -39,6 +39,11 @@ const work = [
     title: 'Community awards',
     copy: 'The Umuntu Ubongwa Esaphila Awards thank the people who make a difference here, from artists to taxi drivers.',
     to: '/awards',
+  },
+  {
+    title: 'Hiking club',
+    copy: 'Early-morning hikes around Pongola for anyone aged 16 and over. Register on WhatsApp.',
+    to: '/activities#hiking-club',
   },
 ]
 
@@ -65,68 +70,45 @@ const awards = activities.find(activity => activity.id === 'recognition-awards')
 // The homepage only needs the photos; the stories behind them are on the photos page.
 // It takes one photo from each album in turn, so every kind of event shows up early,
 // and leaves out photos this page already uses further up.
-const usedAbove = new Set(
-  [campaigns[0].photo, awards.photo].flatMap(photo => [photo?.src, photo?.tall?.src]),
-)
-const albumQueues = photoAlbums.map(album =>
-  galleryItems.filter(item => item.category === album.category && !usedAbove.has(item.photo)),
-)
-const galleryPreview = Array.from(
-  { length: Math.max(0, ...albumQueues.map(queue => queue.length)) },
-  (_, round) => albumQueues.map(queue => queue[round]),
-)
-  .flat()
-  .filter(Boolean)
-  .map(({ id, photo, thumb, photoAlt }) => ({ id, image: thumb || photo, photoAlt }))
+function previewOf(galleryItems, campaign) {
+  const usedAbove = new Set(
+    [campaign?.photo, awards.photo].flatMap(photo => [photo?.src, photo?.tall?.src]),
+  )
+  const albumQueues = photoAlbums.map(album =>
+    galleryItems.filter(item => item.category === album.category && !usedAbove.has(item.photo)),
+  )
+  return Array.from(
+    { length: Math.max(0, ...albumQueues.map(queue => queue.length)) },
+    (_, round) => albumQueues.map(queue => queue[round]),
+  )
+    .flat()
+    .filter(Boolean)
+    .map(({ id, photo, thumb, photoAlt }) => ({ id, image: thumb || photo, photoAlt }))
+}
 
 export default function Home() {
   const { lowData } = usePreferences()
+  const { tagline } = useFoundation()
+  const [campaign] = useCampaigns()
+  const galleryItems = useGalleryItems()
+  const galleryPreview = useMemo(() => previewOf(galleryItems, campaign), [galleryItems, campaign])
   return (
     <>
-      <section className="on-dark relative bg-primary-950" aria-labelledby="home-title">
-        {/* In low-data mode the hero is plain green: the photo only sets the scene. */}
-        {!lowData && (
-          <figure className="relative lg:absolute lg:inset-0">
-            <Image
-              src={heroPhoto.src}
-              srcSet={heroPhoto.srcSet}
-              sizes={photoSizes.hero}
-              sources={[
-                {
-                  media: wideHeroPhoto,
-                  srcSet: heroPhoto.wideSrcSet,
-                  sizes: photoSizes.hero,
-                  width: 1920,
-                  height: 1058,
-                },
-              ]}
-              alt={heroPhoto.alt}
-              width="960"
-              height="600"
-              loading="eager"
-              fetchPriority="high"
-              className="aspect-[16/10] w-full object-cover object-[50%_62%] sm:aspect-[2/1] lg:aspect-auto lg:h-full"
-            />
-            <figcaption className="px-5 pt-3 text-xs text-ink-inverse-muted sm:px-6 lg:absolute lg:bottom-0 lg:right-0 lg:z-10 lg:bg-primary-950 lg:px-3 lg:py-1.5">
-              {heroPhoto.place}. Photo:{' '}
-              <NewTabLink href={heroPhoto.sourceUrl} inline className="inline-link font-normal">
-                {heroPhoto.author}
-              </NewTabLink>
-              ,{' '}
-              <NewTabLink
-                href={heroPhoto.licenceUrl}
-                inline
-                className="inline-link whitespace-nowrap font-normal"
-              >
-                {heroPhoto.licence}
-              </NewTabLink>
-            </figcaption>
-          </figure>
-        )}
-        <div className="container-shell relative lg:py-20 xl:py-24">
-          <div className="py-10 sm:py-14 lg:max-w-xl lg:bg-primary-950 lg:p-10 xl:p-12">
+      <section className="on-dark bg-primary-950" aria-labelledby="home-title">
+        {/* In low-data mode the words stand alone. */}
+        <div
+          className={`mx-auto w-full max-w-7xl sm:px-6 lg:px-8 lg:py-16 xl:py-20 ${
+            lowData ? '' : 'lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 xl:gap-16'
+          }`}
+        >
+          {!lowData && (
+            <div className="sm:pt-6 lg:order-last lg:pt-0">
+              <HeroSlideshow photos={heroPhotos} />
+            </div>
+          )}
+          <div className="px-5 pb-12 pt-6 sm:px-0 sm:py-12 lg:py-0">
             <h1 id="home-title" className="text-5xl">
-              One Bread Can Feed a Community.
+              {tagline || 'One Bread Can Feed a Community.'}
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-inverse-muted">
               We are a community foundation in Pongola, KwaZulu-Natal. We help families after a
@@ -164,15 +146,21 @@ export default function Home() {
         <LinkList items={work} />
       </Section>
 
-      <Section tone="tint" aria-labelledby="home-campaign-title">
-        <CampaignCard
-          campaign={campaigns[0]}
-          titleId="home-campaign-title"
-          title="On foot from Pongola to Durban, for two families"
-        >
-          <ButtonLink to="/campaigns">Read about the walk</ButtonLink>
-        </CampaignCard>
-      </Section>
+      {campaign && (
+        <Section tone="tint" aria-labelledby="home-campaign-title">
+          <CampaignCard
+            campaign={campaign}
+            titleId="home-campaign-title"
+            title={
+              campaign.changed ? undefined : 'On foot from Pongola to Durban, for two families'
+            }
+          >
+            <ButtonLink to="/campaigns">
+              {campaign.changed ? 'Read about the campaign' : 'Read about the walk'}
+            </ButtonLink>
+          </CampaignCard>
+        </Section>
+      )}
 
       <Section aria-labelledby="home-help-title">
         <SectionHeading id="home-help-title" title="Three ways to help" />
