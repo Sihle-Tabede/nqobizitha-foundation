@@ -43,3 +43,12 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run check
+
+  # The image Railway runs: does it build, and does the API in it start reading its settings?
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t api .
+      - name: It starts, and asks for the settings it wasn't given
+        run: docker run --rm api 2>&1 | grep "settings need fixing"

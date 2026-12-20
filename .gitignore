@@ -42,3 +42,7 @@ Thumbs.db
 
 # Vite
 *.local
+
+# Cloudflare's tool (wrangler): its cache, and secrets for trying the Worker locally
+.wrangler/
+.dev.vars*

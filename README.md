@@ -16,8 +16,9 @@ nqobizitha-foundation/
 ├── docs/       the API contract, the security plan, the design system and audits
 ├── scripts/    dev.mjs, which starts both halves together
 ├── package.json  commands that run either half, or both, from here
-├── render.yaml   hosts both halves and the database on Render
-└── .node-version the Node.js version Render and CI use
+├── Dockerfile    how Railway builds the API (frontend/wrangler.jsonc is Cloudflare's part)
+├── render.yaml   the other way to host it: everything on Render
+└── .node-version the Node.js version CI and Render use (the Dockerfile names it too)
 ```
 
 The website imports the shared files as `@shared/…` (set in `frontend/vite.config.js`); the API imports them by path. Paths such as `src/…`, `public/…` and `IMAGE_SOURCE_MANIFEST.json` in the sections below are inside `frontend/` unless they say `backend/`.
@@ -109,7 +110,7 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 
 `npm run dev` sets it through `.env.development` and passes `/api/v1` on to the API in `backend/`, so the website and the API share one address, as they will when live. `npm run dev` in the project folder starts both (see "Getting started"). Without it, the sign-in pages say they can't reach our accounts service.
 
-**Going live** means building with `VITE_API_BASE_URL=/api/v1` once the API is running behind that address. The website's account tests (`src/test/accounts.test.jsx`) run against the real API, started with an empty database (`src/test/apiServer.js`), and `backend/test/` tests the API on its own.
+**Going live**: `docs/deploy-cloudflare-railway.md` has the steps, with the website on Cloudflare and the API on Railway (`docs/deploy-render.md` is the other way, all on Render). It means building with `VITE_API_BASE_URL=/api/v1` once the API is running behind that address. The website's account tests (`src/test/accounts.test.jsx`) run against the real API, started with an empty database (`src/test/apiServer.js`), and `backend/test/` tests the API on its own.
 
 ## Accessibility and affordability
 

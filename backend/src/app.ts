@@ -2,6 +2,7 @@
  * The API (docs/api-contract.md). buildApp() makes it without listening, so tests can call it
  * directly; src/index.ts starts it for real.
  */
+import { isIP } from 'node:net'
 import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyError, type FastifyRequest } from 'fastify'
@@ -32,6 +33,7 @@ export type AppContext = {
 }
 
 export const API_PREFIX = '/api/v1'
+const HEALTH = `${API_PREFIX}/health`
 
 export async function buildApp({
   db,
@@ -57,6 +59,18 @@ export async function buildApp({
   const context: AppContext = { db, config, now }
   // JSON only: anything else is 415, as the contract says.
   app.removeContentTypeParser('text/plain')
+
+  // Behind the website's Worker, only the Worker may ask, and it says who the visitor is. This
+  // has to come before the limits, which count by that address.
+  const secret = config.PROXY_SECRET
+  if (secret) {
+    app.addHook('onRequest', async request => {
+      if (request.url === HEALTH) return
+      const { 'x-proxy-secret': sent, 'x-visitor-address': address } = request.headers
+      if (typeof sent !== 'string' || !sameText(sent, secret)) throw fail(403, 'forbidden')
+      if (typeof address === 'string' && isIP(address)) Object.defineProperty(request, 'ip', { value: address })
+    })
+  }
 
   await app.register(cookie)
   // Per address, for everything. Routes with their own limits set them below.
@@ -99,7 +113,7 @@ export async function buildApp({
   app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: { code: 'not_found' } }))
 
   // For the host: is the server up? No session, no database and no limit.
-  app.get(`${API_PREFIX}/health`, { config: { rateLimit: false }, logLevel: 'warn' }, async () => ({ status: 'ok' }))
+  app.get(HEALTH, { config: { rateLimit: false }, logLevel: 'warn' }, async () => ({ status: 'ok' }))
 
   publicContentRoutes(app, context, API_PREFIX)
 
