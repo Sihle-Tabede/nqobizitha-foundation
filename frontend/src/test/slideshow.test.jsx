@@ -41,10 +41,7 @@ describe('homepage slideshow', () => {
     arrive(1)
     expect(onScreen(1)).toBe(true)
     expect(onScreen(0)).toBe(false)
-    expect(screen.getByRole('link', { name: new RegExp(heroPhotos[1].author) })).toHaveAttribute(
-      'href',
-      heroPhotos[1].sourceUrl,
-    )
+    expect(screen.getByRole('group')).toHaveTextContent(heroPhotos[1].title)
   })
 
   it('can be paused, and stops by itself once someone picks a photo', () => {

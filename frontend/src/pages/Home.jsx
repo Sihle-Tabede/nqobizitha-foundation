@@ -38,6 +38,11 @@ const work = [
     copy: 'The Umuntu Ubongwa Esaphila Awards thank the people who make a difference here, from artists to taxi drivers.',
     to: '/awards',
   },
+  {
+    title: 'Hiking club',
+    copy: 'Early-morning hikes around Pongola for anyone aged 16 and over. Register on WhatsApp.',
+    to: '/activities#hiking-club',
+  },
 ]
 
 const waysToHelp = [
@@ -81,11 +86,19 @@ export default function Home() {
   const { lowData } = usePreferences()
   return (
     <>
-      <section className="on-dark relative bg-primary-950" aria-labelledby="home-title">
-        {/* In low-data mode the hero is plain green: the photos only set the scene. */}
-        {!lowData && <HeroSlideshow photos={heroPhotos} />}
-        <div className="container-shell relative lg:py-20 xl:py-24">
-          <div className="py-10 sm:py-14 lg:max-w-xl lg:bg-primary-950 lg:p-10 xl:p-12">
+      <section className="on-dark bg-primary-950" aria-labelledby="home-title">
+        {/* In low-data mode the words stand alone. */}
+        <div
+          className={`mx-auto w-full max-w-7xl sm:px-6 lg:px-8 lg:py-16 xl:py-20 ${
+            lowData ? '' : 'lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 xl:gap-16'
+          }`}
+        >
+          {!lowData && (
+            <div className="sm:pt-6 lg:order-last lg:pt-0">
+              <HeroSlideshow photos={heroPhotos} />
+            </div>
+          )}
+          <div className="px-5 pb-12 pt-6 sm:px-0 sm:py-12 lg:py-0">
             <h1 id="home-title" className="text-5xl">
               One Bread Can Feed a Community.
             </h1>

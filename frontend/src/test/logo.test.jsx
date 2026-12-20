@@ -5,19 +5,19 @@ import { describe, expect, it } from 'vitest'
 import Logo from '../components/Logo'
 
 describe('logo', () => {
-  it('draws the emblem in two flat colours, with nothing to download', () => {
+  it('draws the mark in flat colours, with nothing to download', () => {
     const { container } = render(<Logo />)
     const emblem = container.querySelector('svg')
     expect(container.querySelector('img')).toBeNull()
     expect(emblem).toHaveAttribute('aria-hidden', 'true')
     expect(emblem.querySelectorAll('linearGradient, radialGradient, filter')).toHaveLength(0)
-    expect([...emblem.querySelectorAll('path')].map(path => path.getAttribute('class'))).toEqual([
-      'fill-logo-green',
-      'fill-logo-gold',
-    ])
+    expect(emblem.querySelector('.fill-logo-green')).not.toBeNull()
+    // Four hands around one loaf.
+    expect(emblem.querySelectorAll('.stroke-logo-gold > g')).toHaveLength(4)
+    expect(emblem.querySelectorAll('path.fill-surface')).toHaveLength(1)
   })
 
-  it('draws the name in the lettering of the artwork, in the colour of the words around it', () => {
+  it('draws the name in the colour of the words around it', () => {
     const { container } = render(<Logo />)
     const wordmark = container.querySelectorAll('svg')[1]
     expect(wordmark).toHaveAttribute('aria-hidden', 'true')
@@ -30,7 +30,7 @@ describe('logo', () => {
     expect(container).toHaveTextContent('Nqobizitha Foundation admin')
   })
 
-  it('gives the favicon the same two flat colours as the logo tokens', () => {
+  it('gives the favicon the same flat colours as the logo tokens', () => {
     const tokens = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf8')
     const colourOf = name =>
       '#' +
@@ -41,9 +41,8 @@ describe('logo', () => {
         .join('')
     const favicon = readFileSync(join(process.cwd(), 'public', 'favicon.svg'), 'utf8')
     expect(favicon).not.toMatch(/Gradient|<filter/)
-    expect(favicon.match(/fill="[^"]+"/g)).toEqual([
-      `fill="${colourOf('logo-green')}"`,
-      `fill="${colourOf('logo-gold')}"`,
-    ])
+    expect(favicon).toContain(`fill="${colourOf('logo-green')}"`)
+    expect(favicon).toContain(`stroke="${colourOf('logo-gold')}"`)
+    expect(favicon).toContain(`fill="${colourOf('surface')}"`)
   })
 })

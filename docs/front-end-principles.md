@@ -36,7 +36,7 @@ With Chrome's own "Slow 4G" setting and nothing cached, the main content of ever
 What keeps it in place:
 
 - `npm run check:budget` (in `npm run check` and in CI): the main script stays under 112 KB compressed (it is mostly React), each page's script under 15 KB, and the styles under 10 KB.
-- `src/test/budget.test.js`: photos on pages stay under 90 KB, the homepage photos only wide screens download under 180 KB, and photos opened in the viewer under 200 KB. A photo cleared for the gallery must be compressed first.
+- `src/test/budget.test.js`: photos on pages stay under 90 KB, and photos opened in the viewer under 200 KB. A photo cleared for the gallery must be compressed first.
 - `src/test/performance.test.jsx`: the photo downloaded early is exactly the one each page shows, so nothing downloads twice.
 
 ## 3. Responsive design

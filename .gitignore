@@ -20,6 +20,9 @@ dist-ssr/
 # The API's development database (PGlite)
 backend/.data/
 
+# Full-size photos as they came from the camera. The website uses the copies in frontend/public.
+photo-originals/
+
 # Logs
 logs/
 *.log

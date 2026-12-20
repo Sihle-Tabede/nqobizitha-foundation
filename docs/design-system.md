@@ -20,7 +20,7 @@ Every surface is one solid colour. There are **no gradients, blur, see-through p
 
 It also checks `index.html` for gradients and blur (the one raw colour allowed there is the browser's `theme-color`), and the SVG files in `public/` for gradients and filter effects.
 
-The logo follows the same rule. `src/components/Emblem.jsx` is a flat, two-colour version of the approved emblem, traced from the artwork so every outline is the original's; only the shading and glow are gone. Beside it, `Wordmark.jsx` draws NQOBIZITHA in the artwork's own heavy lettering, with FOUNDATION below in gold capitals between two thin rules. Keep this lettering for the logo; headings stay in Georgia. The favicons in `public/` use the same shapes. The shaded artwork files stay in `public/images/` for print.
+The logo follows the same rule. `src/components/Emblem.jsx` is the mark: four hands reaching for one loaf, the idea of the first logo drawn again as a few flat shapes on a rounded green tile. `Wordmark.jsx` draws NQOBIZITHA in clean geometric capitals, with FOUNDATION below in small gold capitals spread to the same width. On dark green the tile gets a gold edge (`onDark`). The favicons use the same drawing, and `branding/modern/` has the logo and the mark as SVG and PNG for print and social media. The first, shaded artwork stays in `branding/`.
 
 ## 2. Colour
 

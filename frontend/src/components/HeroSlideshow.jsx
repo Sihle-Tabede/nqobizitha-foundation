@@ -1,23 +1,13 @@
 import { useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
-import { photoSizes, wideHeroPhoto } from '../lib/photoSizes'
-import {
-  Icon,
-  IconButton,
-  Image,
-  NewTabLink,
-  NextIcon,
-  PauseIcon,
-  PlayIcon,
-  PreviousIcon,
-  Spinner,
-} from './ui'
+import { photoSizes } from '../lib/photoSizes'
+import { Icon, IconButton, Image, NextIcon, PauseIcon, PlayIcon, PreviousIcon, Spinner } from './ui'
 
 /** How long each photo stays up. */
 export const slideTime = 7000
 
 /**
- * The photos of home at the top of the homepage, fading from one to the next.
+ * The photos of our events at the top of the homepage, fading from one to the next.
  * - Each photo downloads only when its turn comes, and the one before it stays up until it has
  *   arrived, so there is never an empty frame and nobody pays for photos they don't see.
  * - It can always be paused. It also stops once someone picks a photo themselves, waits while the
@@ -75,14 +65,9 @@ export default function HeroSlideshow({ photos }) {
   }
 
   return (
-    <div
-      role="group"
-      aria-roledescription="slideshow"
-      aria-label="Photos of home"
-      className="lg:absolute lg:inset-0"
-    >
-      <figure className="lg:h-full">
-        <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[2/1] lg:aspect-auto lg:h-full">
+    <div role="group" aria-roledescription="slideshow" aria-label="Photos from our events">
+      <figure>
+        <div className="relative aspect-[4/3] overflow-hidden bg-primary-900 sm:rounded-card">
           {photos.map((item, index) => {
             const first = index === 0
             if (!first && index !== wanted && !arrived.includes(index)) return null
@@ -98,23 +83,13 @@ export default function HeroSlideshow({ photos }) {
                   src={item.src}
                   srcSet={item.srcSet}
                   sizes={photoSizes.hero}
-                  sources={[
-                    {
-                      media: wideHeroPhoto,
-                      srcSet: item.wideSrcSet,
-                      sizes: photoSizes.hero,
-                      width: 1920,
-                      height: 1058,
-                    },
-                  ]}
                   alt={item.alt}
-                  width="960"
-                  height="600"
+                  width={item.width}
+                  height={item.height}
                   loading="eager"
                   fetchPriority={first ? 'high' : 'low'}
                   onLoad={() => handleLoad(index)}
                   {...(!first && { onError: () => handleError(index) })}
-                  style={{ objectPosition: item.position }}
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -122,22 +97,17 @@ export default function HeroSlideshow({ photos }) {
           })}
         </div>
 
-        {/* Phones keep room for the longest caption, so the words below never jump. */}
-        <figcaption className="flex min-h-[7.75rem] items-start justify-between gap-4 px-5 pt-3 min-[360px]:min-h-[6.25rem] sm:min-h-0 sm:items-center text-xs text-ink-inverse-muted sm:px-6 lg:absolute lg:bottom-0 lg:right-0 lg:z-10 lg:bg-primary-950 lg:py-2 lg:pl-5 lg:pr-3">
-          <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
-            <span className="block text-sm font-bold text-ink-inverse">{photo.place}</span>
-            Photo:{' '}
-            <NewTabLink href={photo.sourceUrl} inline className="inline-link font-normal">
-              {photo.author}
-            </NewTabLink>
-            ,{' '}
-            <NewTabLink
-              href={photo.licenceUrl}
-              inline
-              className="inline-link whitespace-nowrap font-normal"
-            >
-              {photo.licence}
-            </NewTabLink>
+        {/* Room for two lines, so the words below never jump on a phone. */}
+        <figcaption className="flex min-h-14 items-center justify-between gap-4 px-5 pt-3 sm:px-0">
+          <p
+            aria-live={playing ? 'off' : 'polite'}
+            aria-atomic="true"
+            className="text-sm leading-snug"
+          >
+            <span className="font-bold">{photo.title}</span>
+            {photo.credit && (
+              <span className="block text-xs text-ink-inverse-muted">Photo: {photo.credit}</span>
+            )}
           </p>
           {usable > 1 && (
             <div

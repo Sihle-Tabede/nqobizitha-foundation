@@ -1,30 +1,58 @@
-// The foundation's emblem in two flat colours: a green silhouette with the gold parts on top.
-// Traced by colour from the approved artwork (branding/nqobizitha-final-logo.png), so every
-// outline is the artwork's own; only the metallic shading and the glow are gone. If the artwork
-// changes, trace it again rather than editing these paths by hand.
-const silhouette =
-  'M104.5 2.5l160.5-0.2l2 0.1l1.5 0.4l1.5 0.7l1 0.7l1.1 1.3l0.7 1.5l0.4 1.5l0.2 2l-0.1 153.5l0.2 19.5l0.5 1l1 0.2l3-0.1l4-0.8l5.9-2.3l5.6-3.2l0 0.7l-0.5 1l-2.5 2.9l-4 3.3l-4.5 2.9l-6 2.1l-4.5 1l-4 0.3l-4-0.2l-4-0.7l-20.5-5.1l-5.5-1.2l-9-1.4l-9-0.6l-7-0.1l-8 0.3l-8 0.6l-7 1.1l-10 2.1l-13.5 4l-22 7.7l-9.5 2.8l-2.5 0.3l-11.6-0.1l-0.2-0.5l0.8-0.5l12.5-6.3l6.5-3.8l17.5-9.4l7.5-3.5l6.5-2.6l7.5-2.5l10.5-2.4l8.5-1.2l11-0.4l10.5 0.7l3.5-0.1l-1.5-0.2l-2.5-0.8l-7-0.9l-8-0.4l-5.5 0.2l-9 1l-9.5 1.9l-8.5 2.5l-16.5 6.5l-26.7 13.2l-9.9 4.5l-6.4 2.5l-7.2 2.5l-66 0l-5.3-2l-9-4.9l-3.5-2.4l-6-5l-5.5-5.9l-1.9-2.8l-0.4-1l0.3-0.1l3.5 2.1l4 2.1l5.5 2l3 0.5l3.5 0l0.9-0.6l0.2-1l0.1-169l0.1-5l0.7-2.4l1.2-1.6l1.9-1.5l1.4-0.6l2-0.3z'
-const gold =
-  'M31 2.5l234-0.2l3 0.3l2.5 1.1l1.3 1.3l0.9 1.5l0.6 2l0.2 2l0 174l-0.5 0.5l-1 0.2l-3.5-0.8l-2.5-1.4l-7.5-5.1l-6-3.5l-11.5-5.5l-9.5-3.5l-13-3.5l-11-2.1l-2.5-0.1l-4.5-0.9l-2.5-0.1l-1.5-0.4l-3.5-0.1l-2.5-0.4l-6.5-0.1l-3.5-0.5l-10.5 0.1l-3 0.4l-9 0.1l-4.5 0.8l-2.5 0.1l-1.5 0.4l-5 0.5l-16.5 3.7l-7.5 2.1l-12 4l-11 4l-13 5.2l-15.5 5.5l-12 3.5l-10.5 2.1l-3 0.1l-2 0.4l-11.5 0l-5-0.6l-6.5-1.5l-2.5-1l-5-2.5l-3.1-2.1l-3.6-3l-0.7-1l0.4-0.3l7 3.8l5 1.8l3 0.6l3.5 0.1l1-0.2l0.5-0.8l-0.1-110l0.2-64l0.6-2.5l1.3-2l2.5-1.8zM67.7 17l1.8-0.3l61.5 0l96 0l2 0.3l0.1 0.5l-1.1 1.7l-6.2 6.3l-2.8 2.1l-4.5 3l-5 2.5l-13 4.8l-6 2.8l-5 2.7l-2 1.4l-4 2.4l-5.5 3.8l-1.2 1l-0.7 1l0 1l1 1l0.9 0.2l3 0l5-1.1l3.5-1.2l6.5-1.6l2 0l0.4 0.2l-0.9 1.3l-12.4 10.2l-5 4.5l-3.5 3.5l-2.1 2.8l-0.5 1.2l0.4 1l1.1 0.7l1.5 0l1.5-0.6l7-4.6l12.5-9.1l1.5-0.5l0 0.6l-0.3 0.5l-7.9 9l-3.9 5l-1.5 2l-0.7 2l0.3 1.5l1 0.7l2-0.1l2.5-1.5l5-4.5l3.5-3.8l5.5-5.5l1.5-1.1l0.3 0.3l0 0.5l-0.7 1.5l-7.2 11.5l-2.7 5l-0.3 1l0.1 0.5l0.5 0.5l1 0.3l1-0.1l1-0.4l4.5-3.6l3.2-3.7l8.8-11.7l2.5-2.5l1.5-0.9l1 0.1l1 0.9l7.9 13.6l1.6 1.7l0.5 0.2l0.5-0.1l0.7-1.3l0-6.5l-0.4-2.5l-0.1-2.5l-0.4-2l0-8l1.1-5.5l2.5-6.5l4.1-6.2l7-7l4.5-3.5l5-3.3l5-2.9l0.5-0.2l0.5 0.1l0.3 1l0 2.5l0 94l0.5 26.5l0 9l-0.3 1.3l-0.5 0.2l-1-0.5l-5-3.8l-5.7-4.7l-6-5.5l-4-4.5l-3.4-5l-2-4l-1.5-4.5l-1.1-5.5l0-5l0.9-4l-0.2-2l-0.7-0.5l-1.3-0.1l-2.1 1.1l-1 1l-1.8 3l-0.8 2l-0.5 2l-0.8 5.5l-0.5 0.5l-0.5 0l-3.2-3l-8.6-11l-5.3-6l-3.4-2.5l-1.5-0.5l-1 0.5l-0.6 1l0.6 2.2l2.4 4.3l8.7 13l0.3 1l-0.4 0.3l-1-0.6l-9-8.8l-4.5-3.9l-2.5-0.9l-1.5 0l-0.6 0.4l-0.5 1l1 2.5l2.9 4l9.4 10l0.5 1l0 0.5l-1.2-0.4l-8.5-6.2l-5-3.2l-1.5-0.4l-1.5 0.4l-0.7 0.8l0.1 1l1.9 3l3.2 3.2l10.5 8.1l1.8 1.7l-0.2 0.5l-0.6 0.1l-12.5-3.8l-2 0.2l-0.5 0.5l-0.1 0.5l0.3 1l1.2 1.5l2 1.5l4.7 2.5l4.9 2.1l14.5 4.8l7.5 3.6l5.5 3.4l3.6 2.6l2.9 2.3l0.7 1.2l-0.7 0l-1.5-0.4l-10.5-3.7l-7-2l-6.5-1.6l-10.5-1.9l-1.5-0.1l-1.5-0.4l-2 0l-2-0.5l-2.5-0.1l-2-0.5l-3.5 0l-2-0.5l-8 0.1l-3-0.4l-8.5 0.1l-2 0.4l-7 0l-2 0.5l-4-0.1l-2 0.7l-2-0.1l-2 0.5l-2-0.1l-1 0.4l-2 0.1l-1.5 0.4l-7 1l-11 2.5l-11 3.1l-8 2.5l-11 4l-33.5 13.2l-3.5 1.1l-1 0l-0.2-0.2l0.5-1l2.7-3.2l5.2-5.3l2.3-2.7l6.5-6l5-4l5-3.4l2.5-1.5l7-3.5l7-2.5l9-2.8l4-1.6l4-1.9l3-1.9l1.7-1.7l0.5-1l-0.2-1l-0.5-0.5l-1-0.2l-2 0.1l-11.5 3.6l-0.5-0.5l1-1.2l11-8.6l3.6-3.7l1.4-2.3l0.2-1.2l-0.2-0.5l-1-0.7l-1-0.1l-1 0.2l-5.5 3.5l-9 6.6l-0.8 0l3.1-4l3.9-4l1.6-2l1.9-2l2.5-3.5l0.9-2l0.1-1l-0.7-0.8l-2-0.3l-1 0.3l-1.3 0.8l-3.8 3l-9.9 9.7l-1 0.8l-0.5 0l-0.1-0.5l0.5-1l9.7-14.5l1.5-3l0.5-1.5l0-1l-0.6-1l-0.5-0.3l-1 0.1l-2.5 1.7l-3.2 3l-3.8 4.4l-8.5 10.8l-2.8 2.8l-0.7 0.5l-0.5-0.2l-0.6-0.8l-0.2-3l-0.6-3l-1-3l-1.1-2l-2-2.1l-2.5-0.9l-1 0.1l-0.5 0.4l-0.2 1l1 4.5l-0.1 5.5l-0.5 3.5l-1.6 5l-1 2.5l-2 3.5l-2.1 3.1l-2.8 3.4l-5.2 5.2l-6 5l-6.5 5l-1 0.5l-0.5-0.2l-0.3-1.5l0-129l0.3-2.3l0.5-0.2l0.5 0.2l4.7 2.8l8.3 5.8l5.7 5.2l3 3.5l2.9 4.5l2.5 5.5l1.6 6.5l0 10.5l-0.9 6l0 4.5l0.1 1.5l0.5 1l0.6 0.5l1-0.3l1.6-2.2l6.9-12.2l1.5-1.5l1-0.5l0.6 0.2l1.4 1l2.5 2.8l9.5 12.4l4.8 4.8l1.5 1l1.7 0.7l1 0.1l1-0.8l0-1.5l-9.6-16l-1.4-3.1l0.5 0.1l1.5 1.3l12.5 12.3l4 2.9l1 0.2l1.5-0.2l0.7-0.5l0.4-1l-1.1-2.5l-4.8-6.5l-2.4-2.5l-5.5-6.5l-0.4-1l0.1-0.3l1.1 0.3l11.8 8.5l7.5 5l2.1 0.7l1 0l0.9-0.7l0.2-1l-0.1-1l-1-1.7l-3.5-3.8l-3-2.7l-1.5-1l-4-3.8l-2-1.3l-3.5-3.3l-4.5-3.7l-0.6-0.7l0.1-0.6l2-0.1l15 3.9l3 0l0.8-0.2l1.1-1.5l0-0.5l-0.4-0.7l-1.7-1.3l-10.8-7.2l-7-3.9l-6-2.5l-10.5-3.8l-6-3l-4.7-3.1l-3.3-2.7l-4.7-4.8l-1.5-2l-0.3-0.5zM132.3 86l10.7-0.5l10.5 0.1l14 1.1l10 1.7l4 1l3 1.4l1.5 1.2l1.2 1.5l0.5 1l0.5 2.5l-0.6 2l-0.9 1.5l-1.6 1.5l-1.8 1l-2.3 1l-3 0.9l-0.6 0.6l-0.5 1l-0.2 1.5l0 27l-1.1 3l-2.5 2.5l-2.6 1.1l-1 0.1l-42.5 0l-2.5-0.7l-2-1.3l-1-1.1l-0.6-1.1l-0.6-3l0-26l-0.2-1.5l-0.6-1.1l-1-1l-4-1.3l-3-1.5l-1-0.9l-1.1-1.2l-1-2l-0.1-2.5l0.6-2l1.1-1.4l4-2.7l6-1.9zM136.3 90l1.2-0.3l4-0.1l13 0.2l2.5 0.4l3 0.1l10.5 1.6l3.5 1l1.1 0.6l0.9 0.9l0.5 1.1l-0.2 1l-0.6 1l-2.4 2.5l-0.9 1.5l-0.6 2l-0.5 3l0.3 5l-0.3 7.5l0.2 5l-0.3 10l-0.1 1l-1 1l-1.1 0.6l-1 0.1l-39 0.1l-1.5-0.3l-1.2-1l-0.5-1l-0.1-1l-0.1-32l-0.6-0.6l-5.5-1.1l-3.5-1.2l-1.4-1.1l-0.2-0.5l-0.1-1l0.5-1l1.2-1l4.5-1.6l8-1.6zM181.3 96l0.2-0.4l0.5 0l0.5 0.9l-0.1 0.5l-0.9 1.2l-1 0.5l-0.2-0.2l0.1-0.5zM167.3 101l1.2-0.3l0.5 0.4l0.2 0.9l0 29l-0.6 2l-0.6 0.6l-1.5 0.6l-2 0l-1-0.4l-0.2-0.8l0-27l0.2-1l1-1.9l1.5-1.3zM197.4 169l9.1-0.2l11 0.9l14.5 3.3l3.5 0.6l8 2.9l4.5 1.9l6.5 3.1l10 5.1l3.5 1.5l3.5 1l3 0.5l4.5 0.1l0.3 0.3l-2.2 1l-6.6 1.4l-3.5 0.2l-3-0.2l-7.5-1.3l-17-4.4l-6-1.3l-6.5-1.1l-7.5-0.7l-6.5-0.3l-5.5 0l-7.5 0.3l-7 0.6l-5.5 0.7l-11.5 2.4l-14 4.1l-22 7.7l-10.1 2.9l-13.9 0l0-0.5l0.7-0.5l12.8-6.4l20-11.2l11.5-5.5l8-3.1l9.5-2.9l10-2.1z'
+import { useId } from 'react'
+
+// The foundation's mark: four hands reaching for one loaf, the idea of the first logo
+// (branding/nqobizitha-final-logo.png) drawn again as a few flat shapes. The same drawing is in
+// public/favicon.svg and branding/modern, so change them together.
+const turns = [45, 135, 225, 315]
+const arm = 'M0-70V-38'
+const fingers = 'M-5.4-40v12M0-40v15.5M5.4-40v13M6-42l6.5 7.5'
+const loaf = 'M29 52c0-11 8-17 19-17s19 6 19 17v5a4 4 0 0 1-4 4H33a4 4 0 0 1-4-4z'
+const cuts = 'M38.5 41l3.5 7M46.5 39.5l3.5 7M54.5 41l3.5 7'
 
 /**
  * Decorative: the name beside it says who we are, so screen readers skip it.
- * Size it with a height class; the width follows.
- * @param {{className?: string}} props
+ * `onDark` adds a gold edge, because the green tile would disappear on dark green.
+ * @param {{onDark?: boolean, className?: string}} props
  */
-export default function Emblem({ className = '' }) {
+export default function Emblem({ onDark = false, className = '' }) {
+  const tile = useId()
   return (
     <svg
-      viewBox="0 0 297.5 202.5"
-      width="297.5"
-      height="202.5"
-      fillRule="evenodd"
+      viewBox="0 0 96 96"
+      width="96"
+      height="96"
+      fill="none"
       aria-hidden="true"
       focusable="false"
       className={className}
     >
-      <path className="fill-logo-green" d={silhouette} />
-      <path className="fill-logo-gold" d={gold} />
+      <clipPath id={tile}>
+        <rect width="96" height="96" rx="22" />
+      </clipPath>
+      <g clipPath={`url(#${tile})`}>
+        <rect width="96" height="96" className="fill-logo-green" />
+        <g className="stroke-logo-gold">
+          {turns.map(turn => (
+            <g key={turn} transform={`translate(48 48) rotate(${turn}) translate(0 -2)`}>
+              <path d={arm} strokeWidth="15" />
+              <path d={fingers} strokeWidth="4.4" strokeLinecap="round" />
+            </g>
+          ))}
+        </g>
+        <path className="fill-surface" d={loaf} />
+        <path className="stroke-logo-green" d={cuts} strokeWidth="3" strokeLinecap="round" />
+      </g>
+      {onDark && (
+        <rect
+          x="1.5"
+          y="1.5"
+          width="93"
+          height="93"
+          rx="20.5"
+          strokeWidth="3"
+          className="stroke-logo-gold"
+        />
+      )}
     </svg>
   )
 }

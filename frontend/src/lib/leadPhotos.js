@@ -1,6 +1,6 @@
 import { activities, campaigns, heroPhotos } from '../data/content'
 import { galleryItems, photoAlbums } from '../data/stories'
-import { photoSizes, tallCampaignPhoto, wideHeroPhoto } from './photoSizes'
+import { photoSizes, tallCampaignPhoto } from './photoSizes'
 
 // For the screens where a <picture> falls back to its plain <img>.
 const otherwise = media => `not all and ${media}`
@@ -21,10 +21,7 @@ const activityPhoto = activities[0].photo
  * src/test/performance.test.jsx checks that the two stay the same.
  */
 export const leadPhotos = {
-  '/': [
-    { media: otherwise(wideHeroPhoto), srcSet: heroPhoto.srcSet, sizes: photoSizes.hero },
-    { media: wideHeroPhoto, srcSet: heroPhoto.wideSrcSet, sizes: photoSizes.hero },
-  ],
+  '/': [{ src: heroPhoto.src, srcSet: heroPhoto.srcSet, sizes: photoSizes.hero }],
   '/campaigns': campaignPhoto.tall
     ? [
         { media: otherwise(tallCampaignPhoto), src: campaignPhoto.src },

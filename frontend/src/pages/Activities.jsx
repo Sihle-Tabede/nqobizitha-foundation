@@ -1,4 +1,5 @@
 import ActivityCard from '../components/ActivityCard'
+import HikingClub from '../components/HikingClub'
 import {
   ButtonLink,
   CallToAction,
@@ -15,7 +16,7 @@ export default function Activities() {
   return (
     <>
       <PageHeader
-        title="Boxing, awards and long walks"
+        title="Boxing, awards, hikes and long walks"
         intro="These are the days when people come out to cheer, to walk, and to say thank you."
         breadcrumbs={[{ label: 'Our work', to: '/programmes' }, { label: 'Events' }]}
       />
@@ -32,6 +33,8 @@ export default function Activities() {
           ))}
         </div>
       </Section>
+
+      <HikingClub />
 
       <Section
         tone="tint"

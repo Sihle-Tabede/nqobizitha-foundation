@@ -10,8 +10,6 @@ const KB = 1024
 const budget = {
   // Photos on the first screen, on cards and in the photo grid.
   page: 90 * KB,
-  // The homepage photos at the sizes only wide screens download, never a phone.
-  wideHero: 180 * KB,
   // A photo opened larger in the photo viewer.
   viewer: 200 * KB,
 }
@@ -28,7 +26,6 @@ const pagePhotos = new Set([
   // Every photo that can go up appears in the grid, at its thumbnail size if it has one.
   ...galleryItems.map(item => item.thumb || item.photo),
 ])
-const wideHeroPhotos = heroPhotos.flatMap(photo => filesIn(photo.wideSrcSet))
 const viewerPhotos = new Set(galleryItems.map(item => item.photo))
 
 describe('photo budget', () => {
@@ -37,12 +34,6 @@ describe('photo budget', () => {
       sizeOf(path),
       `Make ${path} ${budget.page / KB} KB or less, or give it a smaller copy`,
     ).toBeLessThanOrEqual(budget.page)
-  })
-
-  it.each(wideHeroPhotos)('%s is small enough for the top of a wide screen', path => {
-    expect(sizeOf(path), `Make ${path} ${budget.wideHero / KB} KB or less`).toBeLessThanOrEqual(
-      budget.wideHero,
-    )
   })
 
   it.each([...viewerPhotos])('%s is small enough for the photo viewer', path => {

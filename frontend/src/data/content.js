@@ -18,70 +18,91 @@ export const awards2026 = {
   recognition: ['Award trophy', 'Recognition certificate', 'Cash prize / cheque where applicable'],
 }
 
-/** The three crops for phones and tablets, and the three for wide screens, of one place photo. */
-const placePhoto = (name, widest, rest) => ({
-  src: `/images/places/${name}-narrow-960.webp`,
-  srcSet: [640, 960, 1440]
-    .map(width => `/images/places/${name}-narrow-${width}.webp ${width}w`)
-    .join(', '),
-  wideSrcSet: [800, 1280, widest]
-    .map(width => `/images/places/${name}-${width}.webp ${width}w`)
-    .join(', '),
+const heroPhoto = (name, width, height, rest) => ({
+  src: `/images/hero/${name}.webp`,
+  srcSet: `/images/hero/${name}-480.webp 480w, /images/hero/${name}.webp ${width}w`,
+  width,
+  height,
   ...rest,
 })
-const ccBy3 = { licence: 'CC BY 3.0', licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' }
-const ccBySa2 = {
-  licence: 'CC BY-SA 2.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
-}
 
 /*
- * The homepage photos, in the order they show. They are not ours. They show the place, not our
- * work, so the caption says where each one is and who took it, as its licence asks. Phones get a
- * crop with less sky; wide screens get a wider view.
- * The first one is what people see first, so it is the only one downloaded early.
- * To add one: save the six sizes in public/images/places, list them in
- * IMAGE_SOURCE_MANIFEST.json, and use only a photo whose licence allows changes (cropping is one).
+ * The homepage slideshow, in the order it shows: 4:3 crops of photos from the awards and the
+ * boxing tournament. The first is what people see first, so it is the only one downloaded early.
+ * People can be recognised in these. On 20 December 2026 we were told that everyone in them
+ * agreed. Only add a photo once the same is true for it, and record it as `consent` in
+ * IMAGE_SOURCE_MANIFEST.json. If someone changes their mind, delete the entry here and its two
+ * files.
  */
 export const heroPhotos = [
-  placePhoto('pongolapoort-dam', 1920, {
+  heroPhoto('awards-winners', 636, 477, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Four award winners holding their certificates and prize cheques',
+  }),
+  heroPhoto('boxing-bout', 636, 477, {
+    title: 'Nqobizitha Boxing Tournament',
+    alt: 'Two boxers trading punches in the ring',
+  }),
+  heroPhoto('awards-group', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Six people smiling together at the awards, holding up a trophy and a framed certificate',
+  }),
+  heroPhoto('awards-handshake', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'A winner holding a certificate and prize cheque shakes hands with a presenter on the red carpet',
+    credit: 'SOKA SNAP',
+  }),
+  heroPhoto('boxing-guests', 715, 536, {
+    title: 'Nqobizitha Boxing Tournament',
+    alt: 'Three guests dressed up for the boxing tournament, in front of its banner',
+  }),
+  heroPhoto('awards-certificate', 715, 536, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'Three women in evening wear holding up a framed certificate',
+    credit: 'khaCno',
+  }),
+  heroPhoto('medal', 636, 477, {
+    title: 'A medal, a certificate and a few words',
+    alt: 'A man wearing a medal holds his framed certificate and speaks to the room',
+  }),
+  heroPhoto('awards-winner', 694, 521, {
+    title: 'Umuntu Ubongwa Esaphila Awards',
+    alt: 'A winner on the red carpet holding a certificate and a prize cheque',
+    credit: 'SOKA SNAP',
+  }),
+]
+
+/*
+ * From the club's poster for its hike on 4 July 2026. When the next date is known, put it in
+ * `hike`: the website shows it as the next hike until the day has passed, then goes back to
+ * saying the next one is coming soon.
+ */
+export const hikingClub = {
+  title: 'Hiking club',
+  distance: 15,
+  minimumAge: 16,
+  yearlyFee: 100,
+  whatsapp: { number: '27769730537', label: '076 973 0537' },
+  hike: {
+    date: '2026-07-04',
+    time: '5:00 am',
+    place: 'Sivule area, Pongola',
+  },
+  bring: ['Your own food', 'Water', 'Any medication you need'],
+  photo: {
+    src: '/images/places/pongolapoort-dam-narrow-960.webp',
+    srcSet:
+      '/images/places/pongolapoort-dam-narrow-640.webp 640w, /images/places/pongolapoort-dam-narrow-960.webp 960w',
     alt: 'Green bushveld in front of Pongolapoort Dam, with mountains on the far side of the water',
+    width: 960,
+    height: 600,
     place: 'Pongolapoort Dam, near Pongola',
     author: 'Robert Cutts',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pongolapoort_Dam.jpg',
-    ...ccBySa2,
-  }),
-  placePhoto('pongola-river', 1600, {
-    alt: 'The Pongola River curving past bright green banks and dry golden grass, with bushveld behind',
-    place: 'The Pongola River',
-    author: 'Hendrik van den Berg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pongola_River_-_panoramio_(1).jpg',
-    ...ccBy3,
-  }),
-  placePhoto('pongola-river-dusk', 1600, {
-    alt: 'Antelope grazing on a lawn above the Pongola River at dusk, beside a lit thatched lodge',
-    place: 'The Pongola River at dusk',
-    author: 'Hendrik van den Berg',
-    sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Nkwazi_Lake_Lodge_view_over_Pongola_River_-_panoramio.jpg',
-    ...ccBy3,
-  }),
-  placePhoto('pongola-river-boats', 1600, {
-    alt: 'Small boats moored on the calm water where the Pongola River meets the dam',
-    place: 'Boats on the Pongola River',
-    author: 'Hendrik van den Berg',
-    sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Harbour_at_Nkwazi_Lake_Lodge_-_panoramio.jpg',
-    ...ccBy3,
-  }),
-  placePhoto('phongolo-valley', 1920, {
-    alt: 'The Phongolo River winding between steep green hills, seen from a rocky lookout',
-    place: 'Phongolo River valley, Ithala Game Reserve',
-    author: 'Bernard Dupont',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Phongolo_River_Valley_(32047155390).jpg',
-    ...ccBySa2,
-  }),
-]
+    licence: 'CC BY-SA 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+  },
+}
 
 /*
  * Photos used outside the gallery show nobody's face. Keep it that way until the
