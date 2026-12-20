@@ -16,10 +16,9 @@ import {
   Select,
   StatusBanner,
 } from '../components/ui'
-import { campaigns } from '../data/content'
 import { formatCurrency } from '../lib/format'
+import { useCampaigns } from '../lib/published'
 
-const [campaign] = campaigns
 const amounts = [100, 250, 500, 1000]
 
 const helpNow = [
@@ -41,6 +40,7 @@ const helpNow = [
 ]
 
 export default function Donate() {
+  const [campaign] = useCampaigns()
   const [amount, setAmount] = useState('250')
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
@@ -90,14 +90,16 @@ export default function Donate() {
             title="How giving will work"
             copy="Try it out. It’s only an example, so no money is taken and nothing is saved."
           />
-          <FactList
-            className="mt-6"
-            facts={[
-              ['Campaign', campaign.title],
-              ['Raised for', campaign.purpose],
-              ['Goal', formatCurrency(campaign.goal)],
-            ]}
-          />
+          {campaign && (
+            <FactList
+              className="mt-6"
+              facts={[
+                ['Campaign', campaign.title],
+                ['Raised for', campaign.purpose],
+                ['Goal', campaign.goal && formatCurrency(campaign.goal)],
+              ].filter(([, value]) => value)}
+            />
+          )}
         </div>
 
         <Card as="div">
@@ -117,7 +119,7 @@ export default function Donate() {
               <Field>
                 <Label htmlFor="donation-cause">What would you like to support?</Label>
                 <Select id="donation-cause">
-                  <option>{campaign.title}</option>
+                  {campaign && <option>{campaign.title}</option>}
                   <option>The foundation’s general work</option>
                 </Select>
               </Field>

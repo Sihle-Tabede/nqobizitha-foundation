@@ -2,6 +2,7 @@
  * Jobs run by hand:
  *   npm run setup                                  makes backend/.env with a new encryption key
  *   npm run staff:add -- --email a@b.org --name "Full Name" --roles administrator
+ *   npm run staff:reset-two-step -- --email a@b.org
  *   npm run nominations:window -- --opens 2027-01-10 --closes 2027-02-28
  *   npm run nominations:window -- --close          closes nominations now
  *   npm run email:test -- --to you@example.org     sends one email now, to check the settings
@@ -9,15 +10,16 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
+import { eq } from 'drizzle-orm'
 import { checkEmail, checkName, normaliseEmail } from '../../shared/accountRules.js'
 import { isStaffRole, STAFF_ROLES } from '../../shared/roles.js'
 import { audit } from './audit.js'
 import { loadEnvFile, readConfig } from './config.js'
 import { openDatabase } from './db/index.js'
 import { accounts, settings } from './db/schema.js'
-import { emailHtml, emails, makeSender, queueEmail } from './email.js'
-import { newId } from './lib/security.js'
-import { accountLimits, makeLink } from './routes/accounts.js'
+import { emailHtml, makeSender } from './email.js'
+import { addStaff as addStaffAccount } from './routes/staff.js'
+import { endSessionsOf } from './sessions.js'
 
 const [command, ...rest] = process.argv.slice(2)
 
@@ -58,25 +60,45 @@ async function addStaff() {
   }
   const email = normaliseEmail(values.email)
   await withDatabase(async (db, config) => {
-    const now = new Date()
-    const id = newId('acc')
-    const name = values.name!.trim()
+    const added = await addStaffAccount(
+      db,
+      { name: values.name!, email, roles },
+      { detail: { by: 'command line' } },
+      new Date(),
+    )
+    if (!added) throw new Error(`${email} has an account that isn't confirmed, or is switched off.`)
+    if (added.isNew) {
+      console.log(`Added ${added.account.name} (${roles.join(', ')}). We've emailed them a link to choose a password.`)
+      if (!config.production) console.log(`The link, for development: ${config.SITE_URL}${added.path}`)
+    } else {
+      console.log(`${email} already had an account. It now has these roles too: ${roles.join(', ')}.`)
+      console.log('They sign in with the same password, then set up an authenticator app if they have none.')
+    }
+  })
+}
+
+/** For an only administrator whose phone and recovery codes are both gone. */
+async function resetTwoStep() {
+  const { values } = parseArgs({ args: rest, options: { email: { type: 'string' } } })
+  if (checkEmail(values.email)) throw new Error('Give --email with the address of the staff account.')
+  const email = normaliseEmail(values.email)
+  await withDatabase(async db => {
     await db.transaction(async tx => {
-      // A verified account with no password yet: they choose one from the emailed link.
-      const [made] = await tx
-        .insert(accounts)
-        .values({ id, name, email, emailVerifiedAt: now, roles: ['member', ...roles], createdAt: now })
-        .onConflictDoNothing({ target: accounts.email })
+      const [account] = await tx
+        .update(accounts)
+        .set({ totpSecret: null, totpLastStep: null, recoveryCodes: [] })
+        .where(eq(accounts.email, email))
         .returning()
-      if (!made) throw new Error(`${email} already has an account.`)
-      const token = await makeLink(tx, 'reset', id, accountLimits.staffWelcomeLink, now)
-      const path = `/reset-password?token=${token}`
-      await queueEmail(tx, email, emails.staffWelcome(name, path), now)
-      await audit(tx, now, { action: 'staff.added', target: id, detail: { roles, by: 'command line' } })
-      console.log(`Added ${name} (${roles.join(', ')}). We've emailed them a link to choose a password.`)
-      if (!config.production) console.log(`The link, for development: ${config.SITE_URL}${path}`)
+      if (!account) throw new Error(`Nobody has an account with ${email}.`)
+      await endSessionsOf(tx, account.id)
+      await audit(tx, new Date(), {
+        action: 'staff.two_step_reset',
+        target: account.id,
+        detail: { name: account.name, by: 'command line' },
+      })
     })
   })
+  console.log(`Done. ${email} sets up an authenticator app again at the next sign-in.`)
 }
 
 async function nominationWindow() {
@@ -125,6 +147,7 @@ async function testEmail() {
 const commands: Record<string, () => unknown> = {
   setup,
   'staff:add': addStaff,
+  'staff:reset-two-step': resetTwoStep,
   'nominations:window': nominationWindow,
   'email:test': testEmail,
 }

@@ -23,7 +23,13 @@ import {
 import { asc, eq, sql } from '../../../backend/node_modules/drizzle-orm/index.js'
 import { generateSync } from '../../../backend/node_modules/otplib/dist/index.js'
 
-export default async function startApi({ provide }) {
+// Test files run at the same time, so each one that empties the database has an API of its own.
+export default async function startApis({ provide }) {
+  const stops = [await startApi(provide, 'apiOrigin'), await startApi(provide, 'adminApiOrigin')]
+  return () => Promise.all(stops.map(stop => stop()))
+}
+
+async function startApi(provide, name) {
   const config = readConfig({
     NODE_ENV: 'test',
     DATA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -34,7 +40,7 @@ export default async function startApi({ provide }) {
 
   app.post('/__test/reset', async () => {
     await db.execute(
-      sql`truncate accounts, sessions, email_tokens, sign_in_failures, email_outbox, nominations, settings, audit_log restart identity cascade`,
+      sql`truncate accounts, sessions, email_tokens, sign_in_failures, email_outbox, nominations, settings, audit_log, content, media restart identity cascade`,
     )
     return { ok: true }
   })
@@ -96,7 +102,7 @@ export default async function startApi({ provide }) {
 
   await app.listen({ host: '127.0.0.1', port: 0 })
   const { port } = app.server.address()
-  provide('apiOrigin', `http://127.0.0.1:${port}`)
+  provide(name, `http://127.0.0.1:${port}`)
 
   return async () => {
     await app.close()

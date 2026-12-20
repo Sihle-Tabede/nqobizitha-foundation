@@ -2,20 +2,22 @@ import { hikingClub as club } from '../data/content'
 import { usePreferences } from '../context/Preferences'
 import { formatCurrency, formatDate } from '../lib/format'
 import { photoSizes } from '../lib/photoSizes'
+import { useHike } from '../lib/published'
 import { ButtonLink, FactList, NewTabLink, Photo, Section, SectionHeading } from './ui'
 
-const { hike, photo, whatsapp } = club
+const { photo, whatsapp } = club
 const joinLink = `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(
   'Hello, I would like to join the hiking club.',
 )}`
 
 // The day itself still counts as to come, in South African time.
-const stillToCome = now => now < new Date(`${hike.date}T23:59:59+02:00`)
+const stillToCome = (hike, now) => now < new Date(`${hike.date}T23:59:59+02:00`)
 
 /** What the hiking club is, what to bring, and how to join it on WhatsApp. */
 export default function HikingClub({ now = new Date() }) {
   const { lowData } = usePreferences()
-  const upcoming = stillToCome(now)
+  const hike = useHike()
+  const upcoming = stillToCome(hike, now)
   const day = formatDate(hike.date, { weekday: 'long', month: 'long' })
   return (
     <Section

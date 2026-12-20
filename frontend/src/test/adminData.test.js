@@ -7,6 +7,8 @@ import {
   isSafeEvidenceUrl,
   isSafeMediaUrl,
 } from '../admin/adminData'
+import { contentRules, checkRecord, cleanRecord } from '@shared/contentRules.js'
+import { modules } from '../admin/adminData'
 import { awards2026 } from '../data/content'
 
 describe('admin URL validation', () => {
@@ -68,7 +70,10 @@ describe('browser workspace validation', () => {
         awards: initialContent.awards,
       },
     })
-    expect(loaded.campaigns).toEqual([draft])
+    // Questions added since then start empty.
+    expect(loaded.campaigns).toEqual([
+      { ...draft, purpose: '', goal: '', route: '', distance: '', imageAlt: '' },
+    ])
     expect(loaded.events).toEqual(initialContent.events)
     expect(loaded.programmes).toEqual(initialContent.programmes)
     expect(loaded.categories).toEqual(initialContent.categories)
@@ -105,6 +110,33 @@ describe('checking a draft before it is saved', () => {
   it('accepts the website text as it is', () => {
     for (const [moduleId, records] of Object.entries(initialContent)) {
       for (const record of records) expect(findProblems(record, moduleId)).toEqual({})
+    }
+  })
+})
+
+describe('the rules the admin and the API share', () => {
+  // The editor's fields, as the API's rules describe them.
+  const asRule = ({ type, required, requiredWith, maxLength, options }) => ({
+    type: type === 'textarea' ? 'text' : type,
+    ...(required && { required }),
+    ...(requiredWith && { requiredWith }),
+    ...(type !== 'photo' && type !== 'year' && maxLength && { maxLength }),
+    ...(options && { options }),
+  })
+
+  it.each(Object.keys(contentRules))('asks the same questions about %s', moduleId => {
+    const fields = modules[moduleId].fields.filter(field => !field.preview)
+    const expected = Object.fromEntries(
+      Object.entries(contentRules[moduleId]).map(([key, rule]) => [key, asRule(rule)]),
+    )
+    expect(Object.fromEntries(fields.map(field => [field.key, asRule(field)]))).toEqual(expected)
+  })
+
+  it('lets every built-in text be published as it is', () => {
+    for (const moduleId of Object.keys(contentRules)) {
+      for (const record of initialContent[moduleId]) {
+        expect(checkRecord(moduleId, cleanRecord(moduleId, record))).toEqual({})
+      }
     }
   })
 })

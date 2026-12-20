@@ -9,7 +9,9 @@ export default function ActivityCard({ activity, priority = false }) {
   const { label, ...destination } = activity.link
   return (
     <article className="flex flex-col">
-      <Photo photo={activity.photo} sizes={photoSizes.activity} priority={priority} />
+      {activity.photo && (
+        <Photo photo={activity.photo} sizes={photoSizes.activity} priority={priority} />
+      )}
       <h3 className="mt-5 text-xl">{activity.title}</h3>
       <dl className="mt-3 text-base text-ink-muted">
         <div>

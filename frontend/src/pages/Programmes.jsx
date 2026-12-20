@@ -8,7 +8,7 @@ import {
   Section,
   TextLink,
 } from '../components/ui'
-import { programmes } from '../data/content'
+import { useProgrammes } from '../lib/published'
 
 const themes = [
   { value: 'all', label: 'Everything' },
@@ -20,6 +20,7 @@ const themes = [
 ]
 
 export default function Programmes() {
+  const programmes = useProgrammes()
   const [theme, setTheme] = useState('all')
   const visible = theme === 'all' ? programmes : programmes.filter(item => item.theme === theme)
 

@@ -3,7 +3,7 @@
  * on the public website, and editing them NEVER changes the website.
  * Do not store personal information, beneficiary records, passwords or credentials here.
  */
-import { activities, awards2026, campaigns, programmes } from '../data/content'
+import { activities, awards2026, campaigns, hikingClub, programmes } from '../data/content'
 import {
   awardCategories2026,
   awardGroups2026,
@@ -17,7 +17,28 @@ export const ADMIN_STORAGE_KEY = 'nqobizitha.admin.preview.v1'
 export const ADMIN_DATA_VERSION = 1
 
 const photoHint = 'Paste the photo’s address. It starts with https:// or /images/.'
+// The photo of something and the words for people who can't see it, which go together.
+const photoFields = [
+  { key: 'image', label: 'Photo (optional)', type: 'photo', hint: photoHint },
+  {
+    key: 'imageAlt',
+    label: 'Describe the photo',
+    hint: 'Needed when there is a photo, for people who can’t see it. Say what it shows.',
+    type: 'textarea',
+    maxLength: 300,
+    requiredWith: 'image',
+  },
+]
 const categoryGroups = awardGroups2026.filter(group => group !== 'All categories')
+// How the Our work page files each programme, and what the admin calls it.
+const themes = {
+  relief: 'Families',
+  youth: 'Youth',
+  education: 'Education',
+  sport: 'Sport',
+  community: 'Community',
+}
+const themeNames = Object.values(themes)
 const nomineeKinds = ['person', 'business', 'organisation', 'event', 'brand'].map(
   nomineeLabelForKind,
 )
@@ -65,10 +86,47 @@ export const modules = {
         required: true,
         maxLength: 1200,
       },
-      { key: 'image', label: 'Photo (optional)', type: 'photo', hint: photoHint },
+      ...photoFields,
     ],
-    empty: { title: '', when: '', date: '', location: '', description: '', image: '' },
+    empty: {
+      title: '',
+      when: '',
+      date: '',
+      location: '',
+      description: '',
+      image: '',
+      imageAlt: '',
+    },
     summary: item => [item.date ? formatDate(item.date) : item.when, item.location],
+  },
+  hiking: {
+    label: 'Hiking club',
+    singular: 'next hike',
+    noun: 'the next hike',
+    listTitle: 'The next hike',
+    description: 'Say when and where the hiking club goes next.',
+    none: { title: 'No hike yet', copy: 'Go to Your data and start again from the website text.' },
+    fields: [
+      { key: 'date', label: 'Date', type: 'date', required: true },
+      {
+        key: 'time',
+        label: 'What time does it start?',
+        type: 'text',
+        required: true,
+        maxLength: 40,
+        hint: 'For example: 5:00 am.',
+      },
+      {
+        key: 'place',
+        label: 'Where do people meet?',
+        type: 'text',
+        required: true,
+        maxLength: 140,
+      },
+    ],
+    empty: { date: '', time: '', place: '' },
+    note: 'The events page shows this as the next hike until the day has passed. After that it says the next one is coming soon.',
+    summary: item => [item.date && formatDate(item.date), item.time],
   },
   campaigns: {
     label: 'Campaigns',
@@ -93,9 +151,28 @@ export const modules = {
         type: 'select',
         options: ['Planning', 'Upcoming', 'In progress', 'Completed'],
       },
-      { key: 'image', label: 'Photo (optional)', type: 'photo', hint: photoHint },
+      { key: 'purpose', label: 'Who or what is it for? (optional)', type: 'text', maxLength: 140 },
+      {
+        key: 'goal',
+        label: 'Goal in rand (optional)',
+        type: 'number',
+        hint: 'Numbers only, like 300000. Leave it empty until it has been agreed.',
+      },
+      { key: 'route', label: 'Route (optional)', type: 'text', maxLength: 140 },
+      { key: 'distance', label: 'Distance (optional)', type: 'text', maxLength: 40 },
+      ...photoFields,
     ],
-    empty: { title: '', description: '', phase: 'Planning', image: '' },
+    empty: {
+      title: '',
+      description: '',
+      phase: 'Planning',
+      purpose: '',
+      goal: '',
+      route: '',
+      distance: '',
+      image: '',
+      imageAlt: '',
+    },
     summary: item => [item.phase],
   },
   programmes: {
@@ -108,6 +185,7 @@ export const modules = {
     none: { title: 'Nothing here yet', copy: 'Add a programme to start a draft.' },
     fields: [
       { key: 'title', label: 'Name', type: 'text', required: true, maxLength: 110 },
+      { key: 'theme', label: 'Theme', type: 'select', options: themeNames },
       {
         key: 'description',
         label: 'What do we do, and for whom?',
@@ -115,10 +193,10 @@ export const modules = {
         required: true,
         maxLength: 1200,
       },
-      { key: 'image', label: 'Photo (optional)', type: 'photo', hint: photoHint },
+      ...photoFields,
     ],
-    empty: { title: '', description: '', image: '' },
-    summary: () => [],
+    empty: { title: '', theme: themeNames[0], description: '', image: '', imageAlt: '' },
+    summary: item => [item.theme],
   },
   gallery: {
     label: 'Photos',
@@ -150,14 +228,14 @@ export const modules = {
       },
       {
         key: 'description',
-        label: 'The story behind it (optional)',
+        label: 'A line about it (optional)',
         type: 'textarea',
         maxLength: 1200,
       },
       {
         key: 'imageCredit',
         label: 'Who took it? (optional)',
-        hint: 'Note whether we may use it, too.',
+        hint: 'Their name shows beside the photo. Make sure we may use it.',
         type: 'text',
         maxLength: 180,
       },
@@ -191,8 +269,14 @@ export const modules = {
         required: true,
         maxLength: 1800,
       },
+      {
+        key: 'prompt',
+        label: 'A question to end with (optional)',
+        type: 'text',
+        maxLength: 200,
+      },
     ],
-    empty: { title: '', category: '', description: '' },
+    empty: { title: '', category: '', description: '', prompt: '' },
     note: 'Write in the foundation’s own words, and never present them as quotes from people we have helped. A real quote needs that person’s permission.',
     summary: item => [item.category],
   },
@@ -207,7 +291,9 @@ export const modules = {
       copy: 'Go to Your data and start again from the website text.',
     },
     fields: [
-      { key: 'title', label: 'Name', type: 'text', required: true, maxLength: 140 },
+      // The name is part of the logo, and every page links to the same social media, so those
+      // three are changed in the website's code (preview: true keeps them out of the real admin).
+      { key: 'title', label: 'Name', type: 'text', required: true, maxLength: 140, preview: true },
       { key: 'tagline', label: 'Slogan (optional)', type: 'text', maxLength: 140 },
       {
         key: 'description',
@@ -232,8 +318,8 @@ export const modules = {
         maxLength: 20,
         hint: 'The foundation’s own number, never a personal one.',
       },
-      { key: 'facebook', label: 'Facebook page (optional)', type: 'link' },
-      { key: 'instagram', label: 'Instagram page (optional)', type: 'link' },
+      { key: 'facebook', label: 'Facebook page (optional)', type: 'link', preview: true },
+      { key: 'instagram', label: 'Instagram page (optional)', type: 'link', preview: true },
       {
         key: 'npoNumber',
         label: 'NPO number (optional)',
@@ -262,7 +348,7 @@ export const modules = {
       npoNumber: '',
       pboNumber: '',
     },
-    note: 'Changes here don’t reach the website yet. For now, someone has to update it by hand.',
+    note: 'Only add numbers and addresses the foundation has confirmed.',
     summary: () => [],
   },
   categories: {
@@ -307,8 +393,15 @@ export const modules = {
         label: 'Where can this be checked? (optional)',
         hint: 'A link to a news story or an official post. It starts with https://.',
         type: 'link',
+        maxLength: 500,
       },
-      { key: 'description', label: 'Notes (optional)', type: 'textarea', maxLength: 1200 },
+      {
+        key: 'description',
+        label: 'Notes for staff (optional)',
+        hint: 'These never show on the website.',
+        type: 'textarea',
+        maxLength: 1200,
+      },
     ],
     empty: {
       title: '',
@@ -317,7 +410,7 @@ export const modules = {
       sourceUrl: '',
       description: '',
     },
-    note: 'Saving a winner here doesn’t make it official. Check each name against the organisers’ records first.',
+    note: 'Check each name against the organisers’ records first.',
     summary: item => [item.category, item.year],
   },
 }
@@ -336,21 +429,30 @@ export const initialContent = {
       location: item.location,
       description: item.description,
       image: item.photo?.src || '',
+      imageAlt: item.photo?.alt || '',
     }),
   ),
+  hiking: [reference('next-hike', { ...hikingClub.hike })],
   campaigns: campaigns.map(item =>
     reference(item.id, {
       title: item.title,
       description: item.description,
-      phase: 'Planning',
+      phase: 'In progress',
+      purpose: item.purpose,
+      goal: String(item.goal ?? ''),
+      route: item.route,
+      distance: item.distance,
       image: item.image,
+      imageAlt: item.photo?.alt || '',
     }),
   ),
   programmes: programmes.map(item =>
     reference(item.id, {
       title: item.title,
+      theme: themes[item.theme],
       description: item.description,
       image: item.photo?.src || '',
+      imageAlt: item.photo?.alt || '',
     }),
   ),
   gallery: galleryItems.map(item =>
@@ -360,7 +462,7 @@ export const initialContent = {
       image: item.photo,
       alt: item.photoAlt,
       description: item.description,
-      imageCredit: item.credit ? `Photo: ${item.credit}` : '',
+      imageCredit: item.credit || '',
     }),
   ),
   reflections: reflections.map(item =>
@@ -368,6 +470,7 @@ export const initialContent = {
       title: item.title,
       category: item.category,
       description: item.summary,
+      prompt: item.prompt,
     }),
   ),
   // The website has no mission, vision, email, phone or registration numbers yet, so those
@@ -376,7 +479,7 @@ export const initialContent = {
     reference('foundation-profile', {
       title: site.name,
       tagline: 'One Bread Can Feed a Community.',
-      description: site.description,
+      description: site.about,
       mission: '',
       vision: '',
       email: site.contact.email ?? '',
@@ -414,7 +517,7 @@ export const currentWebsiteHighlights = [
 
 export function getDisplayLabel(item, moduleId) {
   if (moduleId === 'awards') return item.title
-  return item.title || 'Untitled draft'
+  return item.title || item.place || modules[moduleId]?.label || 'Untitled draft'
 }
 
 /** Accept only https and site-relative image URLs; prohibit data and script URLs. */
@@ -440,13 +543,15 @@ export function isSafeEvidenceUrl(value) {
 }
 
 const patterns = {
+  number: /^[1-9]\d{0,8}$/,
   year: /^(19|20)\d{2}$/,
   date: /^\d{4}-\d{2}-\d{2}$/,
   email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   phone: /^\+?[\d\s()-]{7,20}$/,
 }
 
-const typeProblems = {
+export const typeProblems = {
+  number: 'Enter a whole number, like 300000.',
   year: 'Enter a year, like 2024.',
   date: 'Enter the date, or leave it empty.',
   email: 'Enter an email address, like info@example.org.',
@@ -468,7 +573,8 @@ export function findProblems(values, moduleId) {
   for (const field of modules[moduleId].fields) {
     const value = String(values[field.key] ?? '').trim()
     if (!value) {
-      if (field.required) problems[field.key] = 'Please fill this in.'
+      if (field.required || (field.requiredWith && values[field.requiredWith]))
+        problems[field.key] = 'Please fill this in.'
     } else if (!fitsField(field, value)) {
       problems[field.key] = typeProblems[field.type]
     }

@@ -17,7 +17,7 @@ import { usePreferences } from '../context/Preferences'
 import { useAuth } from '../context/Auth'
 import { mainLinks, moreLinks } from '../data/navigation'
 import { site } from '../data/site'
-import { ADMIN_PREVIEW_ENABLED } from '../lib/adminPreview'
+import { HAS_ADMIN } from '../lib/adminPreview'
 import { isStaff } from '../lib/roles'
 
 const barItem =
@@ -39,7 +39,7 @@ export default function Navbar() {
   // Staff go to the admin when this build has it. Everyone else signed in goes to their account.
   const account = !user
     ? { to: '/sign-in', label: 'Sign in' }
-    : ADMIN_PREVIEW_ENABLED && isStaff(user)
+    : HAS_ADMIN && isStaff(user)
       ? { to: '/admin', label: 'Admin' }
       : { to: '/account', label: 'Account' }
 

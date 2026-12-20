@@ -7,6 +7,7 @@ import {
   StatusBanner,
 } from '../components/ui'
 import { site, socialLinks } from '../data/site'
+import { useFoundation } from '../lib/published'
 
 const channels = [
   {
@@ -37,6 +38,7 @@ const shortcuts = [
 ]
 
 export default function Contact() {
+  const { phone, email } = useFoundation()
   return (
     <>
       <PageHeader
@@ -81,9 +83,27 @@ export default function Contact() {
         <div>
           <SectionHeading title="Where we are" />
           <p className="mt-5 text-lg font-bold">{site.locationDisplay}</p>
-          <p className="mt-3 text-ink-muted">
-            We’ll add a phone number and email address here once they are confirmed.
-          </p>
+          {phone && (
+            <p className="mt-3">
+              Phone:{' '}
+              <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="inline-link">
+                {phone}
+              </a>
+            </p>
+          )}
+          {email && (
+            <p className="mt-1 break-words">
+              Email:{' '}
+              <a href={`mailto:${email}`} className="inline-link">
+                {email}
+              </a>
+            </p>
+          )}
+          {!phone && !email && (
+            <p className="mt-3 text-ink-muted">
+              We’ll add a phone number and email address here once they are confirmed.
+            </p>
+          )}
         </div>
       </Section>
     </>

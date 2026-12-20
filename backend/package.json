@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "setup": "tsx src/cli.ts setup",
     "staff:add": "tsx src/cli.ts staff:add",
+    "staff:reset-two-step": "tsx src/cli.ts staff:reset-two-step",
     "nominations:window": "tsx src/cli.ts nominations:window",
     "email:test": "tsx src/cli.ts email:test",
     "check": "npm run typecheck && npm run test && npm run build && npm audit --audit-level=high"

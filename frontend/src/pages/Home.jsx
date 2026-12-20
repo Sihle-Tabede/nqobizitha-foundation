@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import CampaignCard from '../components/CampaignCard'
 import CircularGallery from '../components/CircularGallery'
@@ -13,9 +14,10 @@ import {
   TextLink,
 } from '../components/ui'
 import { usePreferences } from '../context/Preferences'
-import { activities, campaigns, heroPhotos } from '../data/content'
+import { activities, heroPhotos } from '../data/content'
 import { socialLinks } from '../data/site'
-import { galleryItems, photoAlbums } from '../data/stories'
+import { photoAlbums } from '../data/stories'
+import { useCampaigns, useFoundation, useGalleryItems } from '../lib/published'
 
 const work = [
   {
@@ -68,22 +70,28 @@ const awards = activities.find(activity => activity.id === 'recognition-awards')
 // The homepage only needs the photos; the stories behind them are on the photos page.
 // It takes one photo from each album in turn, so every kind of event shows up early,
 // and leaves out photos this page already uses further up.
-const usedAbove = new Set(
-  [campaigns[0].photo, awards.photo].flatMap(photo => [photo?.src, photo?.tall?.src]),
-)
-const albumQueues = photoAlbums.map(album =>
-  galleryItems.filter(item => item.category === album.category && !usedAbove.has(item.photo)),
-)
-const galleryPreview = Array.from(
-  { length: Math.max(0, ...albumQueues.map(queue => queue.length)) },
-  (_, round) => albumQueues.map(queue => queue[round]),
-)
-  .flat()
-  .filter(Boolean)
-  .map(({ id, photo, thumb, photoAlt }) => ({ id, image: thumb || photo, photoAlt }))
+function previewOf(galleryItems, campaign) {
+  const usedAbove = new Set(
+    [campaign?.photo, awards.photo].flatMap(photo => [photo?.src, photo?.tall?.src]),
+  )
+  const albumQueues = photoAlbums.map(album =>
+    galleryItems.filter(item => item.category === album.category && !usedAbove.has(item.photo)),
+  )
+  return Array.from(
+    { length: Math.max(0, ...albumQueues.map(queue => queue.length)) },
+    (_, round) => albumQueues.map(queue => queue[round]),
+  )
+    .flat()
+    .filter(Boolean)
+    .map(({ id, photo, thumb, photoAlt }) => ({ id, image: thumb || photo, photoAlt }))
+}
 
 export default function Home() {
   const { lowData } = usePreferences()
+  const { tagline } = useFoundation()
+  const [campaign] = useCampaigns()
+  const galleryItems = useGalleryItems()
+  const galleryPreview = useMemo(() => previewOf(galleryItems, campaign), [galleryItems, campaign])
   return (
     <>
       <section className="on-dark bg-primary-950" aria-labelledby="home-title">
@@ -100,7 +108,7 @@ export default function Home() {
           )}
           <div className="px-5 pb-12 pt-6 sm:px-0 sm:py-12 lg:py-0">
             <h1 id="home-title" className="text-5xl">
-              One Bread Can Feed a Community.
+              {tagline || 'One Bread Can Feed a Community.'}
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-inverse-muted">
               We are a community foundation in Pongola, KwaZulu-Natal. We help families after a
@@ -138,15 +146,21 @@ export default function Home() {
         <LinkList items={work} />
       </Section>
 
-      <Section tone="tint" aria-labelledby="home-campaign-title">
-        <CampaignCard
-          campaign={campaigns[0]}
-          titleId="home-campaign-title"
-          title="On foot from Pongola to Durban, for two families"
-        >
-          <ButtonLink to="/campaigns">Read about the walk</ButtonLink>
-        </CampaignCard>
-      </Section>
+      {campaign && (
+        <Section tone="tint" aria-labelledby="home-campaign-title">
+          <CampaignCard
+            campaign={campaign}
+            titleId="home-campaign-title"
+            title={
+              campaign.changed ? undefined : 'On foot from Pongola to Durban, for two families'
+            }
+          >
+            <ButtonLink to="/campaigns">
+              {campaign.changed ? 'Read about the campaign' : 'Read about the walk'}
+            </ButtonLink>
+          </CampaignCard>
+        </Section>
+      )}
 
       <Section aria-labelledby="home-help-title">
         <SectionHeading id="home-help-title" title="Three ways to help" />

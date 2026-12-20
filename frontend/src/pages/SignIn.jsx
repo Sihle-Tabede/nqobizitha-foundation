@@ -12,7 +12,7 @@ import { Button, ButtonLink, CopyIcon, Icon, Loading, StatusBanner } from '../co
 import { useAuth } from '../context/Auth'
 import { checkEmail, CODE_LENGTH, cleanCode, looksLikeCode } from '@shared/accountRules.js'
 import * as accounts from '../lib/accounts'
-import { ADMIN_PREVIEW_ENABLED } from '../lib/adminPreview'
+import { HAS_ADMIN } from '../lib/adminPreview'
 import { isStaff } from '../lib/roles'
 
 export default function SignIn() {
@@ -59,7 +59,7 @@ const endedMessages = {
 /** Where to go once signed in. */
 function destination(from, user) {
   const staff = isStaff(user)
-  return safeReturn(from, { staff }) || (staff && ADMIN_PREVIEW_ENABLED ? '/admin' : '/account')
+  return safeReturn(from, { staff }) || (staff && HAS_ADMIN ? '/admin' : '/account')
 }
 
 /* Accounts open: email and password, then a code for staff. */
@@ -162,7 +162,7 @@ function AccountSignIn() {
   }
 
   if (user) {
-    const toAdmin = isStaff(user) && ADMIN_PREVIEW_ENABLED
+    const toAdmin = isStaff(user) && HAS_ADMIN
     return (
       <AccountPage title="Sign in">
         <div role="status">

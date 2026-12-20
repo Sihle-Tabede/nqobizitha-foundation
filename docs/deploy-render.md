@@ -36,7 +36,7 @@ If Render shows different ones (because a name was taken), change the two places
 On a **paid** API, open the service's **Shell** in the Dashboard:
 
 ```bash
-node dist/cli.js staff:add --email person@example.org --name "Full Name" --roles administrator
+node dist/cli.js staff:add --email person@example.org --name "Full Name" --roles administrator,approver
 node dist/cli.js nominations:window --opens 2027-01-10 --closes 2027-02-28T23:59:00+02:00
 ```
 
@@ -49,14 +49,14 @@ On the **free** plan there is no Shell, so run the same jobs from your computer:
    ```powershell
    $env:DATABASE_URL = "<External Database URL>?sslmode=require&uselibpqcompat=true"
    $env:SITE_URL = "https://nqobizitha-foundation.onrender.com"
-   npm run staff:add -- --email person@example.org --name "Full Name" --roles administrator
+   npm run staff:add -- --email person@example.org --name "Full Name" --roles administrator,approver
    npm run nominations:window -- --closes 2027-02-28T23:59:00+02:00
    Remove-Item Env:DATABASE_URL, Env:SITE_URL
    ```
 
 4. Remove your IP address from the database again.
 
-The new administrator gets an email with a link to choose a password, and sets up an authenticator app the first time they sign in.
+The new administrator gets an email with a link to choose a password, and sets up an authenticator app the first time they sign in. They add everyone else under **Staff accounts** in the admin. Publishing needs a second person, so add at least one more approver.
 
 ## 5. Check that limits see each visitor
 
@@ -83,7 +83,7 @@ The API needs no domain of its own.
 
 Every push to `main` deploys the half that changed. New database migrations run when the API starts. If a build fails, the version before it keeps running. To deploy only when the GitHub checks pass, change `autoDeployTrigger` to `checksPass` for both services; Render then waits for the checks, so they have to be running.
 
-The admin preview (`/admin`) stays out of the build. It saves nothing to the website yet, so leave `VITE_ENABLE_ADMIN_PREVIEW` unset.
+The admin (`/admin`) is in the build because `VITE_API_BASE_URL` is set. Leave `VITE_ENABLE_ADMIN_PREVIEW` unset: it only adds the old practice version to builds without the API.
 
 ## If something goes wrong
 

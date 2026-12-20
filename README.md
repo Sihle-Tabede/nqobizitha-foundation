@@ -1,6 +1,6 @@
 # Nqobizitha Thabede Foundation — Accessible Community Website
 
-The website of the Nqobizitha Thabede Foundation in uPhongolo, KwaZulu-Natal, and the API behind it. Accounts and nominations work for real. **Voting, donations and the admin are still practice versions**: no money moves and no votes count.
+The website of the Nqobizitha Thabede Foundation in uPhongolo, KwaZulu-Natal, and the API behind it. Accounts, nominations and the admin work for real. **Voting and donations are still practice versions**: no money moves and no votes count.
 
 ## Project layout
 
@@ -62,18 +62,37 @@ No route was removed. Old addresses (such as `/events`, and `/awards/eligibility
 - `/request-assistance`: no confidential intake form until secure infrastructure exists.
 - `/donate`: preview-only amounts with no payment processing or donor-data collection.
 
-## Admin preview
+## The admin
 
-`/admin` is where the foundation drafts changes to the website. It uses the same components and colours as the public site, and has these sections:
+Staff look after the website at `/admin`. They sign in with their own account, a password and a code from an authenticator app, and each role sees only its own sections.
 
-- **Overview:** every section in its group, how many drafts are saved, the dated events and awards dates coming up, and the latest lines of the activity log.
-- **The website:** Events, Campaigns, Our work, Photos, Why we do this, and About the foundation (name, about text, mission, vision, public email address and phone number, Facebook and Instagram pages, NPO and PBO numbers).
-- **The awards:** Award categories, Past winners, and Voting (rules and dates that lock, a change log where unlocking needs a reason, and an example live count).
-- **Keeping track:** the Activity log (opening the preview, every draft added, changed or removed, the voting rules, starting again, downloading, signing out) and Your data (download a copy of the drafts and the log, or start again from the website text).
+**The first administrator.** Stop the API (in development only one program can open the database), then:
 
-Drafts and the log stay in this browser's storage and never change the website, and every screen says so. Nothing asks for a password, because nothing could check it yet: **the preview is not protected, and the activity log is not an audit trail**, since anyone using the browser can change it.
+```bash
+cd backend
+npm run staff:add -- --email you@example.org --name "Your Name" --roles administrator,approver
+```
 
-**Opening it.** `npm run dev` switches it on through `.env.development`: sign in with a staff account (add one with `npm run staff:add` in `backend/`, see "The API" below). Each staff role sees only its own sections. A build with accounts closed still offers **Open the admin preview** on the sign-in page, with no password. A build (`npm run build`) leaves the admin's code out altogether and sends `/admin` to the homepage, unless `VITE_ENABLE_ADMIN_PREVIEW=true` is set when building. Its pages ask search engines not to list them, and `robots.txt` disallows `/admin`. **Never deploy a build with it switched on as a real admin portal.** See `docs/backend-security-plan.md` for what has to happen first.
+Open the link it prints to choose a password (it works for 24 hours). Then start the project again, sign in at `/sign-in`, add the key it shows to an authenticator app, and keep the recovery codes somewhere safe. After that, **Staff accounts** in the admin adds everyone else. Running the command for someone who already has an account adds the roles to it.
+
+**Publishing.** Someone saves a draft and sends it for approval; an approver checks it and publishes it, or sends it back with a reason. On the live site the approver has to be someone who didn't work on the draft, so **the live site needs at least two staff accounts**. While developing, one person can do both (`CONTENT_NEEDS_TWO_PEOPLE` in `backend/.env` changes this).
+
+| Section | What it does |
+| --- | --- |
+| Events, Campaigns, Our work, Photos, Why we do this, Past winners | Change what is there, add to it, take it down and put it back |
+| Hiking club | The date, time and place of the next hike |
+| About the foundation | Slogan, about text, mission, vision, public email address and phone number, NPO and PBO numbers |
+| Nominations | When nominations are open; reading them and deciding on each one |
+| Staff accounts | Adding people, their roles, switching accounts off, resetting a lost authenticator app |
+| Activity log | Who did what. It can't be changed or deleted |
+| Award categories | To read only: the nomination form is built on them |
+| Voting | **Still practice**: it stays in the browser and changes nothing |
+
+**How it reaches the website.** The text in `src/data/` is built into the website. What is published is kept in the database, and the pages lay it over the built-in text when they open (`src/lib/published.js`). If the API can't be reached, the built-in text shows. The name, the logo, the social media links and the homepage slideshow are still changed in the code.
+
+**Photos** are uploaded from the device. The admin makes each one smaller than 90 KB first, which also removes what the camera wrote in the file (such as where it was taken), and asks for a tick that everyone in it agreed.
+
+A build without the API (`VITE_API_BASE_URL` empty) has no admin, unless `VITE_ENABLE_ADMIN_PREVIEW=true` adds the old practice version, which has no password and keeps its drafts in the browser. Never deploy that one.
 
 ## Accounts
 

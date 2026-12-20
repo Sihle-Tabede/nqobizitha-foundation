@@ -4,6 +4,7 @@ import Logo from './Logo'
 import { NewTabLink } from './ui'
 import { footerGroups } from '../data/navigation'
 import { site } from '../data/site'
+import { useFoundation } from '../lib/published'
 
 const linkClass =
   'inline-flex min-h-11 items-center gap-1.5 text-ink-inverse-muted underline-offset-4 hover:text-ink-inverse hover:underline'
@@ -24,6 +25,7 @@ function FooterLink({ to, href, label }) {
 }
 
 export default function Footer() {
+  const { tagline } = useFoundation()
   return (
     <footer className="on-dark bg-primary-950">
       <div className="container-shell grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:py-16">
@@ -33,7 +35,7 @@ export default function Footer() {
             <span className="sr-only">, home</span>
           </Link>
           <p className="mt-6 text-balance font-display text-2xl font-bold">
-            One bread can feed a community.
+            {tagline || 'One bread can feed a community.'}
           </p>
           <p className="mt-2 text-ink-inverse-muted">{site.locationDisplay}</p>
         </div>

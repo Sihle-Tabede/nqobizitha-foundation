@@ -9,10 +9,12 @@ import {
   TextLink,
   Timeline,
 } from '../components/ui'
-import { activities, awards2026 } from '../data/content'
+import { awards2026 } from '../data/content'
 import { socialLinks } from '../data/site'
+import { useEvents } from '../lib/published'
 
 export default function Activities() {
+  const activities = useEvents()
   return (
     <>
       <PageHeader

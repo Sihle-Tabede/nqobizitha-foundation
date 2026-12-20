@@ -9,11 +9,13 @@ import './index.css'
 import ErrorBoundary from './components/ErrorBoundary'
 import { preloadLeadPhoto } from './lib/leadPhotos'
 import { preloadPage } from './lib/pages'
+import { loadPublished } from './lib/published'
 
 // Start downloading this page's own code, and its first photo, now instead of after
 // the first render. Low-data mode hides photos, so then there is nothing to fetch.
 preloadPage(window.location.pathname)
 if (!prefersLowData()) preloadLeadPhoto(window.location.pathname)
+loadPublished()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

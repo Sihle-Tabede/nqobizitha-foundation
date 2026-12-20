@@ -64,7 +64,6 @@ export {
   LuAward as AwardsIcon,
   LuVote as VotingIcon,
   LuHistory as ActivityIcon,
-  LuHardDrive as YourDataIcon,
 } from 'react-icons/lu'
 
 // The brands' own marks, in the colour of the words beside them.
