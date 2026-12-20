@@ -5,8 +5,8 @@
  */
 import { and, eq, lt, ne, or, sql } from 'drizzle-orm'
 import { MEDIA_PATH } from '../../shared/contentRules.js'
-import type { Db } from './db/index.js'
-import { content, emailOutbox, emailTokens, media, sessions, signInFailures } from './db/schema.js'
+import type { Db } from './db/postgres.js'
+import { content, emailOutbox, emailTokens, media, rateLimits, sessions, signInFailures } from './db/schema.js'
 import { limits } from './sessions.js'
 
 const DAY = 24 * 3600_000
@@ -24,6 +24,7 @@ export async function cleanUp(db: Db, now: Date) {
   )
   await db.delete(emailTokens).where(lt(emailTokens.expiresAt, now))
   await db.delete(signInFailures).where(lt(signInFailures.firstAt, before(DAY)))
+  await db.delete(rateLimits).where(lt(rateLimits.resetsAt, now))
   // Sent or given up on, either way.
   await db.delete(emailOutbox).where(lt(emailOutbox.createdAt, before(KEEP_EMAILS)))
   const address = sql`${MEDIA_PATH}::text || ${media.id}`

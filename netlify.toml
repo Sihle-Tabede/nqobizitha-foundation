@@ -1,0 +1,68 @@
+# The website and the API on Netlify (docs/deploy-netlify.md has the steps).
+
+[build]
+  publish = "frontend/dist"
+  # Previews of other branches: the website alone, with accounts closed, because the API would
+  # be working on the live database.
+  command = "npm ci --prefix backend --include=dev && npm ci --prefix frontend --include=dev && npm run build"
+
+[context.production]
+  # Last, once everything has built: checks the settings and updates the database's tables.
+  command = "npm ci --prefix backend --include=dev && npm ci --prefix frontend --include=dev && npm run build && npm run netlify:prepare --prefix backend"
+
+[context.production.environment]
+  # Opens accounts and the admin. An address, never a secret.
+  VITE_API_BASE_URL = "/api/v1"
+
+[functions]
+  directory = "backend/netlify"
+  node_bundler = "esbuild"
+  # Compiled code for hashing passwords, which can't be bundled.
+  external_node_modules = ["argon2"]
+
+# Every page is index.html; the website reads the address. Files that exist win, and so does the API.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# For files and pages. The API's answers get theirs in backend/src/netlify.ts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# Pages search engines should leave out: private, or reached from an email.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/account/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/verify-email"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/reset-password"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Built files have a fingerprint in their names, so browsers can keep them for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+# Photos keep their names, so browsers keep them for a day.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

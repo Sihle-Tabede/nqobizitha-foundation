@@ -79,6 +79,13 @@ export const signInFailures = pgTable('sign_in_failures', {
   firstAt: time('first_at').notNull(),
 })
 
+// How often an address used a route with a limit of its own (src/limits.ts).
+export const rateLimits = pgTable('rate_limits', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  resetsAt: time('resets_at').notNull(),
+})
+
 // Append-only: the API never changes or deletes a row.
 export const auditLog = pgTable(
   'audit_log',

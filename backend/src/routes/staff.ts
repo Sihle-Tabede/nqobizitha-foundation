@@ -9,7 +9,7 @@ import { checkEmail, checkName, normaliseEmail } from '../../../shared/accountRu
 import { isStaffRole, STAFF_ROLES } from '../../../shared/roles.js'
 import { withRole, type AppContext } from '../app.js'
 import { audit, type AuditEntry } from '../audit.js'
-import type { Db } from '../db/index.js'
+import type { Db } from '../db/postgres.js'
 import { accounts } from '../db/schema.js'
 import { emails, queueEmail } from '../email.js'
 import { check, fail, readBody, text } from '../lib/errors.js'

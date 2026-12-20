@@ -6,6 +6,7 @@
  *   npm run nominations:window -- --opens 2027-01-10 --closes 2027-02-28
  *   npm run nominations:window -- --close          closes nominations now
  *   npm run email:test -- --to you@example.org     sends one email now, to check the settings
+ *   node dist/cli.js netlify:prepare               checks Netlify's settings and updates the tables
  */
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,8 +17,10 @@ import { isStaffRole, STAFF_ROLES } from '../../shared/roles.js'
 import { audit } from './audit.js'
 import { loadEnvFile, readConfig } from './config.js'
 import { openDatabase } from './db/index.js'
+import { connect } from './db/postgres.js'
 import { accounts, settings } from './db/schema.js'
 import { emailHtml, makeSender } from './email.js'
+import { netlifyConfig } from './netlify.js'
 import { addStaff as addStaffAccount } from './routes/staff.js'
 import { endSessionsOf } from './sessions.js'
 
@@ -144,12 +147,25 @@ async function testEmail() {
   )
 }
 
+/** Part of every live build on Netlify: a missing setting stops the build, not the website. */
+async function prepareNetlify() {
+  const { DATABASE_URL } = netlifyConfig()
+  const { migrate, close } = connect(DATABASE_URL!)
+  try {
+    await migrate()
+  } finally {
+    await close()
+  }
+  console.log('The settings are complete and the database is up to date.')
+}
+
 const commands: Record<string, () => unknown> = {
   setup,
   'staff:add': addStaff,
   'staff:reset-two-step': resetTwoStep,
   'nominations:window': nominationWindow,
   'email:test': testEmail,
+  'netlify:prepare': prepareNetlify,
 }
 
 try {

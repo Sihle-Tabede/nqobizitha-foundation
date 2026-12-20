@@ -82,13 +82,13 @@ Edit `src/db/schema.ts`, then `npm run db:generate` to write a migration into `d
 
 ## Going live
 
-`docs/deploy-render.md` has the steps for Render. On any host:
+`docs/deploy-netlify.md` has the steps for Netlify, which runs the API on demand (`src/netlify.ts`). On any host that runs it as a server:
 
 - `NODE_ENV=production`. The API refuses to start without `DATABASE_URL`, an `https://` `SITE_URL` and a real email transport. The cookie becomes `__Host-session`, `Secure`.
 - `npm ci --include=dev && npm run build`, then `npm start` (runs `dist/server.js`; keep `drizzle/` next to `dist/`). Jobs run with `node dist/cli.js <job>`.
 - Put it behind the website's own address at `/api/v1` and set `TRUST_PROXY` to the number of proxies in front of it, so limits per IP address see the real address.
 - Keep `DATA_ENCRYPTION_KEY` in the host's secret store. Losing it means every staff member sets up their app again.
-- Run one copy of the API: the email worker and the per-IP limits live in its memory. More copies need the worker moved out and a shared store for the limits.
+- Run one copy of the API: the email worker lives in it. The limits on signing in, emails and uploads are in the database (`src/limits.ts`); only the general limit is in memory.
 - Back up the database, and test restoring it (security plan, section 15).
 
 Once an hour the API deletes sessions and links that have run out, emails older than 30 days, and uploaded photos nothing has used for a week (`src/cleanup.ts`).

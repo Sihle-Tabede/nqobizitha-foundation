@@ -16,8 +16,8 @@ nqobizitha-foundation/
 ├── docs/       the API contract, the security plan, the design system and audits
 ├── scripts/    dev.mjs, which starts both halves together
 ├── package.json  commands that run either half, or both, from here
-├── render.yaml   hosts both halves and the database on Render
-└── .node-version the Node.js version Render and CI use
+├── netlify.toml  hosts both halves on Netlify
+└── .node-version the Node.js version Netlify and CI use
 ```
 
 The website imports the shared files as `@shared/…` (set in `frontend/vite.config.js`); the API imports them by path. Paths such as `src/…`, `public/…` and `IMAGE_SOURCE_MANIFEST.json` in the sections below are inside `frontend/` unless they say `backend/`.
@@ -129,7 +129,7 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 - Visitors are advised not to share identity documents, precise addresses, banking information or sensitive beneficiary stories publicly.
 - Source data is rendered with React's standard escaped text rendering, **not** injected as raw HTML.
 - External links use `rel="noopener noreferrer"` with `target="_blank"` where relevant.
-- Security headers (Content Security Policy, HSTS and others) are set in one place: `render.yaml`. Another host needs the same ones.
+- Security headers (Content Security Policy, HSTS and others) are set in one place: `netlify.toml`. Another host needs the same ones.
 - A build leaves out every photo that still waits for consent, not only its place in the gallery (`frontend/vite.config.js`).
 - The website must be served over HTTPS.
 - Dependencies are pinned to the existing lockfile versions instead of `latest`; update them intentionally after review.
@@ -164,7 +164,7 @@ This starts the API (`http://127.0.0.1:8787/api/v1`) and the website (`http://lo
 
 You can also work inside one folder: `cd frontend` or `cd backend`, then `npm run dev`, `npm test`, `npm run check`. In `frontend/`, `npm run check` covers formatting, lint, tests, the build, the size limits, the colour-token check and a dependency audit; `npm run preview` serves the build.
 
-**Deploying:** `render.yaml` sets up the website, the API and the database on Render. Follow `docs/deploy-render.md`.
+**Deploying:** `netlify.toml` sets up the website and the API on Netlify, with the database at Neon. Follow `docs/deploy-netlify.md`.
 
 ### The API
 

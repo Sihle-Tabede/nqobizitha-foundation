@@ -6,9 +6,10 @@ import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyError, type FastifyRequest } from 'fastify'
 import type { Config } from './config.js'
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { ApiFailure, fail } from './lib/errors.js'
 import { sameText } from './lib/security.js'
+import { limitStore } from './limits.js'
 import { accountRoutes } from './routes/accounts.js'
 import { adminRoutes } from './routes/admin.js'
 import { contentRoutes, publicContentRoutes } from './routes/content.js'
@@ -63,6 +64,7 @@ export async function buildApp({
   if (rateLimits) await app.register(rateLimit, {
     max: 300,
     timeWindow: 5 * 60_000,
+    store: limitStore(db, now),
     errorResponseBuilder: (_request, details) =>
       fail(429, 'rate_limited', { retryAfterSeconds: Math.ceil(details.ttl / 1000) }),
   })

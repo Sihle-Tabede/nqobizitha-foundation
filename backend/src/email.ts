@@ -5,7 +5,7 @@
  */
 import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import type { Config } from './config.js'
-import type { Db } from './db/index.js'
+import type { Db } from './db/postgres.js'
 import { emailOutbox } from './db/schema.js'
 
 export type Email = { to: string; subject: string; text: string; link?: { label: string; path: string } }

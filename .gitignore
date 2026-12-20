@@ -42,3 +42,6 @@ Thumbs.db
 
 # Vite
 *.local
+
+# Netlify's tool: its cache, and which site this folder is joined to
+.netlify/

@@ -20,7 +20,7 @@ Aim: the main content shows within 3 seconds on a slow 4G phone.
 - Each page downloads its own code only when someone opens it. The app starts that download, and the page's first photo, as soon as it starts, not after it has drawn the header.
 - Pointing at, touching or focusing a link starts its page downloading. A few seconds after the first page has loaded, the header's pages download quietly too (not in low-data mode).
 - Photos are WebP, in more than one size where it helps (`srcSet` and `sizes`), and cards get a 4:3 crop instead of a tall photo cropped by the browser.
-- Built code has a fingerprint in its file name, so `render.yaml` lets browsers keep it for a year. Photos are kept for a day.
+- Built code has a fingerprint in its file name, so `netlify.toml` lets browsers keep it for a year. Photos are kept for a day.
 - Fonts are the phone's own, so there is nothing to download.
 
 Measured with Lighthouse 12 (mobile, the default slow 4G and slower processor) on 13 pages:
