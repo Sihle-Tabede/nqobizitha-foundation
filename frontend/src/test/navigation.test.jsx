@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import { AuthProvider } from '../context/Auth'
 import { PreferencesProvider } from '../context/Preferences'
@@ -58,5 +61,17 @@ describe('site header', () => {
       'aria-current',
       'true',
     )
+  })
+})
+
+describe('site footer', () => {
+  it('credits the company that built the website, with its logo', () => {
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    )
+    const logo = screen.getByRole('img', { name: 'TABEXA Technologies' }).getAttribute('src')
+    expect(existsSync(join(process.cwd(), 'public', logo))).toBe(true)
   })
 })

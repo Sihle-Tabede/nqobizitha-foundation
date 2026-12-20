@@ -8,7 +8,7 @@ Most visitors are in and around Pongola, on a phone and on prepaid data. Some ar
 
 So the site:
 
-- puts "Ask for help" one tap away in the menu and in the footer;
+- puts "Ask for help" at the top of every page on wide screens, and in the menu and the footer;
 - shares to WhatsApp first;
 - has a low-data mode that hides photos, switched on by itself when the browser asks to save data;
 - uses plain words and leaves out decoration that does no job.
@@ -36,7 +36,7 @@ With Chrome's own "Slow 4G" setting and nothing cached, the main content of ever
 What keeps it in place:
 
 - `npm run check:budget` (in `npm run check` and in CI): the main script stays under 112 KB compressed (it is mostly React), each page's script under 15 KB, and the styles under 10 KB.
-- `src/test/budget.test.js`: photos on pages stay under 90 KB, and photos opened in the viewer under 200 KB. A photo cleared for the gallery must be compressed first.
+- `src/test/budget.test.js`: photos on pages stay under 90 KB, the homepage photos only wide screens download under 180 KB, and photos opened in the viewer under 200 KB. A photo cleared for the gallery must be compressed first.
 - `src/test/performance.test.jsx`: the photo downloaded early is exactly the one each page shows, so nothing downloads twice.
 
 ## 3. Responsive design

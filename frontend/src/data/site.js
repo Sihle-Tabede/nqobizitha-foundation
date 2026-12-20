@@ -26,3 +26,9 @@ export const site = Object.freeze({
 })
 
 export const { socialLinks } = site
+
+/** The company that built the website, credited in the footer. */
+export const developer = Object.freeze({
+  name: 'TABEXA Technologies',
+  logo: '/images/tabexa-technologies.webp',
+})

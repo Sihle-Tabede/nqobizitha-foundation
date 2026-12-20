@@ -11,6 +11,7 @@ import {
   SectionHeading,
   SecurityIcon,
   StatusBanner,
+  Loading,
 } from '../../components/ui'
 import { useAuth } from '../../context/Auth'
 import { ADMIN_PREVIEW_ENABLED } from '../../lib/adminPreview'
@@ -77,7 +78,7 @@ export default function Overview() {
           to="/account/nominations"
           linkLabel="See your nominations"
         >
-          {nominations.state === 'loading' && <p role="status">Loading…</p>}
+          {nominations.state === 'loading' && <Loading>Loading…</Loading>}
           {nominations.state === 'failed' && <p>We couldn’t load them just now.</p>}
           {nominations.state === 'ready' && !latest && <p>You haven’t sent a nomination yet.</p>}
           {nominations.state === 'ready' && latest && (

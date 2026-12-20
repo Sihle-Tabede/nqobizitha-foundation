@@ -225,7 +225,7 @@ function Join() {
             </InlineError>
           </div>
         </div>
-        <Button type="submit" className="mt-8" disabled={busy}>
+        <Button type="submit" className="mt-8" busy={busy}>
           {busy ? 'Making your account…' : 'Make my account'}
         </Button>
       </form>

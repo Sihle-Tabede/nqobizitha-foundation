@@ -2,13 +2,16 @@ import { useState } from 'react'
 import { usePreferences } from '../../context/Preferences'
 import Icon from './Icon'
 import { NoPhotoIcon } from './icons'
+import Spinner from './Spinner'
 
 /**
  * Photo that respects low-data mode. When a photo is hidden or fails to load,
  * its description is shown as text so nobody misses what it was about.
  * `sources` swaps in a different crop on some screens: for example, phones get a small
  * landscape crop and only wide screens download the tall original.
- * @param {{src: string, alt?: string, className?: string, loading?: 'lazy'|'eager', width?: number|string, height?: number|string, sources?: Array<{media: string, srcSet: string, sizes?: string, width?: number, height?: number}>}} props
+ * `spinner` turns one over the frame until the photo arrives. Use it for a photo someone asked
+ * to see, not for every card; the element around it needs `relative`.
+ * @param {{spinner?: boolean, src: string, alt?: string, className?: string, loading?: 'lazy'|'eager', width?: number|string, height?: number|string, sources?: Array<{media: string, srcSet: string, sizes?: string, width?: number, height?: number}>}} props
  */
 export default function Image({
   src,
@@ -16,10 +19,12 @@ export default function Image({
   className = '',
   loading = 'lazy',
   sources,
+  spinner = false,
   ...props
 }) {
   const { lowData } = usePreferences()
   const [failed, setFailed] = useState(false)
+  const [arrived, setArrived] = useState(false)
 
   if (lowData || failed) {
     return (
@@ -44,9 +49,22 @@ export default function Image({
       loading={loading}
       decoding="async"
       onError={() => setFailed(true)}
+      {...(spinner && { onLoad: () => setArrived(true) })}
       {...props}
     />
   )
+  if (spinner) {
+    return (
+      <>
+        {image}
+        {!arrived && (
+          <span className="appear-after-pause pointer-events-none absolute inset-0 grid place-items-center text-ink-inverse">
+            <Spinner size="lg" />
+          </span>
+        )}
+      </>
+    )
+  }
   if (!sources?.length) return image
 
   // display: contents keeps the layout exactly as if the <img> stood on its own.

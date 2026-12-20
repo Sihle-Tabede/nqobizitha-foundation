@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import DeveloperCredit from './DeveloperCredit'
 import Logo from './Logo'
 import { NewTabLink } from './ui'
 import { footerGroups } from '../data/navigation'
@@ -31,7 +32,9 @@ export default function Footer() {
             <Logo onDark />
             <span className="sr-only">, home</span>
           </Link>
-          <p className="mt-5 font-display text-xl">One bread can feed a community.</p>
+          <p className="mt-6 text-balance font-display text-2xl font-bold">
+            One bread can feed a community.
+          </p>
           <p className="mt-2 text-ink-inverse-muted">{site.locationDisplay}</p>
         </div>
 
@@ -50,11 +53,14 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-border-inverse">
-        <div className="container-shell flex flex-wrap items-center justify-between gap-x-6 py-3 text-sm text-ink-inverse-muted">
-          <p>
-            © {new Date().getFullYear()} {site.name}
-          </p>
-          <FooterLink to="/privacy" label="Privacy and staying safe online" />
+        <div className="container-shell flex flex-col gap-x-8 gap-y-4 py-6 text-sm text-ink-inverse-muted md:flex-row md:items-center md:justify-between">
+          <div>
+            <p>
+              © {new Date().getFullYear()} {site.name}
+            </p>
+            <FooterLink to="/privacy" label="Privacy and staying safe online" />
+          </div>
+          <DeveloperCredit />
         </div>
       </div>
     </footer>

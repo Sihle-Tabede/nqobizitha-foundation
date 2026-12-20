@@ -73,10 +73,11 @@ export default {
           50: token('preview-50'),
         },
         focus: token('focus-ring'),
-        // The emblem's own colours, used only by src/components/Emblem.jsx.
+        // The logo's own colours, used only by Emblem.jsx and Logo.jsx in src/components.
         logo: {
           green: token('logo-green'),
           gold: token('logo-gold'),
+          bronze: token('logo-bronze'),
         },
       },
       fontFamily: {
@@ -113,6 +114,7 @@ export default {
         fast: 'var(--duration-fast)',
         base: 'var(--duration-base)',
         reveal: 'var(--duration-reveal)',
+        slide: 'var(--duration-slide)',
       },
       transitionTimingFunction: {
         editorial: 'var(--ease-editorial)',

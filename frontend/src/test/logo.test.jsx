@@ -17,6 +17,14 @@ describe('logo', () => {
     ])
   })
 
+  it('draws the name in the lettering of the artwork, in the colour of the words around it', () => {
+    const { container } = render(<Logo />)
+    const wordmark = container.querySelectorAll('svg')[1]
+    expect(wordmark).toHaveAttribute('aria-hidden', 'true')
+    expect(wordmark).toHaveAttribute('fill', 'currentColor')
+    expect(wordmark.querySelectorAll('path')).toHaveLength('NQOBIZITHA'.length)
+  })
+
   it('leaves the name to say who we are', () => {
     const { container } = render(<Logo subtitle="Foundation admin" />)
     expect(container).toHaveTextContent('Nqobizitha Foundation admin')

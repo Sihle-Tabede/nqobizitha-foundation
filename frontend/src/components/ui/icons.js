@@ -17,6 +17,8 @@ export {
   // The header
   LuUserRound as AccountIcon,
   LuWifiOff as LowDataIcon,
+  LuMapPin as PlaceIcon,
+  LuLifeBuoy as HelpIcon,
 
   // Notices
   LuCircleAlert as PreviewIcon,
@@ -24,7 +26,12 @@ export {
   LuCircleCheck as SuccessIcon,
   LuTriangleAlert as WarningIcon,
 
+  // Waiting
+  LuLoaderCircle as WaitingIcon,
+
   // Photos and searching
+  LuPause as PauseIcon,
+  LuPlay as PlayIcon,
   LuImageOff as NoPhotoIcon,
   LuSearch as SearchIcon,
 

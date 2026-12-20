@@ -52,6 +52,15 @@ Show an icon with `<Icon icon={GoIcon} />`. It is hidden from screen readers and
 | `StatusBanner` | A notice that stays on the page. `tone`: `preview` (default, titled "Preview only"), `info`, `success`, `warning`. `title` replaces the default. `onDismiss` adds a close button, for passing messages such as "Draft saved". |
 | `EmptyState` | Nothing to show: an empty list or a search with no results, with a next step if there is one. |
 
+## Waiting
+
+| Component | Use it for |
+| --- | --- |
+| `Loading` | Anything being fetched: the spinner with a few words, read out to screen readers. It stays hidden for the first 0.4 seconds, so quick answers don't flash it. `fill` for a whole page. |
+| `Button busy` | A button whose work is being done. It shows the spinner and can't be pressed twice; change its words too ("Saving…"). |
+| `Image spinner` | A photo someone opened, until it arrives. |
+| `Spinner` | The ring alone. Always with words beside it or a label. |
+
 ## Photos
 
 | Component | Use it for |
@@ -59,7 +68,7 @@ Show an icon with `<Icon icon={GoIcon} />`. It is hidden from screen readers and
 | `Photo` | A photo from the data files: `photo` holds `src`, `alt`, `position`, `credit`, `width` and `height`, and the credit is shown under it. Add `srcSet` to the photo and `sizes` to the component so phones get a smaller copy (shared `sizes` values are in `src/lib/photoSizes.js`). `priority` is for the one photo on the first screen: it loads first instead of lazily. |
 | `Image` | Any other image. Lazy by default (`loading="eager"` for the first screen). `sources` gives some screens a different crop. In low-data mode it shows "Photo hidden to save data" instead of downloading. |
 
-Cards use landscape frames, so a tall photo gets a 4:3 crop for them (with the same view the frame showed) and keeps the full photo in `tall` for the campaign card's upright frame on wide screens. Gallery items can have a smaller 4:3 `thumb` for the grid. Every new file goes in `IMAGE_SOURCE_MANIFEST.json`, and `src/test/budget.test.js` keeps page photos to 90 KB and photos in the viewer to 200 KB.
+Cards use landscape frames, so a tall photo gets a 4:3 crop for them (with the same view the frame showed) and keeps the full photo in `tall` for the campaign card's upright frame on wide screens. Gallery items can have a smaller 4:3 `thumb` for the grid. Every new file goes in `IMAGE_SOURCE_MANIFEST.json`, and `src/test/budget.test.js` keeps page photos to 90 KB, the homepage photos for wide screens to 180 KB and photos in the viewer to 200 KB.
 
 ## Forms
 
@@ -80,7 +89,9 @@ See `src/pages/Nominate.jsx` for a complete form: checks on submit, the summary 
 ## Site parts (in `src/components/`)
 
 - `PublicLayout`: the frame of every public page (skip link, `Navbar`, the page, `Footer`). The page is always at least a screen tall, so the footer can't jump into view when a short page finishes loading; any room under a short page has the plain section colour. The header and footer links come from `src/data/navigation.js`.
-- `Logo`: the flat emblem (`Emblem`, an inline SVG traced from the approved artwork, so there is nothing to download) with the name as live text. `onDark` for dark green, and `subtitle` (default "Foundation"; the admin uses "Foundation admin"). Inside a home link, add `<span className="sr-only">, home</span>` after it so the link's name starts with the words people can see.
+- `Logo`: the flat emblem (`Emblem`, an inline SVG traced from the approved artwork, so there is nothing to download) beside `Wordmark` (the name in the artwork's lettering, also inline SVG). The name is there as text for screen readers too. `onDark` for dark green, and `subtitle` (default "Foundation"; the admin uses "Foundation admin"). Inside a home link, add `<span className="sr-only">, home</span>` after it so the link's name starts with the words people can see.
+- `HeroSlideshow`: the homepage photos of the Pongola area (`heroPhotos` in `src/data/content.js`), with their place and credit, and previous, pause and next buttons. Each photo downloads only when its turn comes.
+- `DeveloperCredit`: "Designed and developed by" and the TABEXA Technologies logo, at the foot of every public page. The name and logo file are `developer` in `src/data/site.js`.
 - `CampaignCard`, `ActivityCard`, `PastWinners`, `CircularGallery` (homepage photos, one from each album in turn, shown only when there are photos the site may show), `AuthShell` (sign-in and sign-up while accounts are closed: the guest visit), `ErrorBoundary` (the last resort if the whole app fails) and `PageErrorBoundary` (one page fails, while the header and footer keep working; it clears when someone moves to another page). Both show the same message: it says when the page didn't finish downloading, and offers "Try again" and a link to the homepage.
 - `VoteTotals`: the count for each nominee, most first, with the numbers written out and a flat bar for each (the bars are hidden from screen readers). `VoteRecord`: one payment as the voter sees it, with its reference code, a status badge, the reason when it didn't count, and the details. Both are used by the voting pages and the admin.
 - The admin workspace (`src/admin/`) has no components of its own; it is built from the ones above. Its lists are described in `src/admin/adminData.js`, one entry per section (the form's fields, their checks, what each row shows), so a new entry there gets its own section, form, search and activity log lines. `src/lib/activityLog.js` keeps the activity log, and `src/lib/adminPreview.js` says whether the build includes the preview (`src/App.jsx` repeats that check where it loads the workspace, so a build without it leaves the code out). Each staff role sees only the sections `src/lib/roles.js` gives it.

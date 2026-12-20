@@ -84,6 +84,36 @@
     outline-color: var(--color-accent);
   }
 
+  /*
+   * The slim bar above the header scrolls away and the main row stays (Navbar.jsx). If someone
+   * tabs back up to the bar, the whole header comes down again so the focus is never hidden.
+   */
+  .site-header {
+    @apply sticky top-0 z-50 lg:-top-11;
+  }
+  .site-header:has(.site-header-bar :focus-visible) {
+    top: 0;
+  }
+
+  /* Header links: a gold line grows under the link on hover and stays under the current one. */
+  .nav-link {
+    @apply relative flex min-h-11 items-center whitespace-nowrap px-3 font-bold text-ink transition-colors duration-fast hover:text-primary-700 xl:px-4;
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute inset-x-3 bottom-1 h-[3px] origin-left scale-x-0 rounded-full bg-accent transition-transform duration-base ease-editorial xl:inset-x-4;
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current]::after {
+    @apply scale-x-100;
+  }
+  .nav-link[aria-current] {
+    @apply text-primary-700;
+  }
+  .nav-link[aria-current]::after {
+    @apply bg-accent-600;
+  }
+
   /* Type */
   .section-title {
     @apply max-w-2xl text-3xl;

@@ -158,7 +158,7 @@ export default function Gallery() {
       >
         {photo && (
           <>
-            <div className="bg-primary-950">
+            <div className="relative bg-primary-950">
               <Image
                 key={photo.id}
                 src={photo.photo}
@@ -166,6 +166,7 @@ export default function Gallery() {
                 width={photo.width}
                 height={photo.height}
                 loading="eager"
+                spinner
                 className={`mx-auto block h-auto max-h-[46vh] w-auto max-w-full sm:max-h-[62vh] ${slideIn}`}
               />
             </div>

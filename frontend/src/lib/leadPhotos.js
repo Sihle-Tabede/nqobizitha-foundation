@@ -1,4 +1,4 @@
-import { activities, campaigns, heroPhoto } from '../data/content'
+import { activities, campaigns, heroPhotos } from '../data/content'
 import { galleryItems, photoAlbums } from '../data/stories'
 import { photoSizes, tallCampaignPhoto, wideHeroPhoto } from './photoSizes'
 
@@ -9,6 +9,7 @@ const firstGalleryPhoto = photoAlbums
   .map(album => galleryItems.find(item => item.category === album.category))
   .find(Boolean)
 
+const heroPhoto = heroPhotos[0]
 const campaignPhoto = campaigns[0].photo
 const activityPhoto = activities[0].photo
 

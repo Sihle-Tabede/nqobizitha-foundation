@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
 import CampaignCard from '../components/CampaignCard'
 import CircularGallery from '../components/CircularGallery'
+import HeroSlideshow from '../components/HeroSlideshow'
 import {
   ButtonLink,
   CallToAction,
-  Image,
   LinkList,
-  NewTabLink,
   Photo,
   Points,
   Section,
@@ -14,10 +13,9 @@ import {
   TextLink,
 } from '../components/ui'
 import { usePreferences } from '../context/Preferences'
-import { activities, campaigns, heroPhoto } from '../data/content'
+import { activities, campaigns, heroPhotos } from '../data/content'
 import { socialLinks } from '../data/site'
 import { galleryItems, photoAlbums } from '../data/stories'
-import { photoSizes, wideHeroPhoto } from '../lib/photoSizes'
 
 const work = [
   {
@@ -84,45 +82,8 @@ export default function Home() {
   return (
     <>
       <section className="on-dark relative bg-primary-950" aria-labelledby="home-title">
-        {/* In low-data mode the hero is plain green: the photo only sets the scene. */}
-        {!lowData && (
-          <figure className="relative lg:absolute lg:inset-0">
-            <Image
-              src={heroPhoto.src}
-              srcSet={heroPhoto.srcSet}
-              sizes={photoSizes.hero}
-              sources={[
-                {
-                  media: wideHeroPhoto,
-                  srcSet: heroPhoto.wideSrcSet,
-                  sizes: photoSizes.hero,
-                  width: 1920,
-                  height: 1058,
-                },
-              ]}
-              alt={heroPhoto.alt}
-              width="960"
-              height="600"
-              loading="eager"
-              fetchPriority="high"
-              className="aspect-[16/10] w-full object-cover object-[50%_62%] sm:aspect-[2/1] lg:aspect-auto lg:h-full"
-            />
-            <figcaption className="px-5 pt-3 text-xs text-ink-inverse-muted sm:px-6 lg:absolute lg:bottom-0 lg:right-0 lg:z-10 lg:bg-primary-950 lg:px-3 lg:py-1.5">
-              {heroPhoto.place}. Photo:{' '}
-              <NewTabLink href={heroPhoto.sourceUrl} inline className="inline-link font-normal">
-                {heroPhoto.author}
-              </NewTabLink>
-              ,{' '}
-              <NewTabLink
-                href={heroPhoto.licenceUrl}
-                inline
-                className="inline-link whitespace-nowrap font-normal"
-              >
-                {heroPhoto.licence}
-              </NewTabLink>
-            </figcaption>
-          </figure>
-        )}
+        {/* In low-data mode the hero is plain green: the photos only set the scene. */}
+        {!lowData && <HeroSlideshow photos={heroPhotos} />}
         <div className="container-shell relative lg:py-20 xl:py-24">
           <div className="py-10 sm:py-14 lg:max-w-xl lg:bg-primary-950 lg:p-10 xl:p-12">
             <h1 id="home-title" className="text-5xl">

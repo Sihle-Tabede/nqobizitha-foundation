@@ -30,13 +30,13 @@ Community information about relief, youth opportunities, events, the Nqobizitha 
 
 ## Navigation and page structure (December 2026 revision)
 
-The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them are the low-data switch, **Sign in** (or **Account** once signed in, **Admin** for staff) and one button, **Get involved**, which is on every page. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
+The header has six main links: **Home, About, Our work, Campaigns, Awards and Contact**. Beside them is one button, **Get involved**, which is on every page. A slim bar above them has **Ask for help**, the low-data switch and **Sign in** (or **Account** once signed in, **Admin** for staff); it scrolls away while the main links stay. The link for the section you are in stays underlined on the pages under it too: **Awards**, for example, stays underlined on the nomination form. Every header and footer link is listed once in `src/data/navigation.js`, so the two never disagree.
 
 On phones and tablets the same links sit behind a **Menu** button at the top. The menu closes with Escape (focus goes back to the button) and closes when you choose a page. The quieter pages (Ask for help, Support a cause, Events, Photos, Why we do this, How we are run) are listed below the main links in the menu, and in the footer.
 
 The homepage, from top to bottom:
 
-1. A wide photo of Pongolapoort Dam near Pongola, with "One Bread Can Feed a Community." on a solid green panel: a line about who we are, **Get involved**, **See what we do**, and a link for families who need help. The photo is not ours (see "Photos that are not ours"), so the line under it names the place, the photographer and the licence. Low-data mode leaves the photo out.
+1. A slideshow of five photos from around Pongola (the dam, the Pongola River and the Phongolo valley), with "One Bread Can Feed a Community." on a solid green panel: a line about who we are, **Get involved**, **See what we do**, and a link for families who need help. The photos are not ours (see "Photos that are not ours"), so the line under each names the place, the photographer and the licence. They change every 7 seconds, can be paused, and each downloads only when its turn comes. Low-data mode leaves them out.
 2. **What we do**: families in crisis, young people, boxing and the community awards.
 3. The current campaign: the walk from Pongola to Durban for two families.
 4. **Three ways to help**: give your time, back a campaign, share what you have.
@@ -98,7 +98,7 @@ The website talks to the foundation's API in `backend/`, described in `docs/api-
 - Movement only explains a change: after a click the new page rises into place (the first page shows at once), the phone menu drops down, pop-ups rise in, the next photo slides in from the side it was asked for, and a row just saved in the admin glows for a moment. Nothing moves on its own. When a device asks for reduced motion (`prefers-reduced-motion`), nothing moves at all, including the scroll to a section.
 - The photo viewer uses the native `<dialog>`: Escape closes it and focus goes back to the photo you opened. It has a visible close button, and **Previous**, **Next** and the left and right arrow keys move through an album.
 - The low-data switch in the header **hides photos so they are not downloaded** and remembers the choice in this browser. Browsers advertising `Save-Data` initialise the toggle automatically when no preference is stored.
-- Photos are local WebP files, lazy-loaded below the first screen. The homepage photo comes in three sizes for wide screens (13 to 79 KB) and three crops with less sky for phones and tablets (15 to 65 KB), so a phone never downloads the wide version. Cards use smaller 4:3 crops, and the first photo on a page starts downloading together with the page itself. The emblem is drawn in the page as a small SVG, so it costs no download. System fonts only, so nothing is downloaded from another site.
+- Photos are local WebP files, lazy-loaded below the first screen. Each homepage photo comes in three sizes for wide screens (up to 180 KB) and three crops for phones and tablets (up to 90 KB), so a phone never downloads the wide version. Cards use smaller 4:3 crops, and the first photo on a page starts downloading together with the page itself. The emblem is drawn in the page as a small SVG, so it costs no download. System fonts only, so nothing is downloaded from another site.
 - Each page's code downloads only when it is needed: when someone opens the page, or points at or tabs to a link to it. A few seconds after the first page has loaded, the pages in the header download quietly too, except in low-data mode. If a click has to wait for a download, a thin bar along the top shows it was heard. If a download fails, the page says so and offers **Try again**, and the header and footer keep working.
 - On the nomination form, a box at the top says how many answers need fixing and links to each question.
 - Sizes have limits that are checked: `npm run check:budget` after a build (the main script under 112 KB compressed, each page's script under 15 KB, the styles under 10 KB), and `src/test/budget.test.js` for photos (90 KB on pages, 200 KB in the photo viewer). `docs/front-end-principles.md` lists the ten principles the site is built to, how each one is checked, and the measured load times.
@@ -166,7 +166,11 @@ Each photo in `suppliedGalleryItems` (in `src/data/stories.js`) says whether any
 
 ### Photos that are not ours
 
-The homepage photo of Pongolapoort Dam is by Robert Cutts, shared on Wikimedia Commons under CC BY-SA 2.0. We resized it, cut a version with less sky for phones, and warmed the colours slightly; our changed copies are shared under the same licence. It shows the place, not our work, so the line under it names the place, the photographer and the licence. Keep that line for as long as the photo is used. Use photos from elsewhere only for places and things: never a photo of people that could be taken for people we help, and never in the gallery, which is for what the foundation has really done. Record each one in `IMAGE_SOURCE_MANIFEST.json` with its source, photographer, licence and what we changed.
+The homepage photo of Pongolapoort Dam is by Robert Cutts, shared on Wikimedia Commons under CC BY-SA 2.0. We resized it, cut a version with less sky for phones, and warmed the colours slightly; our changed copies are shared under the same licence. It shows the place, not our work, so the line under it names the place, the photographer and the licence. Keep that line for as long as the photo is used.
+
+The other slides are also from Wikimedia Commons, cropped and resized: three of the Pongola River by Hendrik van den Berg (CC BY 3.0) and the Phongolo valley by Bernard Dupont (CC BY-SA 2.0; our changed copies are shared under the same licence). To add a photo, follow the note above `heroPhotos` in `src/data/content.js`.
+
+ Use photos from elsewhere only for places and things: never a photo of people that could be taken for people we help, and never in the gallery, which is for what the foundation has really done. Record each one in `IMAGE_SOURCE_MANIFEST.json` with its source, photographer, licence and what we changed.
 
 Past winners listed in this version are **press-caption references only** from the 2024 Zululand Observer article, not a full or officially verified archive. Confirm exact name spelling, category, year and consent before adding official profiles. Do not invent testimonials, donation totals, campaign outcomes, event dates or winner biographies.
 
@@ -187,7 +191,9 @@ Current news sources used for the editorials:
 
 ## Approved brand identity
 
-The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `branding/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name set as live text beside it in `src/components/Logo.jsx`.
+The header, footer and admin show a **flat version of the approved emblem**: the same outlines, traced from `branding/nqobizitha-final-logo.png`, in two flat colours (its own green `#04361e` and gold `#d7ab49`, the `logo-green` and `logo-gold` tokens) with the shading and glow left out. It lives in `src/components/Emblem.jsx`, with the name beside it in the artwork's own lettering (`src/components/Wordmark.jsx`, put together in `src/components/Logo.jsx`).
+
+The footer credits **TABEXA Technologies**, who designed and developed the website. The original logo is `branding/tabexa-technologies-logo.jpg`; the copy the website shows is `frontend/public/images/tabexa-technologies.webp`.
 
 The favicons use the same shapes on a green tile: `public/favicon.svg`, `public/favicon.png` (48 px, for browsers without SVG icons) and `public/apple-touch-icon.png` (180 px, for phone home screens).
 

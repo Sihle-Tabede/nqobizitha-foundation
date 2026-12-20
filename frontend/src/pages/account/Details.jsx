@@ -71,7 +71,7 @@ function YourName() {
           }}
         />
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="secondary" disabled={busy}>
+          <Button type="submit" variant="secondary" busy={busy}>
             {busy ? 'Saving…' : 'Save my name'}
           </Button>
           <p role="status" className="font-bold text-success">

@@ -89,7 +89,7 @@ function ChangePassword() {
           />
         </div>
         <div className="mt-6">
-          <Button type="submit" variant="secondary" disabled={busy}>
+          <Button type="submit" variant="secondary" busy={busy}>
             {busy ? 'Changing…' : 'Change my password'}
           </Button>
         </div>
@@ -120,7 +120,7 @@ function SignOutEverywhere() {
       <p className="mt-2 text-ink-muted">
         Used a shared or lost phone or computer? Sign out on every device, this one too.
       </p>
-      <Button variant="secondary" className="mt-5" onClick={leave} disabled={busy}>
+      <Button variant="secondary" className="mt-5" onClick={leave} busy={busy}>
         {busy ? 'Signing out…' : 'Sign out everywhere'}
       </Button>
     </Card>
@@ -185,7 +185,7 @@ function CloseAccount() {
             }}
           />
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" busy={busy}>
               {busy ? 'Closing…' : 'Close my account'}
             </Button>
             <Button variant="secondary" onClick={shut}>

@@ -59,7 +59,7 @@ export default function ResetPassword() {
               form.clear('password')
             }}
           />
-          <Button type="submit" className="mt-7" disabled={busy}>
+          <Button type="submit" className="mt-7" busy={busy}>
             {busy ? 'Saving…' : 'Save my new password'}
           </Button>
         </form>

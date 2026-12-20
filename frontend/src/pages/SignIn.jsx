@@ -8,7 +8,7 @@ import {
   useFormProblems,
 } from '../components/AccountParts'
 import AuthShell from '../components/AuthShell'
-import { Button, ButtonLink, CopyIcon, Icon, StatusBanner } from '../components/ui'
+import { Button, ButtonLink, CopyIcon, Icon, Loading, StatusBanner } from '../components/ui'
 import { useAuth } from '../context/Auth'
 import { checkEmail, CODE_LENGTH, cleanCode, looksLikeCode } from '@shared/accountRules.js'
 import * as accounts from '../lib/accounts'
@@ -156,9 +156,7 @@ function AccountSignIn() {
   if (status === 'loading') {
     return (
       <AccountPage title="Sign in">
-        <p role="status" className="appear-after-pause">
-          Checking whether you’re signed in…
-        </p>
+        <Loading>Checking whether you’re signed in…</Loading>
       </AccountPage>
     )
   }
@@ -255,7 +253,7 @@ function AccountSignIn() {
                 Forgotten your password?
               </Link>
             </p>
-            <Button type="submit" className="mt-6" disabled={busy}>
+            <Button type="submit" className="mt-6" busy={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
@@ -362,7 +360,7 @@ function CodeStep({ headingRef, onSignedIn, onStartAgain }) {
         )}
       </div>
       <div className="mt-7 flex flex-wrap gap-3">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" busy={busy}>
           {busy ? 'Checking…' : 'Carry on'}
         </Button>
         <Button variant="secondary" onClick={() => onStartAgain()}>
@@ -496,7 +494,7 @@ function SetupStep({ headingRef, setup, onDone, onStartAgain }) {
         </li>
       </ol>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" busy={busy}>
           {busy ? 'Checking…' : 'Finish setting up'}
         </Button>
         <Button variant="secondary" onClick={() => onStartAgain()}>
