@@ -35,10 +35,6 @@ const schema = z
     CONTENT_NEEDS_TWO_PEOPLE: z.enum(['true', 'false']).optional(),
     // How many proxies sit in front of the server (the host's rewrite counts as one).
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-    // Long random text the website's Worker on Cloudflare has too (frontend/worker/index.js).
-    // When set, the API answers only requests that carry it, and takes the visitor's address
-    // from the Worker instead of counting proxies.
-    PROXY_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
   })
   .superRefine((env, context) => {
     const need = (ok: boolean, path: string, message: string) => {
@@ -52,7 +48,6 @@ const schema = z
     need(Boolean(env.DATABASE_URL), 'DATABASE_URL', 'is required in production')
     need(env.SITE_URL.startsWith('https://'), 'SITE_URL', 'must be https:// in production')
     need(env.EMAIL_TRANSPORT !== 'console', 'EMAIL_TRANSPORT', 'must send real email in production')
-    need(Boolean(env.PROXY_SECRET) || env.TRUST_PROXY > 0, 'PROXY_SECRET', 'is required in production (or TRUST_PROXY, behind a host that forwards requests itself)')
   })
 
 export type Config = ReturnType<typeof readConfig>
