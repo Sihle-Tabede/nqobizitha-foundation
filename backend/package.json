@@ -21,7 +21,7 @@
     "check": "npm run typecheck && npm run test && npm run build && npm audit --audit-level=high"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@fastify/cookie": "^11.1.6",
     "@fastify/rate-limit": "^11.3.0",
     "argon2": "^0.45.3",
